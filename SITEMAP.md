@@ -1,12 +1,13 @@
 # SITEMAP — countdown26 / CTD (cho Claude đọc trước khi sửa)
 
-Repo `zuilopez/countdown26` → project Vercel `countdown` → https://ctd-luiz.vercel.app. Hiện **v0.94 · 01.12.2026**.
+Repo `zuilopez/countdown26` → project Vercel `countdown` → https://ctd-luiz.vercel.app. Hiện **v0.95 · 01.12.2026**.
 Nguồn dữ liệu việc: **Notion** (database D-Work); trang chỉ là giao diện đọc/ghi. Cập nhật file này khi đổi cấu trúc hoặc nâng version.
 
 ## File
 | File | Vai trò |
 |---|---|
-| `index.html` (~380 KB, ~2750 dòng) | Toàn bộ trang: CSS + HTML + JS |
+| `fonts/stack-sans-notch.woff2` | Font tên mode trong Hub (Stack Sans Notch, OFL, latin) |
+| `index.html` (~410 KB, ~2800 dòng) | Toàn bộ trang: CSS + HTML + JS |
 | `api/dwork.js` | API Vercel: đọc/ghi database **D-Work** và **D-Work Log** trong Notion (GET, POST, PATCH, DELETE → thùng rác Notion) |
 | `api/og.js` | API Vercel: lấy ảnh og:image của một link trang (dùng khi dán link Pinterest/trang web làm thumbnail) |
 | `api/presets.js` | API Vercel: lưu preset giao diện trong database Notion **CTD Presets** |
@@ -24,6 +25,8 @@ Nguồn dữ liệu việc: **Notion** (database D-Work); trang chỉ là giao d
 ## Muốn sửa X → tìm ở đâu (grep, không dùng số dòng)
 | Việc | Tìm |
 |---|---|
+| Hub (v0.95): mở `hubBoot` (sau `ldDone`, 1 lần/ngày khi quay lại tab), giữ Tab / nhấn giữ `#modeB`; bố cục Bloom/Arc/Wheel, thông số `BL`/`AC`/`WH`; chọn mục `pick`; nền `.hrgs` trong `#fx` | `const HUB`, `#hub`, `body.hub`, `ctd_hub_ly`, `ctd_hub_pc` |
+| Version dưới ngày/giờ, đồng hồ 12/24h | `#fvc`, `ui.h12` |
 | Version / ngày | `const VERSION` |
 | Giao diện mặc định ("DF" = preset mặc định) | `default look`, `const DEF` |
 | Lưu cài đặt, áp cài đặt lên CSS | `applyUi`, khoá `ctd_ui_v4` |
