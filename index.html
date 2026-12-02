@@ -1021,6 +1021,8 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 /* v0.96: Today mode = the day's tasks only */
 .tdv{max-width:680px;margin:0 auto;padding:6px 14px 40px;display:flex;flex-direction:column;gap:10px}
 .tdv h3{margin:10px 0 0;font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}.tdv h3.late{color:var(--p1)}
+.tdv .tdov{display:flex;flex-direction:column;gap:10px}.tdv .tdov.a{border:1.5px solid var(--p1);border-radius:calc(var(--ocr,12px)*.6 + 4px);padding:4px 10px 10px;box-shadow:0 0 16px color-mix(in srgb,var(--p1) 22%,transparent)}.tdv .tdov.c .tdo{outline:1.5px solid var(--p1);outline-offset:3px;border-radius:calc(var(--ocr,12px)*.45 + 3px);box-shadow:0 0 12px color-mix(in srgb,var(--p1) 20%,transparent)}
+.tdv .tdsw{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.tdv .tdsw .seg button{font:600 10px var(--mono);padding:4px 9px}
 .tdv .rdim{opacity:.4;transition:opacity .2s}.tdv .rdim:hover{opacity:.85}
 .tdv .tdn0{padding:40px 0;text-align:center;color:var(--mut);font:400 13px var(--mono)}
 #hubL{position:absolute;left:0;right:0}
@@ -1140,7 +1142,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98q',VDATE='02.12.2026';
+  const VERSION='v0.98r',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2306,8 +2308,12 @@ setTimeout(go,1800)})();
   const ordHtml=k=>{if(k==='D')return '';const st=(ui.lord||{})[k]||{by:'dl',dir:1},vi=ui.lang==='vi';return `<span class="ord"><button type="button" class="ordk" data-ordk="${k}" title="${vi?'Sắp xếp theo':'Sort by'}"${szOn()?'':' disabled'}>${st.by==='sz'&&szOn()?'SML':(vi?'hạn':'deadline')}</button><button type="button" class="ordd${st.dir<0?' up':''}" data-ordd="${k}" aria-label="${vi?'Đảo chiều':'Reverse order'}" title="${vi?'Đảo chiều':'Reverse order'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 13l6 6 6-6"/></svg></button></span>`};
   /* v0.96: Today = the tasks due today plus the overdue ones, nothing else (cards work as everywhere: pending, reschedule, delete) */
   function viewToday(){const vi=ui.lang==='vi',end=day0().getTime()+864e5,A=tasks.filter(t=>lk(t)!=='D'&&!waiting(t)&&!arch(t)&&t.deadline&&dueMs(t)<end).sort((a,b)=>dueMs(a)-dueMs(b)),late=A.filter(isLate),tod=A.filter(t=>!isLate(t)),sec=(c,n,l)=>l.length?`<h3 class="${c}">${n} · ${l.length}</h3>${l.map(t=>card(t,false)).join('')}`:'';
-    return `<div class="tdv">${A.length?sec('late',vi?'Quá hạn':'Overdue',late)+sec('',vi?'Hôm nay':'Today',tod):`<div class="tdn0">${vi?'Hôm nay không có việc nào đến hạn':'Nothing due today'}</div>`}</div>`}
+    /* v0.98r: today first, overdue after; overdue cards stay dimmed but get the overdue colour as a frame: around the whole group (a) or each card (c) — demo switch until Luiz picks */
+    const ov=ui.tdOv==='c'?'c':'a',sw=late.length?`<div class="tdsw">${vi?'Viền quá hạn':'Overdue frame'}<span class="seg"><button type="button" data-tdov="a" aria-pressed="${ov==='a'}">${vi?'Cả khu':'Group'}</button><button type="button" data-tdov="c" aria-pressed="${ov==='c'}">${vi?'Từng thẻ':'Each card'}</button></span></div>`:'',
+      lsec=late.length?`<div class="tdov ${ov}"><h3 class="late">${vi?'Quá hạn':'Overdue'} · ${late.length}</h3>${late.map(t=>`<div class="tdo">${card(t,false)}</div>`).join('')}</div>`:'';
+    return `<div class="tdv">${A.length?sec('',vi?'Hôm nay':'Today',tod)+sw+lsec:`<div class="tdn0">${vi?'Hôm nay không có việc nào đến hạn':'Nothing due today'}</div>`}</div>`}
   /* v0.98 Routine: every repeating task in three groups (today + overdue / this week / later); the ones whose next round has not started yet are dimmed */
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-tdov]');if(!b)return;ui.tdOv=b.dataset.tdov;save();render()});
   function viewRoutine(){const vi=ui.lang==='vi',t0=day0().getTime(),wk=t0+7*864e5,end=t0+864e5,
       A=tasks.filter(t=>PER(t.repeat)>0&&lk(t)!=='D'&&!arch(t)),ms=t=>t.deadline?dueMs(t):Infinity,
       g=[[vi?'Quá hạn':'Overdue',x=>!waiting(x)&&ms(x)<t0,'late'],[vi?'Hôm nay':'Today',x=>!waiting(x)&&ms(x)>=t0&&ms(x)<end,''],[vi?'Tuần này':'This week',x=>ms(x)<wk&&ms(x)>=end||waiting(x)&&ms(x)<wk,''],[vi?'Sau đó':'Later',x=>ms(x)>=wk,'']],used=new Set(),
@@ -2846,7 +2852,9 @@ setTimeout(go,1800)})();
     const WH={dir:1,face:'in',wz:1.55,ws:.72,wg:40,wo:35,wt:32,br:'cu',bw:450,ag:1,dim:.55,aP:10,aT:.2,aB:.1};
     /* Wheel rolls its look at every open: direction, face, twist 25-40, opening 20-50, spacing 35-45. Wheel Dọc (phones, the only phone layout): opening 0, twist 0-90, same spacing */
     const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-    function rollWh(){WH.dir=Math.random()<.5?1:-1;WH.face=Math.random()<.5?'in':'out';WH.wg=rnd(35,45);if(ly==='wheelv'){WH.wo=0;WH.wt=rnd(0,90)}else{WH.wo=rnd(20,50);WH.wt=rnd(25,40)}}
+    /* v0.98r: DNA arrows 15% smaller; scale + tip size per layer, rest gap between centres */
+    const asc=k=>.85*1.5*Math.pow(1/1.5,k),atp=k=>4.225*asc(k)+1.75,agap=k=>-atp(k-1)+8.5+WH.ag+atp(k);
+    function rollWh(){WH.ag=Math.round((.5+Math.random()*1.5)*10)/10;WH.dir=Math.random()<.5?1:-1;WH.face=Math.random()<.5?'in':'out';WH.wg=rnd(35,45);if(ly==='wheelv'){WH.wo=0;WH.wt=rnd(0,90)}else{WH.wo=rnd(20,50);WH.wt=rnd(25,40)}}
     const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,mob=()=>matchMedia('(max-width:760px)').matches;
     const F=v=>({a:v,v});
     function step(f,to,dt,tau){if(calm){f.a=f.v=to;return 0}const k=1-Math.exp(-dt/tau);f.a+=(to-f.a)*k;f.v+=(f.a-f.v)*k;return Math.abs(to-f.v)+Math.abs(to-f.a)}
@@ -2901,7 +2909,7 @@ setTimeout(go,1800)})();
         const arrow=d=>{const a=document.createElement('span');a.className='ar';a.innerHTML=`<svg viewBox="0 0 18 28" aria-hidden="true"><path d="${d}"/></svg>`;HL.appendChild(a);return a};
         const BRK={rd:['(',')'],cu:['{','}']}[WH.br]||['(',')'];
         if(ly==='wheelv'){AL=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[0];a.style.fontWeight=WH.bw;HL.appendChild(a);return a});AR=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[1];a.style.fontWeight=WH.bw;HL.appendChild(a);return a})}
-        else{AL=[0,1,2].map(()=>arrow('M6 3.5L15.5 14L6 24.5'));AR=[0,1,2].map(()=>arrow('M12 3.5L2.5 14L12 24.5'));[AL,AR].forEach(g=>g.forEach((a,k)=>{a.firstChild.style.strokeWidth=(4/(1.5*Math.pow(1/1.5,k))).toFixed(2)}))}
+        else{AL=[0,1,2].map(()=>arrow('M6 3.5L15.5 14L6 24.5'));AR=[0,1,2].map(()=>arrow('M12 3.5L2.5 14L12 24.5'));[AL,AR].forEach(g=>g.forEach((a,k)=>{a.firstChild.style.strokeWidth=(4/asc(k)).toFixed(2)}))}
       }
       last=0;frame(performance.now());
     }
@@ -2934,9 +2942,17 @@ setTimeout(go,1800)})();
         draw();if(e<=.25&&M.hp!==pos){M.hp=pos;halo()}
       }else{
         e+=step(SC,pos,dt,.1)*100;
-        const br=ly==='wheelv',x=T[mo(pos,15)].offsetWidth/2+(br?AL[0].offsetWidth/2+6:14.5);if(!AX)AX=AL.map(()=>({x,v:0}));
-        AX.forEach((q,k)=>{const w=2*Math.PI/(WH.aT*(1+.35*k)),z=Math.max(.05,1-WH.aB*(1+.45*k));if(calm){q.x=x;q.v=0}else for(let n=0,h=dt/6;n<6;n++){q.v+=(w*w*(x-q.x)-2*z*w*q.v)*h;q.x+=q.v*h}
-          e+=Math.abs(x-q.x)*20+Math.abs(q.v)});draw();
+        const br=ly==='wheelv',x=T[mo(pos,15)].offsetWidth/2+(br?AL[0].offsetWidth/2+6:14.5);
+        if(br){if(!AX)AX=AL.map(()=>({x,v:0}));AX.forEach((q,k)=>{const w=2*Math.PI/(WH.aT*(1+.35*k)),z=Math.max(.05,1-WH.aB*(1+.45*k));if(calm){q.x=x;q.v=0}else for(let n=0,h=dt/6;n<6;n++){q.v+=(w*w*(x-q.x)-2*z*w*q.v)*h;q.x+=q.v*h}
+          e+=Math.abs(x-q.x)*20+Math.abs(q.v)})}
+        else{const R=[x];for(let k=1;k<AL.length;k++)R.push(R[k-1]+agap(k));if(!AX)AX=R.map(r=>({x:r,v:0}));
+          /* DNA (v0.98r): spring chain. Arrow 0 hangs on the word, arrow k on arrow k-1 (with reaction), so a push on the outer arrow squeezes inwards one by one and the rebound opens outwards one by one */
+          const w=2*Math.PI/WH.aT,K=w*w,z=Math.max(.05,(1-WH.aB)*.4),c=2*z*w;
+          if(calm)AX.forEach((q,k)=>{q.x=R[k];q.v=0});else for(let n=0,h=dt/8;n<8;n++){const f=AX.map(()=>0);f[0]+=K*(x-AX[0].x);
+            for(let k=1;k<AX.length;k++){const s=(AX[k].x-AX[k-1].x)-agap(k);f[k]-=K*1.6*s;f[k-1]+=K*1.6*s}
+            AX.forEach((q,k)=>{q.v+=(f[k]-c*q.v)*h;q.x+=q.v*h;if(k){const mn=AX[k-1].x+agap(k)*.35;if(q.x<mn){q.x=mn;if(q.v<AX[k-1].v)q.v=AX[k-1].v}}})}
+          AX.forEach((q,k)=>{e+=Math.abs(R[k]-q.x)*20+Math.abs(q.v)})}
+        draw();
       }
       if(e>.25&&on)raf=requestAnimationFrame(frame);else last=0;
     }
@@ -2959,10 +2975,10 @@ setTimeout(go,1800)})();
         e.style.opacity=(1-k)+k*fall*depth*.7*(1-WH.dim);e.style.zIndex=Math.round(20+(out?co:-co)*8-a);
         const bl=(a<.5?0:Math.min(2,a*.35));e.style.filter=bl<.05?'none':`blur(${bl.toFixed(2)}px)`});
       if(AX){if(ly==='wheelv'){AL[0].style.transform=`translateX(-50%) translateX(${-AX[0].x}px)`;AR[0].style.transform=`translateX(-50%) translateX(${AX[0].x}px)`}
-        else{let c=0,ep=0;AX.forEach((q,k)=>{const sc=1.5*Math.pow(1/1.5,k),Tt=4.225*sc+1.75;if(k)c=Math.max(q.x,ep+8.5+WH.ag+Tt);else c=q.x;ep=c-Tt;const o=Math.pow(.65,k);
+        else{AX.forEach((q,k)=>{const sc=asc(k),c=q.x,o=Math.pow(.65,k);
           AL[k].style.transform=`translateX(${-c}px) scale(${sc})`;AL[k].style.opacity=o;AR[k].style.transform=`translateX(${c}px) scale(${sc})`;AR[k].style.opacity=o})}}
     }
-    function go(n){if(n===pos)return;pos=n;if(ly==='arc'&&AC.hw!=='off'&&!calm)HL.classList.add('arch');if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm)AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));kick()}
+    function go(n){if(n===pos)return;pos=n;if(ly==='arc'&&AC.hw!=='off'&&!calm)HL.classList.add('arch');if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm){if(ly==='wheelv')AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));else AX[AX.length-1].v-=WH.aP*2*Math.PI/WH.aT*2.72*2.2}kick()}
     const to=i=>go(pos+wrap(i-cur())),toCopy=i=>go(pos+mo(i-pos+7,15)-7);
     function hover(ev){if(ly!=='bloom'||ev.target.closest('#hubR'))return;const b=HL.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;
       ptr={x,y};let n=-1,m=M.d*.75;S.forEach((q,i)=>{const d=Math.hypot(x-q.bx,y-q.by);if(d<m){m=d;n=i}});if(n>=0)to(n);kick()}
@@ -3023,7 +3039,7 @@ setTimeout(go,1800)})();
     function upd(){lab();bB.disabled=i<=0;bN.disabled=i>=h.length-1}
     function applyMode(k){
       if(qf==='rep')qf='';md=k==='today'?'today':k==='project'?'project':k==='routine'?'routine':'kanban';
-      adding=false;addLv='';editing=null;edK='';delK='';relayout();
+      quick=false;adding=false;addLv='';editing=null;edK='';delK='';qkSync();relayout();
       if(k==='quick'){quick=true;adding=true;render()}}
     function show(k,first){
       if(k==='sm'){if(quick){quick=false;adding=false;qkSync()}HUB.open(!first);return}
@@ -3034,6 +3050,9 @@ setTimeout(go,1800)})();
     function next(){if(i<h.length-1){i++;upd();show(h[i])}}
     function start(){h=['sm'];i=0;document.body.classList.add('nvon');upd();HUB.open(false)}
     bB.onclick=()=>{bB.blur();back()};bN.onclick=()=>{bN.blur();next()};
+    /* v0.98r: outside the Hub, mouse Back/Forward = Back/Next (not browser history); Esc leaves Quick */
+    ['mousedown','mouseup','auxclick'].forEach(t=>addEventListener(t,e=>{if(i<0||HUB.isOn()||(e.button!==3&&e.button!==4))return;e.preventDefault();e.stopImmediatePropagation();if(t==='mouseup')e.button===3?back():next()},true));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&quick&&i>=0&&!HUB.isOn()){e.preventDefault();e.stopImmediatePropagation();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();back()}},true);
     document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||i<0)return;const a=document.activeElement||{};
       if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||editing||adding||edK||document.body.classList.contains('cust'))return;
       e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(a.blur)a.blur();e.shiftKey?back():next()},true);
