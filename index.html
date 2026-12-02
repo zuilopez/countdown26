@@ -1145,7 +1145,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.2',VDATE='02.12.2026';
+  const VERSION='v1.3.3',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2859,7 +2859,7 @@ setTimeout(go,1800)})();
     /* Luiz's numbers from demo round 10/11 (saved 1.12 17:56) */
     const BL={bmax:1.05,bmin:.5,breach:1.25,bgap:0,btau:.06,tilt:9,bcv:0,bcm:'in',bco:0};
     const AC={low:'center',ft:'both',hw:'in',hs:.1,hb:.85,A:210,B:140,C:105,D:35,E:18,F:18,ty:585,x1:235,x2:380,c:145,ob:.4,oc:.35,Rb:280,bt:74,ang:28,G:180,en:5,eg:24,T:.15,bn:.3,w:1030,h:1210};
-    const WH={dir:1,face:'in',wz:1.55,ws:.72,wg:40,wo:35,wt:32,br:'cu',bw:450,ag:1,dim:.55,aP:10,aT:.2,aB:.1};
+    const DNT=.4/* DNA spring period (s): heavy, damped */,WH={dir:1,face:'in',wz:1.55,ws:.72,wg:40,wo:35,wt:32,br:'cu',bw:450,ag:1,dim:.55,aP:10,aT:.2,aB:.1};
     /* Wheel rolls its look at every open: direction, face, twist 25-40, opening 20-50, spacing 35-45. Wheel Dọc (phones, the only phone layout): opening 0, twist 0-90, same spacing */
     const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
     /* v0.98r: DNA arrows 15% smaller; scale + tip size per layer, rest gap between centres */
@@ -2958,7 +2958,7 @@ setTimeout(go,1800)})();
           e+=Math.abs(x-q.x)*20+Math.abs(q.v)})}
         else{const R=[x];for(let k=1;k<AL.length;k++)R.push(R[k-1]+agap(k));if(!AX)AX=R.map(r=>({x:r,v:0}));
           /* DNA (v0.98r): spring chain. Arrow 0 hangs on the word, arrow k on arrow k-1 (with reaction), so a push on the outer arrow squeezes inwards one by one and the rebound opens outwards one by one */
-          const w=2*Math.PI/WH.aT,K=w*w,z=Math.max(.05,(1-WH.aB)*.4),c=2*z*w;
+          const w=2*Math.PI/DNT,K=w*w,z=Math.max(.05,(1-WH.aB)*.42),c=2*z*w;
           if(calm)AX.forEach((q,k)=>{q.x=R[k];q.v=0});else for(let n=0,h=dt/8;n<8;n++){const f=AX.map(()=>0);f[0]+=K*(x-AX[0].x);
             for(let k=1;k<AX.length;k++){const s=(AX[k].x-AX[k-1].x)-agap(k);f[k]-=K*1.6*s;f[k-1]+=K*1.6*s}
             AX.forEach((q,k)=>{q.v+=(f[k]-c*q.v)*h;q.x+=q.v*h;if(k){const mn=AX[k-1].x+agap(k)*.35;if(q.x<mn){q.x=mn;if(q.v<AX[k-1].v)q.v=AX[k-1].v}}})}
@@ -2989,7 +2989,7 @@ setTimeout(go,1800)})();
         else{AX.forEach((q,k)=>{const sc=asc(k),c=q.x,o=Math.pow(.65,k);
           AL[k].style.transform=`translateX(${-c}px) scale(${sc})`;AL[k].style.opacity=o;AR[k].style.transform=`translateX(${c}px) scale(${sc})`;AR[k].style.opacity=o})}}
     }
-    function go(n){if(n===pos)return;pos=n;if(ly==='arc'&&AC.hw!=='off'&&!calm)HL.classList.add('arch');if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm){if(ly==='wheelv')AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));else AX[AX.length-1].v-=WH.aP*2*Math.PI/WH.aT*2.72*2.2}kick()}
+    function go(n){if(n===pos)return;pos=n;if(ly==='arc'&&AC.hw!=='off'&&!calm)HL.classList.add('arch');if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm){if(ly==='wheelv')AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));else AX[AX.length-1].v-=WH.aP*2*Math.PI/DNT*2.72*2.2*.7}kick()}
     const to=i=>go(pos+wrap(i-cur())),toCopy=i=>go(pos+mo(i-pos+7,15)-7);
     function hover(ev){if(ly!=='bloom'||ev.target.closest('#hubR'))return;const b=HL.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;
       ptr={x,y};let n=-1,m=M.d*.75;S.forEach((q,i)=>{const d=Math.hypot(x-q.bx,y-q.by);if(d<m){m=d;n=i}});if(n>=0)to(n);kick()}
