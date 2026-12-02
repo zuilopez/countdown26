@@ -1142,7 +1142,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98s',VDATE='02.12.2026';
+  const VERSION='v0.98t',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3006,7 +3006,7 @@ setTimeout(go,1800)})();
     function hint(){const [a,b]=g('hubG').querySelectorAll('span'),t=matchMedia('(pointer:coarse)').matches,vi=ui.lang==='vi';
       a.textContent=t?(vi?'Vuốt lên: độ sao':'Swipe up: star'):(vi?'Cuộn lên: số cạnh':'Scroll up: sides');b.textContent=t?(vi?'Vuốt xuống: số cạnh':'Swipe down: sides'):(vi?'Cuộn xuống: độ sao':'Scroll down: star')}
     /* layout per open: phones = Wheel as a straight vertical list; web = Bloom / Arc / Wheel at random, never the same twice in a row */
-    function pickLy(){if(mob())return 'wheelv';const L3=['bloom','arc','wheel'].filter(x=>x!==ls.get('ctd_hub_ly')),v=pk(L3);ls.set('ctd_hub_ly',v);return v}
+    function pickLy(){if(mob())return 'wheelv';const L3=['bloom','arc','wheel','wheelv'].filter(x=>x!==ls.get('ctd_hub_ly')),v=pk(L3);ls.set('ctd_hub_ly',v);return v}
     function open(back){
       if(on)return;if(focusOn){setFocus(false);setTimeout(()=>open(back),700);return}
       if(isOpen()&&!pinned)closeP();on=true;ly=pickLy();if(ly==='bloom'){BL.bgap=rnd(0,35);if(BL.bgap<10){BL.bcv=rnd(0,25);BL.bco=rnd(0,25)}else{BL.bcv=0;BL.bco=0}}else if(ly!=='arc')rollWh();pos=NAV.idx();
@@ -3024,7 +3024,7 @@ setTimeout(go,1800)})();
       const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopImmediatePropagation();go(pos+d);focusSel()}},true);
     /* mouse side buttons: Back = previous mode, Forward = next mode (they would otherwise navigate the browser history) */
     ['mousedown','mouseup','auxclick'].forEach(t=>addEventListener(t,e=>{if(!on||(e.button!==3&&e.button!==4))return;e.preventDefault();e.stopImmediatePropagation();if(t==='mouseup'){const d=e.button===3?-1:1;go(pos+d);focusSel();bgStep(d)}},true));
-    let rz;addEventListener('resize',()=>{if(!on)return;clearTimeout(rz);rz=setTimeout(()=>{const b=document.body;b.classList.toggle('hubm',mob());if(mob()&&ly!=='wheelv'){ly='wheelv';rollWh()}else if(!mob()&&ly==='wheelv'){ly='wheel';rollWh()}b.classList.toggle('hubj',ly==='arc'&&AC.ft==='both');build()},150)});
+    let rz;addEventListener('resize',()=>{if(!on)return;clearTimeout(rz);rz=setTimeout(()=>{const b=document.body;b.classList.toggle('hubm',mob());if(mob()&&ly!=='wheelv'){ly='wheelv';rollWh()}b.classList.toggle('hubj',ly==='arc'&&AC.ft==='both');build()},150)});
     return {open,close,isOn:()=>on};
   })();
   /* v0.96: Back / Next history, like a browser: Loading > select menu (sm) > mode > sub-mode (Focus, New task form). Tab = Next, Shift+Tab = Back */
