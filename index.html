@@ -1042,8 +1042,9 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 #hub .arcl{position:absolute;overflow:visible;fill:none;stroke:color-mix(in srgb,var(--rgc,var(--th)) 60%,transparent);stroke-width:1.5;opacity:.43}
 #hub .w{position:absolute;left:50%;top:50%;height:48px;line-height:48px;font-size:38px;font-weight:600;white-space:nowrap;color:color-mix(in srgb,var(--tx) 85%,transparent);transition:color .3s,text-shadow .35s}
 #hub .w.on{color:var(--tx);text-shadow:0 0 24px var(--th),0 0 6px #ffffff80}
-#hub .ar{position:absolute;left:50%;top:50%;width:11.7px;height:26px;margin:-13px 0 0 -5.85px;color:var(--th);z-index:40}
-#hub .ar svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10}
+#hub .ar{position:absolute;left:50%;top:50%;width:11.7px;height:18.2px;margin:-9.1px 0 0 -5.85px;color:var(--th);z-index:40}
+#hub .ar.br{width:auto;height:48px;margin:-24px 0 0;font:700 38px/48px 'Stack Sans Notch',var(--sans),system-ui,sans-serif}
+#hub .ar svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10}
 #hub .persp{perspective:900px}
 #hubG{position:absolute;inset:0;z-index:31;pointer-events:none}
 #hubG i{font-style:normal;position:absolute;top:50%;width:26px;height:44px;margin-top:-22px;color:var(--tx);opacity:0;transition:opacity .22s}
@@ -1052,7 +1053,7 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 #hubG i:first-child span{top:100%;left:0;margin-top:6px}#hubG i:last-child span{bottom:100%;right:0;margin-bottom:6px;text-align:right}
 #hubG svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #hubG.on i{opacity:.38;transition:opacity .2s}#hubG.on i.hit{opacity:1;transition:none}
-@media (max-width:600px){#hub .w{font-size:32px}}
+@media (max-width:600px){#hub .w,#hub .ar.br{font-size:32px}}
 @media (prefers-reduced-motion:reduce){#hub .it,#hub .w{transition:none}body.hub #fx .rg{animation-play-state:paused}}
 /* v0.95 version: one line, centred under date/time (bottom footer only) */
 #pnver,.vrow{display:none!important}
@@ -1137,7 +1138,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98f',VDATE='02.12.2026';
+  const VERSION='v0.98g',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2834,14 +2835,14 @@ setTimeout(go,1800)})();
     /* Luiz's numbers from demo round 10/11 (saved 1.12 17:56) */
     const BL={bmax:1.05,bmin:.7,breach:.9,bgap:0,btau:.06,tilt:9,bcv:0,bcm:'in',bco:0};
     const AC={low:'center',ft:'both',hw:'in',hs:.1,hb:.85,A:210,B:140,C:105,D:35,E:18,F:18,ty:585,x1:235,x2:380,c:145,ob:.4,oc:.35,Rb:280,bt:74,ang:28,G:180,en:5,eg:24,T:.15,bn:.3,w:1030,h:1210};
-    const WH={dir:1,face:'in',wz:1.6,ws:.72,wg:40,wo:35,wt:32,dim:.55,aP:10,aT:.2,aB:.1};
+    const WH={dir:1,face:'in',wz:1.6,ws:.72,wg:40,wo:35,wt:32,br:'sq',dim:.55,aP:10,aT:.2,aB:.1};
     /* Wheel rolls its look at every open: direction, face, twist 25-40, opening 20-50, spacing 35-45. Wheel Dọc (phones, the only phone layout): opening 0, twist 0-90, same spacing */
     const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
     function rollWh(){WH.dir=Math.random()<.5?1:-1;WH.face=Math.random()<.5?'in':'out';WH.wg=rnd(35,45);if(ly==='wheelv'){WH.wo=0;WH.wt=rnd(0,90)}else{WH.wo=rnd(20,50);WH.wt=rnd(25,40)}}
     const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,mob=()=>matchMedia('(max-width:760px)').matches;
     const F=v=>({a:v,v});
     function step(f,to,dt,tau){if(calm){f.a=f.v=to;return 0}const k=1-Math.exp(-dt/tau);f.a+=(to-f.a)*k;f.v+=(f.a-f.v)*k;return Math.abs(to-f.v)+Math.abs(to-f.a)}
-    let on=false,ly='bloom',pos=0,raf=0,last=0,T=[],P=[],S=[],M={},ptr=null,down=null,acc=0,lw=0,SC,AX=null,AL,AR,SP={x:0,v:0},TL=null,W={},hT=0;
+    let AW=0,on=false,ly='bloom',pos=0,raf=0,last=0,T=[],P=[],S=[],M={},ptr=null,down=null,acc=0,lw=0,SC,AX=null,AL,AR,SP={x:0,v:0},TL=null,W={},hT=0;
     /* Bloom piece style alternates every load: kite, triangle, kite... */
     const PC=(()=>{const p=ls.get('ctd_hub_pc')==='kite'?'tri':'kite';ls.set('ctd_hub_pc',p);return p})();
     const cur=()=>mo(pos,5);
@@ -2874,7 +2875,7 @@ setTimeout(go,1800)})();
         N.forEach((nm,i)=>{const t=(i*360/n-90)*Math.PI/180,rk=kite?Rp*Math.cos(h):Rp,dl=Math.asin(Math.min(.9,BL.bgap/2/rk));
           const V=kite?[[0,0],pt(t-h+dl,rk),pt(t,Rp),pt(t+h-dl,rk)]:[[0,0],pt(t-h+dl,Rp),pt(t+h-dl,Rp)],c=pt(t,Rp*(kite?.56:.55));
           const e=el('it pie nm',`<svg class="sh" viewBox="${-Rp} ${-Rp} ${2*Rp} ${2*Rp}" aria-hidden="true"><path d="${ppath(V,ui.ocr,BL.bcv,BL.bcm,BL.bco)}"/></svg><div class="pc" style="left:${Rp+c[0]}px;top:${Rp+c[1]}px">${ic(i)}<span>${nm}</span></div>`,tw);
-          e.style.cssText=`left:${cx-Rp}px;top:${cy-Rp}px;width:${2*Rp}px;height:${2*Rp}px;font-size:${Math.min(wtx(),Rp*.13)}px`;
+          e.style.cssText=`left:${cx-Rp}px;top:${cy-Rp}px;width:${2*Rp}px;height:${2*Rp}px;font-size:${Math.min(wtx()*.85,Rp*.105)}px`;
           T.push(e);S.push({bx:cx+c[0],by:cy+c[1],s:F(1)})});
         mark();
       }
@@ -2890,7 +2891,9 @@ setTimeout(go,1800)})();
         HL.className='persp';HL.style.transform=`scale(${WH.wz})`;
         for(let i=0;i<15;i++){const w=el('w',N[i%5]);w.dataset.i=i;T.push(w)}
         const arrow=d=>{const a=document.createElement('span');a.className='ar';a.innerHTML=`<svg viewBox="0 0 18 28" aria-hidden="true"><path d="${d}"/></svg>`;HL.appendChild(a);return a};
-        AL=arrow('M13 2H5V26H13');AR=arrow('M5 2H13V26H5');
+        const BRK={sq:['[',']'],rd:['(',')'],cu:['{','}']}[WH.br]||['[',']'];
+        if(ly==='wheelv'){AL=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[0];HL.appendChild(a);return a});AR=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[1];HL.appendChild(a);return a})}
+        else{AL=[0,1,2].map(()=>arrow('M6 3.5L15.5 14L6 24.5'));AR=[0,1,2].map(()=>arrow('M12 3.5L2.5 14L12 24.5'))}
       }
       last=0;frame(performance.now());
     }
@@ -2919,9 +2922,9 @@ setTimeout(go,1800)})();
         draw();if(e<=.25&&M.hp!==pos){M.hp=pos;halo()}
       }else{
         e+=step(SC,pos,dt,.1)*100;
-        const x=T[mo(pos,15)].offsetWidth/2+19.5;if(!AX)AX={x,v:0};
-        const w=2*Math.PI/WH.aT,z=1-WH.aB;if(calm){AX.x=x;AX.v=0}else for(let n=0,h=dt/6;n<6;n++){AX.v+=(w*w*(x-AX.x)-2*z*w*AX.v)*h;AX.x+=AX.v*h}
-        e+=Math.abs(x-AX.x)*20+Math.abs(AX.v);draw();
+        const br=ly==='wheelv',x=T[mo(pos,15)].offsetWidth/2+(br?AL[0].offsetWidth/2+6:19.5);if(!AX)AX=AL.map(()=>({x,v:0}));
+        AX.forEach((q,k)=>{const w=2*Math.PI/(WH.aT*(1+.35*k)),z=Math.max(.05,1-WH.aB*(1+.45*k));if(calm){q.x=x;q.v=0}else for(let n=0,h=dt/6;n<6;n++){q.v+=(w*w*(x-q.x)-2*z*w*q.v)*h;q.x+=q.v*h}
+          e+=Math.abs(x-q.x)*20+Math.abs(q.v)});draw();
       }
       if(e>.25&&on)raf=requestAnimationFrame(frame);else last=0;
     }
@@ -2943,9 +2946,11 @@ setTimeout(go,1800)})();
         const fall=Math.max(0,1-Math.max(0,a-1)/4),depth=out?.18+.82*(co+1)/2:.35+.65*(co+1)/2,k=Math.min(1,a*2);
         e.style.opacity=(1-k)+k*fall*depth*.7*(1-WH.dim);e.style.zIndex=Math.round(20+(out?co:-co)*8-a);
         const bl=(a<.5?0:Math.min(2,a*.35));e.style.filter=bl<.05?'none':`blur(${bl.toFixed(2)}px)`});
-      if(AX){AL.style.transform=`translateX(${-AX.x}px)`;AR.style.transform=`translateX(${AX.x}px)`}
+      if(AX){if(ly==='wheelv'){AL[0].style.transform=`translateX(-50%) translateX(${-AX[0].x}px)`;AR[0].style.transform=`translateX(-50%) translateX(${AX[0].x}px)`}
+        else{let c=0;AX.forEach((q,k)=>{const sc=Math.pow(1/1.5,k),wd=11.7*sc;if(k)c=Math.max(q.x,c+AW/2+5+wd/2);else c=q.x;AW=wd;const o=Math.pow(.65,k);
+          AL[k].style.transform=`translateX(${-c}px) scale(${sc})`;AL[k].style.opacity=o;AR[k].style.transform=`translateX(${c}px) scale(${sc})`;AR[k].style.opacity=o})}}
     }
-    function go(n){if(n===pos)return;pos=n;if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm)AX.v-=WH.aP*2*Math.PI/WH.aT*2.72;kick()}
+    function go(n){if(n===pos)return;pos=n;if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm)AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));kick()}
     const to=i=>go(pos+wrap(i-cur())),toCopy=i=>go(pos+mo(i-pos+7,15)-7);
     function hover(ev){if(ly!=='bloom'||ev.target.closest('#hubR'))return;const b=HL.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;
       ptr={x,y};let n=-1,m=M.d*.75;S.forEach((q,i)=>{const d=Math.hypot(x-q.bx,y-q.by);if(d<m){m=d;n=i}});if(n>=0)to(n);kick()}
