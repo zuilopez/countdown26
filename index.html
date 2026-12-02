@@ -1138,7 +1138,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98k',VDATE='02.12.2026';
+  const VERSION='v0.98l',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2967,13 +2967,13 @@ setTimeout(go,1800)})();
     hub.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){ptr=null;kick()}});
     hub.addEventListener('wheel',e=>{e.preventDefault();acc+=e.deltaY*(e.deltaMode?30:1);const n=Date.now();if(Math.abs(acc)<30||n-lw<(ly==='arc'?220:110))return;lw=n;const d=Math.sign(acc);acc=0;go(pos+d);focusSel();bgStep(d)},{passive:false});
     /* background while the Hub is open: the app's echo rings (same #fx, dimmed like Focus), shape picked per open, scroll edits it */
-    const SIDES=[3,5,7,9,11],STARS=[0,60,63,66,69,72,75,78,81,84,87,90],pk=a=>a[Math.random()*a.length|0],B={n:5,st:75,rot:0};
+    const SIDES=[3,5,7,9,11],SIDES_ALL=[3,4,5,6,7,8,9,10,11],sd=()=>ly==='wheel'||ly==='wheelv'?SIDES_ALL:SIDES,STARS=[0,60,63,66,69,72,75,78,81,84,87,90],pk=a=>a[Math.random()*a.length|0],B={n:5,st:75,rot:0};
     function rings(){const fx=g('fx');let r=fx.querySelector('.hrgs');if(!r){r=document.createElement('div');r.className='rgs hrgs';
       r.innerHTML=Array.from({length:12},(_,i)=>`<i class="rg rp" style="--dl:calc(var(--rdur) * ${(-i/12).toFixed(3)})"><svg viewBox="-1 -1 2 2" preserveAspectRatio="none" aria-hidden="true"><path/></svg></i>`).join('');fx.appendChild(r)}return r}
     function bg(){const {n,st,rot}=B,m=st?n*2:n,V=Array.from({length:m},(_,j)=>{const t=(rot-90+j*360/m)*Math.PI/180,r=st&&j%2?1-st/100:1;return [Math.cos(t)*r,Math.sin(t)*r]}),d=rpath(V,ui.ocrR?ui.ocr:0,4);
       rings().querySelectorAll('path').forEach(p=>p.setAttribute('d',d))}
-    function bgStep(d,touch){if(d<0)B.n=SIDES[(SIDES.indexOf(B.n)+1)%SIDES.length];else B.st=STARS[(STARS.indexOf(B.st)+1)%STARS.length];bg();flash(touch?(d>0?0:1):(d<0?0:1))}
-    function bgRandom(){const was=x=>x.n+'|'+x.st+'|'+x.rot,o=was(B);do{B.n=pk(SIDES);B.st=pk(STARS);B.rot=pk([0,180])}while(was(B)===o);bg()}
+    function bgStep(d,touch){if(d<0)B.n=sd()[(sd().indexOf(B.n)+1)%sd().length];else B.st=STARS[(STARS.indexOf(B.st)+1)%STARS.length];bg();flash(touch?(d>0?0:1):(d<0?0:1))}
+    function bgRandom(){const was=x=>x.n+'|'+x.st+'|'+x.rot,o=was(B);do{B.n=pk(sd());B.st=pk(STARS);B.rot=pk([0,180])}while(was(B)===o);bg()}
     g('hubR').onclick=e=>{e.stopPropagation();bgRandom()};
     let fT=0;function flash(i){const gd=g('hubG'),c=gd.children;clearTimeout(fT);gd.classList.add('on');[...c].forEach((x,j)=>x.classList.toggle('hit',j===i));fT=setTimeout(()=>{gd.classList.remove('on');[...c].forEach(x=>x.classList.remove('hit'))},450)}
     function hint(){const [a,b]=g('hubG').querySelectorAll('span'),t=matchMedia('(pointer:coarse)').matches,vi=ui.lang==='vi';
