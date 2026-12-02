@@ -999,7 +999,7 @@ body.hub #hub{display:block}body.hub.hubin #hub{opacity:1}
 body.qkon #qk{opacity:1;transform:translate(-50%,-50%)}
 #qk form.add{grid-template-columns:1fr;width:100%}#qk .stp{grid-template-rows:1fr;opacity:1}#qk .stp.s3:not(.on){grid-template-rows:0fr;opacity:0}
 #qk .stp.s1 .pjc{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#qk .pjc .pick{min-width:0}#qk .pjc>:not(.pick){grid-column:1/-1}#qk select{scrollbar-width:thin;scrollbar-color:var(--th) transparent}
-body.qkon #work{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}body.qkon #fx4{opacity:0!important}body.mica #qk form.add{background:color-mix(in srgb,var(--pbase) calc(var(--mo)*45%),transparent);-webkit-backdrop-filter:blur(var(--mb)) saturate(var(--ms));backdrop-filter:blur(var(--mb)) saturate(var(--ms))}body:not(.qkon) #work{transition:opacity .4s ease,filter .4s ease}
+body.qkon #work{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}body.qkon #fx4,body.qkw #fx4{opacity:0!important}body.qkw #work{opacity:0!important;visibility:hidden;animation:none!important;pointer-events:none}body.mica #qk form.add{background:color-mix(in srgb,var(--pbase) calc(var(--mo)*45%),transparent);-webkit-backdrop-filter:blur(var(--mb)) saturate(var(--ms));backdrop-filter:blur(var(--mb)) saturate(var(--ms))}body:not(.qkon) #work{transition:opacity .4s ease,filter .4s ease}
 /* v0.97 zoom: picking a mode = the menu grows past the screen and fades, the mode zooms in from a little smaller; Back to the menu = the mode fades out and the menu zooms out from a little bigger */
 body.hub.hubin #hub{transform:none}body.hub.hubb:not(.hubin) #hub{transform:scale(1.14)}body.hub.hubgo #hub{transform:scale(1.22)}
 #work.zin{animation:wzin .55s cubic-bezier(.2,.8,.2,1) both}@keyframes wzin{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
@@ -1145,7 +1145,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.1',VDATE='02.12.2026';
+  const VERSION='v1.3.2',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2531,7 +2531,7 @@ setTimeout(go,1800)})();
     if(x&&x.isConnected)x._d=0;if(keep){const y=document.querySelector('[data-nte]');if(y&&y.dataset.nte===keep.id){y.value=keep.v;y.setSelectionRange(keep.a,keep.b);y.focus()}}}
   /* the part under the Filter (also redrawn alone while typing in the search box, so the box keeps focus and Vietnamese input) */
   /* v0.98 Quick: the real New Task form, centred on the screen (430px), every step open, the page behind fades; Mức picks P1-P4 (empty = automatic) */
-  function qkSync(){let q=$('#qk');if(!quick||!adding){if(q)q.remove();document.body.classList.remove('qkon');return}
+  function qkSync(){let q=$('#qk');if(!quick||!adding){if(q)q.remove();document.body.classList.remove('qkon','qkw');return}
     if(!q){q=document.createElement('div');q.id='qk';document.body.appendChild(q);q.innerHTML=addForm(true);addSteps($('#addf'));requestAnimationFrame(()=>{document.body.classList.add('qkon');const i=$('#addf [name=title]');if(i)i.focus()})}}
   function views(){const v=$('#view');
     const fq=document.activeElement&&document.activeElement.id==='sqp'?document.activeElement.selectionStart:-1;
@@ -3051,7 +3051,7 @@ setTimeout(go,1800)})();
     function applyMode(k){
       if(qf==='rep')qf='';md=k==='today'?'today':k==='project'?'project':k==='routine'?'routine':'kanban';
       quick=false;adding=false;addLv='';editing=null;edK='';delK='';qkSync();relayout();
-      if(k==='quick'){quick=true;adding=true;render()}}
+      if(k==='quick'){quick=true;adding=true;document.body.classList.add('qkw');render()}}
     function show(k,first){
       if(k==='sm'){if(quick){quick=false;adding=false;qkSync()}HUB.open(!first);return}
       const was=HUB.isOn();if(focusOn)setFocus(false);if(was)document.body.classList.add('hubgo');HUB.close();setTimeout(()=>{applyMode(k);document.body.classList.remove('hubgo');if(was){const w=$('#work');w.classList.remove('zin');void w.offsetWidth;w.classList.add('zin');setTimeout(()=>w.classList.remove('zin'),600)}},was?340:0)}
