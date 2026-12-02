@@ -936,9 +936,9 @@ body.focus #hd .hr>button.mdsw{opacity:0!important;pointer-events:none!important
 @media (max-width:760px){body.focus #hd .hr>button.mdsw{display:none}}
 @media (hover:none),(max-width:760px){#hd .hr>button.mdsw{position:static;transform:none;opacity:1;pointer-events:auto;padding:10px 2px!important;font-size:10px}}
 /* Project mode (v0.90): the Filter's project block on top, the open project (report + cards joined with the timeline) underneath */
-body[data-md="project"] #donew,body[data-md="project"] #tlw,body[data-md="project"] #colsel,body[data-md="project"] .dsp,body[data-md="today"] #donew,body[data-md="today"] #tlw,body[data-md="today"] #colsel,body[data-md="today"] .dsp{display:none!important}
+body[data-md="project"] #donew,body[data-md="project"] #tlw,body[data-md="project"] #colsel,body[data-md="project"] .dsp,body[data-md="today"] #donew,body[data-md="today"] #tlw,body[data-md="today"] #colsel,body[data-md="routine"] #donew,body[data-md="routine"] #tlw,body[data-md="routine"] #colsel,body[data-md="routine"] .dsp,body[data-md="today"] .dsp{display:none!important}
 @media (min-width:761px){body[data-ly="2"][data-md="project"] .rcol{width:min(100%,1392px)}body[data-ly="2"][data-md="project"] .bar{width:min(100%,max(var(--fbw,760px),1392px))}body[data-ly="2"][data-md="project"] .fgrp{width:min(100%,1392px)}}
-body[data-md="project"] #view,body[data-md="today"] #view{grid-column:1/-1;min-width:0}
+body[data-md="project"] #view,body[data-md="today"] #view,body[data-md="routine"] #view{grid-column:1/-1;min-width:0}
 .pjv{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;padding:0 14px}
 .pjtl{--tnw:clamp(250px,24vw,340px)}
 .pjtl .tlw{max-height:max(340px,calc(100vh - 340px));padding:0 0 12px;overscroll-behavior:auto}
@@ -965,7 +965,7 @@ body[data-md="project"] #view,body[data-md="today"] #view{grid-column:1/-1;min-w
 .tdn::before{content:"";position:absolute;left:50%;top:100%;height:34px;width:1px;background:color-mix(in srgb,var(--ok) 35%,transparent);z-index:-1}
 .pjtl .tlb .off.tdo{justify-content:flex-end;padding-right:10px;color:var(--ok);left:0;right:0}
 /* v0.89: Project mode = projects + report only (no clock, no new task); list and heading use the Filter's look (– item, purple project, muted Type caps) */
-body[data-md="project"] #top,body[data-md="today"] #top{visibility:hidden!important;height:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}
+body[data-md="project"] #top,body[data-md="today"] #top,body[data-md="routine"] #top{visibility:hidden!important;height:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important}
 @media (max-width:760px){.pjtl .tlb .tlr.pmr{display:none}}
 .pjhd>.pjty{color:var(--mut)}.pjhd>b{font-size:17px}
 .pjhd .pjst{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:6px}.pjhd span.stat{cursor:default}.pjhd span.stat:hover{background:transparent}
@@ -986,10 +986,20 @@ body[data-md="project"] #top,body[data-md="today"] #top{visibility:hidden!import
 /* Stack Sans Notch (SIL OFL), latin subset, Hub mode names */
 @font-face{font-family:'Stack Sans Notch';font-style:normal;font-weight:200 700;font-display:swap;src:url(/fonts/stack-sans-notch.woff2) format('woff2')}
 /* v0.95 Hub: mode menu over a dimmed background (like Focus); footer + its top copy stay (desktop) */
-#hub{--hbf:#2b2b34;--hbt:#4a4a58;position:fixed;inset:0;z-index:29;display:none;user-select:none;touch-action:none;cursor:pointer;opacity:0;transition:opacity .35s ease}
+#hub{--hbf:#2b2b34;--hbt:#4a4a58;position:fixed;inset:0;z-index:29;display:none;user-select:none;touch-action:none;cursor:pointer;opacity:0;transform:scale(.94);transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
 :root[data-mode=light] #hub{--hbf:#c9c9d1;--hbt:#b4b4be}
 :root[data-mode=light] #hub .pie:not(.on),:root[data-mode=light] #hub .bl:not(.on),:root[data-mode=light] #hub .pr:not(.on){color:#16171c}
 body.hub #hub{display:block}body.hub.hubin #hub{opacity:1}
+/* v0.98 Quick: New Task form centred, 430px, all steps open */
+#qk{position:fixed;left:50%;top:50%;width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:28;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:var(--th) transparent}
+body.qkon #qk{opacity:1;transform:translate(-50%,-50%)}
+#qk form.add{grid-template-columns:1fr;width:100%}#qk .stp{grid-template-rows:1fr;opacity:1}#qk .stp.s3:not(.on){grid-template-rows:0fr;opacity:0}
+#qk .stp.s1 .pjc{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#qk .pjc .pick{min-width:0}#qk .pjc>:not(.pick){grid-column:1/-1}#qk select{scrollbar-width:thin;scrollbar-color:var(--th) transparent}
+body.qkon #work{opacity:.22;filter:blur(2px);pointer-events:none;transition:opacity .5s ease,filter .5s ease}body:not(.qkon) #work{transition:opacity .4s ease,filter .4s ease}
+/* v0.97 zoom: picking a mode = the menu grows past the screen and fades, the mode zooms in from a little smaller; Back to the menu = the mode fades out and the menu zooms out from a little bigger */
+body.hub.hubin #hub{transform:none}body.hub.hubb:not(.hubin) #hub{transform:scale(1.14)}body.hub.hubgo #hub{transform:scale(1.22)}
+#work.zin{animation:wzin .55s cubic-bezier(.2,.8,.2,1) both}@keyframes wzin{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#hub{transition:opacity .2s}#work.zin{animation:none}}
 body.hub #hd,body.hub #gAv,body.hub #lyN,body.hub #rtop,body.hub .side>#top,body.hub .side>.bar,body.hub .rcol,body.hub #fx4,body.hub #focus,body.hub #fcB{opacity:0!important;pointer-events:none!important}
 body.hub .fgrp{z-index:30}body[data-ly="2"].hub .fgrp{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto}
 body[data-ly="2"].hub #fgtop{display:grid;position:fixed;top:12px;bottom:auto;left:0;right:0;margin:0 auto;padding:0;z-index:30;pointer-events:none;align-items:baseline;animation:fgtIn 1.3s cubic-bezier(.2,.8,.2,1) .5s both}
@@ -1009,6 +1019,7 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 /* v0.96: Today mode = the day's tasks only */
 .tdv{max-width:680px;margin:0 auto;padding:6px 14px 40px;display:flex;flex-direction:column;gap:10px}
 .tdv h3{margin:10px 0 0;font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}.tdv h3.late{color:var(--p1)}
+.tdv .rdim{opacity:.4;transition:opacity .2s}.tdv .rdim:hover{opacity:.85}
 .tdv .tdn0{padding:40px 0;text-align:center;color:var(--mut);font:400 13px var(--mono)}
 #hubL{position:absolute;left:0;right:0}
 #hubR{position:absolute;right:max(10px,calc((100vw - 928px)/2));z-index:31;width:28px;height:26px;padding:0;font:13px/1 system-ui,sans-serif;color:var(--mut);background:transparent;border:1px solid var(--ln2);border-radius:calc(var(--ocr,12px)*.5);cursor:pointer}
@@ -1126,7 +1137,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.96a',VDATE='02.12.2026';
+  const VERSION='v0.98',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -1279,7 +1290,7 @@ setTimeout(go,1800)})();
   let ui=Object.assign(clone(DEF),(()=>{try{return JSON.parse(ls.get(UK)||'{}')}catch(e){return {}}})());if(ui.gridStyle==='four'||ui.gridStyle==='duo'){ui.sdOn=true;ui.gridStyle='dots'}ui.sdOn=true;delete ui.gStr;if(ui.ringC===ui.th)ui.ringC=null;if(ui.scanC===ui.th)ui.scanC=null;if(ui.sdS==null)ui.sdS=ui.dotS||6;if(ui.ringC==='#22d3ee')ui.ringC=null;if(ui.scanC==='#22d3ee')ui.scanC=null;delete ui.d4x;delete ui.d4y;if(ui.d4n==null)ui.d4n=0;if(ui.d4m===false){ui.gMV=false}delete ui.d4m;if(ui.modeAuto==null)ui.modeAuto=true;if(ui.fxv!==62){ui.scanSw=true;ui.ringC=null;ui.ringCu=false;ui.fxv=62}if(ui.lyv!==65){ui.ly=2;ui.lyv=65}if(ui.ldT!==1&&ui.ldT!==2.5&&ui.ldT!==5)ui.ldT=2.5;if(ui.ldv!==87){ui.ldT=1;ui.ldv=87}delete ui.tdFx;for(const [k,d] of [['ldE','blur,cipher,reel'],['ldP','reel,blur,cipher']]){const v=String(ui[k]||'').split(',').filter(x=>x==='reel'||x==='blur'||x==='cipher');ui[k]=v.length?['reel','blur','cipher'].filter(x=>v.includes(x)).join(','):d}if(ui.fgv!==63){ui.fbGs=12;ui.fbGi=ui.fbGi==null?30:ui.fbGi;ui.fgv=63} /* v0.59b: wave rings on by default (switch lives in the FX panel) */
   let PR=[];try{PR=JSON.parse(ls.get(PRK)||'[]')}catch(e){}
   const freshUi=ls.get(UK)==null;let prSynced=false;
-  let pass=ls.get(PK)||'',tasks=[],logs=[],err='',loading=false,pinned=false,editing=null,confirmDel=null,adding=false,addLv='',fOpen=false,filter='',secs=['layout'],pmenu=null;
+  let pass=ls.get(PK)||'',tasks=[],logs=[],err='',loading=false,pinned=false,editing=null,confirmDel=null,adding=false,addLv='',fOpen=false,filter='',secs=['layout'],pmenu=null,quick=false;
   if(!ui.closed||typeof ui.closed!=='object')ui.closed=clone(DEF.closed);
   /* Timeline and Done always start folded so the footer is visible; they unfold downward when clicked */
   ui.tlOpen=true;ui.closed.D=false;
@@ -2289,6 +2300,13 @@ setTimeout(go,1800)})();
   /* v0.96: Today = the tasks due today plus the overdue ones, nothing else (cards work as everywhere: pending, reschedule, delete) */
   function viewToday(){const vi=ui.lang==='vi',end=day0().getTime()+864e5,A=tasks.filter(t=>lk(t)!=='D'&&!waiting(t)&&!arch(t)&&t.deadline&&dueMs(t)<end).sort((a,b)=>dueMs(a)-dueMs(b)),late=A.filter(isLate),tod=A.filter(t=>!isLate(t)),sec=(c,n,l)=>l.length?`<h3 class="${c}">${n} · ${l.length}</h3>${l.map(t=>card(t,false)).join('')}`:'';
     return `<div class="tdv">${A.length?sec('late',vi?'Quá hạn':'Overdue',late)+sec('',vi?'Hôm nay':'Today',tod):`<div class="tdn0">${vi?'Hôm nay không có việc nào đến hạn':'Nothing due today'}</div>`}</div>`}
+  /* v0.98 Routine: every repeating task in three groups (today + overdue / this week / later); the ones whose next round has not started yet are dimmed */
+  function viewRoutine(){const vi=ui.lang==='vi',t0=day0().getTime(),wk=t0+7*864e5,end=t0+864e5,
+      A=tasks.filter(t=>PER(t.repeat)>0&&lk(t)!=='D'&&!arch(t)),ms=t=>t.deadline?dueMs(t):Infinity,
+      g=[[vi?'Quá hạn':'Overdue',x=>!waiting(x)&&ms(x)<t0,'late'],[vi?'Hôm nay':'Today',x=>!waiting(x)&&ms(x)>=t0&&ms(x)<end,''],[vi?'Tuần này':'This week',x=>ms(x)<wk&&ms(x)>=end||waiting(x)&&ms(x)<wk,''],[vi?'Sau đó':'Later',x=>ms(x)>=wk,'']],used=new Set(),
+      sec=([n,f,c])=>{const l=A.filter(x=>!used.has(x.id)&&f(x)).sort((a,b)=>ms(a)-ms(b));l.forEach(x=>used.add(x.id));return l.length?`<h3 class="${c}">${n} · ${l.length}</h3>${l.map(t=>waiting(t)?`<div class="rdim">${card(t,false)}</div>`:card(t,false)).join('')}`:''},
+      h=g.map(sec).join('');
+    return `<div class="tdv">${h||`<div class="tdn0">${vi?'Chưa có việc lặp lại nào':'No repeating tasks yet'}</div>`}</div>`}
   function viewBoard(){const ks=['P1','P2','P3','P4'];
     return `<div class="board"><div class="quad">${ks.map(k=>lane(k,by(k),false)).join('')}</div></div>`}
 
@@ -2354,8 +2372,8 @@ setTimeout(go,1800)})();
   }
   const typeList=()=>[...new Set([...(META.ty||TYPES),...tasks.map(x=>x.type).filter(Boolean)])];
   /* dropdown of existing values + "Add new…", which reveals a text box */
-  function pick(name,list,cur,lab,ph,noNew){
-    return `<span class="pick"><select name="${name}" data-pick aria-label="${esc(ph)}"><option value="">—</option>${list.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(lab?lab(x):x)}</option>`).join('')}${noNew?'':`<option value="__new">${L().addNew}</option>`}</select><input name="${name}_new" placeholder="${esc(ph)}" maxlength="100" hidden></span>`;
+  function pick(name,list,cur,lab,ph,noNew,em){
+    return `<span class="pick"><select name="${name}" data-pick aria-label="${esc(ph)}"><option value="">${em||'—'}</option>${list.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(lab?lab(x):x)}</option>`).join('')}${noNew?'':`<option value="__new">${L().addNew}</option>`}</select><input name="${name}_new" placeholder="${esc(ph)}" maxlength="100" hidden></span>`;
   }
   const tgParse=v=>[...new Set(String(v||'').split(/[,;]/).map(x=>x.trim().slice(0,60)).filter(Boolean))].slice(0,12);
   /* tag suggestions: tags used with the chosen project first (most used first), then every other tag; click toggles, typing a new tag still works */
@@ -2373,13 +2391,13 @@ setTimeout(go,1800)})();
     return `<span class="dlq"><input type="hidden" name="deadline" value="${esc(c)}"><button type="button" class="qd" data-dq="0" aria-pressed="${isT}">${l.qToday}</button><button type="button" class="qd" data-dq="1" aria-pressed="${isM}">${l.qTmr}</button><button type="button" class="qd qdc" aria-pressed="${!!oth}" aria-label="${l.deadline}" title="${l.deadline}">${CLK}<span>${oth?esc(dlLabel(c)):''}</span></button><span class="dpp" hidden><input type="date" data-dpd value="${oth?esc(c.slice(0,10)):''}" aria-label="${l.deadline}"><span class="tmw" title="HH:MM"><b>${CLK}</b><input type="text" readonly data-dpt placeholder="--:--" size="5" value="${oth&&c.length>10?esc(c.slice(11,16)):''}" aria-label="time"></span><button type="button" class="btn pri" data-dpok>OK</button></span></span>`}
   function dlSync(f){const v=f.deadline.value,t0=iso(day0()),t1=addD(t0,1),bs=f.querySelectorAll('.dlq .qd');
     bs[0].setAttribute('aria-pressed',String(v===t0));bs[1].setAttribute('aria-pressed',String(v===t1));const o=!!v&&v!==t0&&v!==t1;bs[2].setAttribute('aria-pressed',String(o));bs[2].querySelector('span').textContent=o?dlLabel(v):''}
-  function addForm(){
-    const l=L(),t0=iso(day0()),t1=addD(t0,1);
-    return `<form class="add" id="addf" autocomplete="off">
+  function addForm(q){
+    const l=L(),t0=iso(day0()),t1=addD(t0,1),em=q?x=>x:()=>'';
+    return `<form class="add${q?' qkf':''}" id="addf" autocomplete="off">
       <input name="title" placeholder="${l.newTask}" aria-label="${l.title}" required>
       <textarea name="note" class="anote" rows="1" placeholder="${l.note}" aria-label="${l.note}"></textarea>
       <input type="hidden" name="thumb" value=""><div class="atb" data-abx>${attBoxIn('')}</div>
-      <div class="stp s1"><div><div class="pjc">${pick('type',typeList(),'',x=>l.types[x]||x,l.type)}${pick('project',projects().filter(p=>pjStat(p)!=='done'),'',null,l.project,1)}${phSel('','')}<input name="tags" data-tgw class="tgh" placeholder="${l.tags}" autocomplete="off"><div class="tgs" data-tgs>${tgsHtml('',[])}</div></div></div></div>
+      <div class="stp s1"><div><div class="pjc">${pick('type',typeList(),'',x=>l.types[x]||x,l.type,0,q?l.type:'')}${pick('project',projects().filter(p=>pjStat(p)!=='done'),'',null,l.project,1,q?l.project:'')}${q?`<span class="pick"><select name="lv" aria-label="${ui.lang==='vi'?'Mức':'Level'}"><option value="">${ui.lang==='vi'?'Mức':'Level'}</option>${['P1','P2','P3','P4'].map(x=>`<option value="${x}">${x}</option>`).join('')}</select></span>`:''}${phSel('','')}<input name="tags" data-tgw class="tgh" placeholder="${l.tags}" autocomplete="off"><div class="tgs" data-tgs>${tgsHtml('',[])}</div></div></div></div>
       <div class="stp s2"><div><span class="dlq"><input type="hidden" name="deadline" value=""><button type="button" class="qd" data-dq="0" aria-pressed="false">${l.qToday}</button><button type="button" class="qd" data-dq="1" aria-pressed="false">${l.qTmr}</button><button type="button" class="qd" data-cu aria-pressed="false" aria-label="${l.deadline}">${CLK}<span></span></button></span></div></div>
       <div class="stp s3"><div><span class="acust"><input type="date" data-adate aria-label="${l.deadline}"><button type="button" class="tmb" data-atb title="HH:MM">${CLK}<span>--:--</span></button><input type="time" data-atime aria-label="time" hidden></span></div></div>
       <div class="stp s4"><div><div class="rsz rpt-row"><label class="rpl">${l.repeat}</label>${repPick('')}${szOn()?szPick('',null):''}</div>${repOpts('')}<button class="btn pri" type="submit">${l.addBtn}</button></div></div></form>`;
@@ -2387,7 +2405,7 @@ setTimeout(go,1800)})();
   /* new task opens step by step: name → project + type → when → (custom date + time) → Add */
   function addSteps(f){
     if(!f||f.id!=='addf')return;const dl=f.deadline.value,t0=iso(day0()),t1=addD(t0,1),cu=f.dataset.cst==='1'&&dl!==t0&&dl!==t1;
-    const s1=f.dataset.s1==='1',s2=s1&&(!!pv(f,'project')||!!pv(f,'type')),s3=s2&&cu,s4=s2;
+    const qk=f.classList.contains('qkf'),s1=qk||f.dataset.s1==='1',s2=qk||s1&&(!!pv(f,'project')||!!pv(f,'type')),s3=s2&&cu,s4=s2;
     [s1,s2,s3,s4].forEach((on,i)=>f.querySelector('.s'+(i+1)).classList.toggle('on',on));
     f.querySelectorAll('.stp:not(.on) button,.stp:not(.on) input,.stp:not(.on) select').forEach(x=>x.tabIndex=-1);f.querySelectorAll('.stp.on button,.stp.on input,.stp.on select').forEach(x=>x.tabIndex=0);
   }
@@ -2487,11 +2505,14 @@ setTimeout(go,1800)})();
     if(fs){const y=$('#sq');if(y&&y!==document.activeElement){y.focus({preventScroll:true});y.setSelectionRange(fs[0],fs[1])}}
     if(x&&x.isConnected)x._d=0;if(keep){const y=document.querySelector('[data-nte]');if(y&&y.dataset.nte===keep.id){y.value=keep.v;y.setSelectionRange(keep.a,keep.b);y.focus()}}}
   /* the part under the Filter (also redrawn alone while typing in the search box, so the box keeps focus and Vietnamese input) */
+  /* v0.98 Quick: the real New Task form, centred on the screen (430px), every step open, the page behind fades; Mức picks P1-P4 (empty = automatic) */
+  function qkSync(){let q=$('#qk');if(!quick||!adding){if(q)q.remove();document.body.classList.remove('qkon');return}
+    if(!q){q=document.createElement('div');q.id='qk';document.body.appendChild(q);q.innerHTML=addForm(true);addSteps($('#addf'));requestAnimationFrame(()=>{document.body.classList.add('qkon');const i=$('#addf [name=title]');if(i)i.focus()})}}
   function views(){const v=$('#view');
     const fq=document.activeElement&&document.activeElement.id==='sqp'?document.activeElement.selectionStart:-1;
-    if(curMd()==='today'){$('#donew').innerHTML='';$('#tlw').innerHTML='';v.innerHTML=viewToday()}else if(curMd()==='project'){$('#donew').innerHTML='';$('#tlw').innerHTML='';v.innerHTML=viewProject();const n=$('#sqp');if(fq>=0&&n){n.focus();try{n.setSelectionRange(fq,fq)}catch(x){}}}else{v.innerHTML=viewBoard();$('#donew').innerHTML=lane('D',by('D'),false);$('#tlw').innerHTML=viewTl()}
+    if(curMd()==='today'){$('#donew').innerHTML='';$('#tlw').innerHTML='';v.innerHTML=viewToday()}else if(curMd()==='routine'){$('#donew').innerHTML='';$('#tlw').innerHTML='';v.innerHTML=viewRoutine()}else if(curMd()==='project'){$('#donew').innerHTML='';$('#tlw').innerHTML='';v.innerHTML=viewProject();const n=$('#sqp');if(fq>=0&&n){n.focus();try{n.setSelectionRange(fq,fq)}catch(x){}}}else{v.innerHTML=viewBoard();$('#donew').innerHTML=lane('D',by('D'),false);$('#tlw').innerHTML=viewTl()}
     /* v0.83: "+ New task" in the Filter drawer (Layout II / phone) opens the form above the view; in Project mode the open project is preselected */
-    if((ui.ly===2||innerWidth<=760)&&adding&&!addLv&&curMd()!=='project'){v.insertAdjacentHTML('afterbegin',`<div class="addtop">${addForm()}</div>`);const on=v.querySelector('.pji.on'),f=$('#addf');if(on&&on.dataset.pjs!==NOPJ&&f){f.project.value=on.dataset.pjs;f.project.dispatchEvent(new Event('change',{bubbles:true}))}}
+    qkSync();if((ui.ly===2||innerWidth<=760)&&adding&&!addLv&&!quick&&curMd()!=='project'){v.insertAdjacentHTML('afterbegin',`<div class="addtop">${addForm()}</div>`);const on=v.querySelector('.pji.on'),f=$('#addf');if(on&&on.dataset.pjs!==NOPJ&&f){f.project.value=on.dataset.pjs;f.project.dispatchEvent(new Event('change',{bubbles:true}))}}
   }
   const sqCount=()=>{if(!sqOn())return '';const n=tasks.filter(t=>hit(t)&&(!filter||curMd()==='project'||t.project===filter)&&(!qf||qfOk(t))).length;return n+(ui.lang==='vi'?' việc':n===1?' task':' tasks')};
   function sqRun(v){sq=v;views();const c=$('#sqn');if(c)c.textContent=sqCount();applyLx();fitL2();placeDuo();requestAnimationFrame(szGaps)}
@@ -2523,7 +2544,7 @@ setTimeout(go,1800)})();
       ms.forEach((m,i)=>{const sp=(ui.faSp||40)*(ui.faRnd?.5+((i*47)%11)/10:1),per=W+m.w,ph=ui.faSplit?i*per/Math.max(1,ms.length):0,x=((t*sp+ph)%per)-m.w;m.e.style.setProperty('--fax',(x-m.nat).toFixed(1)+'px')})};
     faRaf=requestAnimationFrame(loop)}
   setTimeout(faApply,0);
-  const relayout=()=>{adding=false;addLv='';save();render();requestAnimationFrame(()=>{fitHero();placeDuo()})};
+  const relayout=()=>{adding=false;addLv='';quick=false;save();render();requestAnimationFrame(()=>{fitHero();placeDuo()})};
   $('#lyN').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b||+b.dataset.ly===ui.ly)return;ui.ly=+b.dataset.ly;relayout()});
   document.addEventListener('click',e=>{
     const g=e.target.closest&&e.target.closest('#fgl');if(g){fOpen=!fOpen;g.setAttribute('aria-expanded',String(fOpen));const b=$('#fbd');if(b){b.classList.toggle('open',fOpen);if(fOpen)b.removeAttribute('inert');else b.setAttribute('inert','')}return}
@@ -2606,7 +2627,7 @@ setTimeout(go,1800)})();
     if(f.id==='lf'){pass=$('#pw').value;ls.set(PK,pass);err='';render();load();return}
     if(f.id==='addf'){
       const d={title:f.title.value.trim(),project:(pv(f,'project')&&touch('pj:'+pv(f,'project')),pv(f,'project')),type:tyOf(f),deadline:f.deadline.value||'',tags:tgParse(f.tags.value),note:f.note.value.trim()};const man=f.szm?f.szm.value:'';if(man)d.size=man;if(f.repon.checked)d.repeat=repVal(f);{const u=thArr(f.thumb.value).join(' ');if(u)d.thumb=u}
-      if(!d.title||!f.querySelector('.s4.on'))return;d.level=LV[(ui.ly===2&&addLv)?addLv:suggest(d)];
+      if(!d.title||!f.querySelector('.s4.on'))return;d.level=LV[f.lv&&f.lv.value?f.lv.value:(ui.ly===2&&addLv)?addLv:suggest(d)];
       const btn=f.querySelector('[type=submit]');btn.disabled=true;const phv=f.phase&&!f.phase.hidden?f.phase.value:'';
       api('POST',d).then(j=>{tasks.push(j.task);if(phv)setPh(j.task.id,phv);if(man)setSz(j.task.id,man);btn.disabled=false;render();$('#addf [name=title]')?.focus();toast(L().savedN)})
         .catch(er=>{btn.disabled=false;toast(L().fail(er.message))});
@@ -2968,13 +2989,12 @@ setTimeout(go,1800)})();
     function lab(){const vi=ui.lang==='vi';bB.title=bB.ariaLabel=vi?'Quay lại (Shift+Tab)':'Back (Shift+Tab)';bN.title=bN.ariaLabel=vi?'Tiếp (Tab)':'Next (Tab)'}
     function upd(){lab();bB.disabled=i<=0;bN.disabled=i>=h.length-1}
     function applyMode(k){
-      if(qf==='rep')qf='';md=k==='today'?'today':k==='project'?'project':'kanban';
-      if(k==='routine'){qf='rep';toast(ui.lang==='vi'?'Routine: chỉ hiện việc lặp lại':'Routine: repeating tasks only')}
+      if(qf==='rep')qf='';md=k==='today'?'today':k==='project'?'project':k==='routine'?'routine':'kanban';
       adding=false;addLv='';editing=null;edK='';delK='';relayout();
-      if(k==='quick')setTimeout(()=>{const b=document.querySelector('.ladb[data-ladd="P2"]')||document.querySelector('.ladb[data-ladd]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()},80)}
+      if(k==='quick'){quick=true;adding=true;render()}}
     function show(k,first){
-      if(k==='sm'){HUB.open(!first);return}
-      const was=HUB.isOn();if(focusOn)setFocus(false);HUB.close();setTimeout(()=>applyMode(k),was?340:0)}
+      if(k==='sm'){if(quick){quick=false;adding=false;qkSync()}HUB.open(!first);return}
+      const was=HUB.isOn();if(focusOn)setFocus(false);if(was)document.body.classList.add('hubgo');HUB.close();setTimeout(()=>{applyMode(k);document.body.classList.remove('hubgo');if(was){const w=$('#work');w.classList.remove('zin');void w.offsetWidth;w.classList.add('zin');setTimeout(()=>w.classList.remove('zin'),600)}},was?340:0)}
     function go(k){if(h[i]===k)return;h=h.slice(0,i+1);h.push(k);i=h.length-1;upd();show(k)}
     function push(k){if(i<0||h[i]===k)return;h=h.slice(0,i+1);h.push(k);i=h.length-1;upd()}
     function back(){if(i<0)return;if(focusOn){setFocus(false);return}if(i>0){i--;upd();show(h[i])}}
@@ -2984,7 +3004,7 @@ setTimeout(go,1800)})();
     document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||i<0)return;const a=document.activeElement||{};
       if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||editing||adding||edK||document.body.classList.contains('cust'))return;
       e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(a.blur)a.blur();e.shiftKey?back():next()},true);
-    return {go,push,back,next,start,idx:()=>{const k=h[i];const j=NM.indexOf(k);return j<0?(curMd()==='project'?4:curMd()==='today'?0:2):j}}
+    return {go,push,back,next,start,idx:()=>{const k=h[i];const j=NM.indexOf(k);return j<0?(curMd()==='project'?4:curMd()==='today'?0:curMd()==='routine'?3:2):j}}
   })();
   /* open the select menu once the app is ready and Loading has finished revealing the page, only when there are tasks to show */
   async function hubBoot(){await new Promise(r=>setTimeout(r,0));for(let w=0;w<125&&!(window.__ctdReady&&window.__gGate!==0&&window.__ldEnd);w++)await new Promise(r=>setTimeout(r,200));
