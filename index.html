@@ -977,7 +977,7 @@ body[data-md="project"] #top,body[data-md="today"] #top,body[data-md="routine"] 
 .pjtl .tlb .tlr.pmr.sub .tn{padding-left:22px;font-weight:400;color:var(--mut)}
 .pjtl .tlb .tlr.pmr:last-of-type{border-bottom:1px solid color-mix(in srgb,var(--tx) 12%,transparent)}
 /* v0.90: Archive separator in the Project mode block folds / unfolds (folded by default) */
-/* v0.98u: project strip text x2 (bar size unchanged) */.pjblk .stat[data-pjs]{font-size:24px}.pjblk .pjm{font-size:20px}
+/* v0.98w: project name 14px, meta back to 10px (x2 was too big) */.pjblk .stat[data-pjs]{font-size:14px}
 .pjblk .pjsep[data-pjc]{cursor:pointer;user-select:none}.pjblk .pjsep[data-pjc]::after{content:" ▾"}.pjblk .pjsep[data-pjc][aria-expanded=false]::after{content:" ▸"}
 @media (max-width:760px){
 .pjv{padding:0 4px}
@@ -1143,7 +1143,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98v',VDATE='02.12.2026';
+  const VERSION='v0.98w',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
