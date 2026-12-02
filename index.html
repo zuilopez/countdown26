@@ -1137,7 +1137,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98b',VDATE='02.12.2026';
+  const VERSION='v0.98c',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2966,7 +2966,7 @@ setTimeout(go,1800)})();
     function pickLy(){if(mob())return 'wheelv';const L3=['bloom','arc','wheel'].filter(x=>x!==ls.get('ctd_hub_ly')),v=pk(L3);ls.set('ctd_hub_ly',v);return v}
     function open(back){
       if(on)return;if(focusOn){setFocus(false);setTimeout(()=>open(back),700);return}
-      if(isOpen()&&!pinned)closeP();on=true;ly=pickLy();if(ly!=='bloom'&&ly!=='arc')rollWh();pos=NAV.idx();
+      if(isOpen()&&!pinned)closeP();on=true;ly=pickLy();if(ly==='bloom')BL.bgap=rnd(0,35);else if(ly!=='arc')rollWh();pos=NAV.idx();
       if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
       const b=document.body;b.classList.toggle('hubm',mob());b.classList.toggle('hubj',ly==='arc'&&AC.ft==='both');b.classList.toggle('hubb',!!back);b.classList.add('hub');fgTopSync();hint();if(!back)bgRandom();
       requestAnimationFrame(()=>{b.classList.add('hubin');build();hub.focus({preventScroll:true})});
