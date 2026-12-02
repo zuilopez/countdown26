@@ -1138,7 +1138,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98j',VDATE='02.12.2026';
+  const VERSION='v0.98k',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2835,7 +2835,7 @@ setTimeout(go,1800)})();
     /* Luiz's numbers from demo round 10/11 (saved 1.12 17:56) */
     const BL={bmax:1.05,bmin:.5,breach:1.25,bgap:0,btau:.06,tilt:9,bcv:0,bcm:'in',bco:0};
     const AC={low:'center',ft:'both',hw:'in',hs:.1,hb:.85,A:210,B:140,C:105,D:35,E:18,F:18,ty:585,x1:235,x2:380,c:145,ob:.4,oc:.35,Rb:280,bt:74,ang:28,G:180,en:5,eg:24,T:.15,bn:.3,w:1030,h:1210};
-    const WH={dir:1,face:'in',wz:1.55,ws:.72,wg:40,wo:35,wt:32,br:'cu',bw:450,ag:1.5,ar:0,dim:.55,aP:10,aT:.2,aB:.1};
+    const WH={dir:1,face:'in',wz:1.55,ws:.72,wg:40,wo:35,wt:32,br:'cu',bw:450,ag:0,ar:0,dim:.55,aP:10,aT:.2,aB:.1};
     /* Wheel rolls its look at every open: direction, face, twist 25-40, opening 20-50, spacing 35-45. Wheel Dọc (phones, the only phone layout): opening 0, twist 0-90, same spacing */
     const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
     function rollWh(){WH.dir=Math.random()<.5?1:-1;WH.face=Math.random()<.5?'in':'out';WH.wg=rnd(35,45);if(ly==='wheelv'){WH.wo=0;WH.wt=rnd(0,90)}else{WH.wo=rnd(20,50);WH.wt=rnd(25,40)}}
@@ -2922,7 +2922,7 @@ setTimeout(go,1800)})();
         draw();if(e<=.25&&M.hp!==pos){M.hp=pos;halo()}
       }else{
         e+=step(SC,pos,dt,.1)*100;
-        const br=ly==='wheelv',x=T[mo(pos,15)].offsetWidth/2+(br?AL[0].offsetWidth/2+6:19.5);if(!AX)AX=AL.map(()=>({x,v:0}));
+        const br=ly==='wheelv',x=T[mo(pos,15)].offsetWidth/2+(br?AL[0].offsetWidth/2+6:23);if(!AX)AX=AL.map(()=>({x,v:0}));
         AX.forEach((q,k)=>{const w=2*Math.PI/(WH.aT*(1+.35*k)),z=Math.max(.05,1-WH.aB*(1+.45*k));if(calm){q.x=x;q.v=0}else for(let n=0,h=dt/6;n<6;n++){q.v+=(w*w*(x-q.x)-2*z*w*q.v)*h;q.x+=q.v*h}
           e+=Math.abs(x-q.x)*20+Math.abs(q.v)});draw();
       }
@@ -2947,8 +2947,8 @@ setTimeout(go,1800)})();
         e.style.opacity=(1-k)+k*fall*depth*.7*(1-WH.dim);e.style.zIndex=Math.round(20+(out?co:-co)*8-a);
         const bl=(a<.5?0:Math.min(2,a*.35));e.style.filter=bl<.05?'none':`blur(${bl.toFixed(2)}px)`});
       if(AX){if(ly==='wheelv'){AL[0].style.transform=`translateX(-50%) translateX(${-AX[0].x}px)`;AR[0].style.transform=`translateX(-50%) translateX(${AX[0].x}px)`}
-        else{let c=0;AX.forEach((q,k)=>{const sc=Math.pow(1/1.5,k),wd=8.4*sc;if(k)c=Math.max(q.x,c+AW/2+WH.ag+wd/2);else c=q.x;AW=wd;const o=Math.pow(.65,k);
-          AL[k].style.transform=`translateX(${-c}px) rotate(${WH.ar}deg) scale(${sc})`;AL[k].style.opacity=o;AR[k].style.transform=`translateX(${c}px) rotate(${-WH.ar}deg) scale(${sc})`;AR[k].style.opacity=o})}}
+        else{let c=0;AX.forEach((q,k)=>{const sc=1.5*Math.pow(1/1.5,k),wd=8.4*sc;if(k)c=Math.max(q.x,c+AW/2+WH.ag+wd/2);else c=q.x;AW=wd;const o=Math.pow(.65,k);
+          AL[k].style.transform=`rotate(${WH.ar}deg) translateX(${-c}px) scale(${sc})`;AL[k].style.opacity=o;AR[k].style.transform=`rotate(${WH.ar}deg) translateX(${c}px) scale(${sc})`;AR[k].style.opacity=o})}}
     }
     function go(n){if(n===pos)return;pos=n;if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm)AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));kick()}
     const to=i=>go(pos+wrap(i-cur())),toCopy=i=>go(pos+mo(i-pos+7,15)-7);
