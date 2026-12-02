@@ -404,6 +404,7 @@ body.mica .pnl,body.mica .card,body.mica .bar .btn:not(.pri){background:color-mi
 .tbar{position:absolute;top:5px;height:20px;border-radius:calc(var(--ocr,12px)*.45);background:color-mix(in srgb,var(--c) 70%,transparent);display:flex;align-items:center;cursor:grab;touch-action:none;user-select:none;min-width:14px}
 .tbar.guess{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,transparent) 0 6px,color-mix(in srgb,var(--c) 35%,transparent) 6px 12px)}
 .tbar.drag{cursor:grabbing;box-shadow:0 0 0 2px var(--c)}
+.tbar.wu{box-shadow:0 0 0 2px #ff4a43,0 0 10px #ff4a4388}.tbar.wm{box-shadow:0 0 0 2px #f5a524}.tbar.wu::before,.tbar.wm::before{content:"!";position:absolute;left:-5px;top:-7px;width:13px;height:13px;border-radius:50%;font:800 9px/13px var(--mono);text-align:center;color:#fff;background:#ff4a43;z-index:2}.tbar.wm::before{background:#f5a524;color:#111}
 .tbar.cl{border-top-left-radius:0;border-bottom-left-radius:0}.tbar.cr{border-top-right-radius:0;border-bottom-right-radius:0}
  #rvw{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:min(94vw,720px);padding:10px 14px;background:var(--bg);color:var(--tx);border:1px solid var(--th);border-radius:var(--ocr,12px);font:12px var(--mono);box-shadow:0 6px 30px rgba(0,0,0,.35)}#rvw b{text-transform:uppercase;letter-spacing:.06em}#rvw span{color:var(--mut)}#rvw .rvx{display:flex;gap:4px;align-items:center}#rvw button,#rvw input{font:12px var(--mono);background:var(--inp);color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 25%,transparent);border-radius:5px;padding:3px 8px;cursor:pointer}#rvw button:hover{border-color:var(--th)}
 .dbt{display:inline-flex;gap:4px;justify-content:flex-end;margin-left:8px}.dst{font:11px var(--mono);color:var(--mut)}.dst b{color:var(--ok)}
@@ -1016,6 +1017,7 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 #nvb button:hover:not(:disabled),#nvb button:focus-visible{color:var(--th)}#nvb button:disabled{opacity:.28;cursor:default}
 #nvb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (pointer:coarse),(max-width:760px){#nvb{opacity:.35;padding-top:max(4px,env(safe-area-inset-top,0px))}}
+@media (max-width:760px){body.nvon:not(.ldg) #hd{padding-top:calc(max(4px,env(safe-area-inset-top,0px)) + 30px)}}
 /* v0.96: Today mode = the day's tasks only */
 .tdv{max-width:680px;margin:0 auto;padding:6px 14px 40px;display:flex;flex-direction:column;gap:10px}
 .tdv h3{margin:10px 0 0;font:700 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}.tdv h3.late{color:var(--p1)}
@@ -1138,7 +1140,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98p',VDATE='02.12.2026';
+  const VERSION='v0.98q',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -1511,7 +1513,8 @@ setTimeout(go,1800)})();
   /* LTS: one or both effects; with both chosen they alternate on every page load */
   const LDN=(()=>{let n=0;try{n=(+localStorage.getItem('ctd_ldn')||0)+1;localStorage.setItem('ctd_ldn',String(n))}catch(e){}return n})();
   /* effects shared by the page name (LPN) and the task text (LTS): Reel, Blur, Cipher. Every load rotates through them and the two elements never share one */
-  const LDX=()=>{if(window.__ldx)return window.__ldx;const sel=(k,d)=>{const a=String(ui[k]||d).split(',').filter(x=>x==='reel'||x==='blur'||x==='cipher');return a.length?a:[d]},P=sel('ldP','reel'),T=sel('ldE','blur'),pn=P[LDN%P.length],c=T.filter(x=>x!==pn),ts=c.length?c[Math.floor(LDN/P.length)%c.length]:T[LDN%T.length];return window.__ldx={pn,ts}};
+  const pickPn=P=>{let bag=[],last='';try{bag=JSON.parse(localStorage.getItem('ctd_ldbag')||'[]');last=localStorage.getItem('ctd_ldlast')||''}catch(e){}bag=bag.filter(x=>P.includes(x));if(!bag.length){bag=P.slice().sort(()=>Math.random()-.5);if(bag.length>1&&bag[bag.length-1]===last)bag.unshift(bag.pop())}const x=bag.pop();try{localStorage.setItem('ctd_ldbag',JSON.stringify(bag));localStorage.setItem('ctd_ldlast',x)}catch(e){}return x};
+  const LDX=()=>{if(window.__ldx)return window.__ldx;const sel=(k,d)=>{const a=String(ui[k]||d).split(',').filter(x=>x==='reel'||x==='blur'||x==='cipher');return a.length?a:[d]},P=sel('ldP','reel'),T=sel('ldE','blur'),pn=pickPn(P),c=T.filter(x=>x!==pn),ts=c.length?c[Math.floor(LDN/P.length)%c.length]:T[LDN%T.length];return window.__ldx={pn,ts}};
   const ldEff=()=>LDX().ts;
   function ldTkFx(k,t){const eff=ldEff(),cipher=eff==='cipher',us=k.querySelectorAll('u'),CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+<>/';
     if(eff==='reel'){k.style.filter='none';k.style.transform='';k.style.opacity=String(ui.ldT===5?.325:.65);const m=us.length;us.forEach((u,j)=>{const c=u.dataset.c;if(c===' ')return;const ap=m>1?Math.abs(j-(m-1)/2)/((m-1)/2)*.45:0,a=Math.max(0,Math.min(1,(t-ap)/.4));u.style.opacity=a.toFixed(2);u.style.transform=a>=1?'':'translateY('+((1-a)*-.9).toFixed(2)+'em)';const g=a>=1||a<=0?c:CH[Math.random()*CH.length|0];if(u.textContent!==g)u.textContent=g});return}
@@ -1553,8 +1556,10 @@ setTimeout(go,1800)})();
       (function f(){const p=Math.min(1,(performance.now()-t0)/T),fr=Math.min(1,1.25*p),e=1-Math.pow(1-fr,3),hh=H/2*e,ct=Math.max(0,H/2-hh-wr.top).toFixed(1),cb=Math.max(0,wr.bottom-(H/2+hh)).toFixed(1);clip('inset('+ct+'px 0 '+cb+'px 0)');
         for(const o of cells){const q=(p-o.on)/.3;if(q<0||q>=1){o.c.style.visibility='hidden';continue}const a=q<.2?q/.2:1-(q-.2)/.8;o.c.style.visibility=Math.random()<.4+a*.6?'visible':'hidden';o.c.style.opacity=a.toFixed(2)}
         if(p<1)requestAnimationFrame(f);else{px.remove();d.remove();clip('');WT.forEach(x=>x.style.transition='');document.body.classList.remove('ldg');if(TG)$('#work').style.clipPath='';window.__ldEnd=1;placeDuo()}})()},500)}
-  function pnGlitch(){const b=document.body,pb=$('#pnbox');if(ui.ly!==2||innerWidth<=760||!pb){b.classList.remove('ldh');return}
-    b.classList.add('pn-up')}
+  function pnGlitch(){const b=document.body,pb=$('#pnbox');if(!pb){b.classList.remove('ldh');return}
+    if(ui.ly===2&&innerWidth>760){b.classList.add('pn-up');return}
+    /* v0.98q: phones and other layouts: the name starts at the screen centre (1.7x) and runs up to its header spot */
+    b.classList.remove('ldh');if(pb.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=pb.getBoundingClientRect();if(r.width)try{pb.animate([{translate:(innerWidth/2-(r.left+r.width/2)).toFixed(1)+'px '+(innerHeight/2-68-(r.top+r.height/2)).toFixed(1)+'px',scale:1.7},{translate:'0 0',scale:1}],{duration:800,easing:'cubic-bezier(.45,0,.2,1)'})}catch(e){}}}
   function pnScramble(){setTimeout(()=>document.body.classList.remove('ldh'),14000);if(matchMedia('(prefers-reduced-motion:reduce)').matches){document.body.classList.remove('ldh');hubBoot();return}ldStart();const el=$('#pnt'),ch='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+<>/',t0=performance.now(),MIN=(ui.ldT===5?5000:ui.ldT===1?1000:2500),MAX=8000;let last=0,pool=[],cur='',curAt=0,sp=null,rt=0,pp=0;pnBusy=true;
     try{pool=JSON.parse(localStorage.getItem('ctd_p1t')||'[]')}catch(e){}if(!pool.length)try{const l=JSON.parse(localStorage.getItem('ctd_local_v1')||'{}');pool=(l.tasks||[]).map(t=>t.title)}catch(e){}pool=pool.filter(x=>x&&x.length>1).map(x=>String(x).toUpperCase());
     const rnd=()=>ch[Math.random()*ch.length|0],PNE=LDX().pn;window.__ldOff=0;window.__ldPaused=false;window.__ldPAt=0;
@@ -2332,28 +2337,30 @@ setTimeout(go,1800)})();
   /* ISO week number */
   function isoWeek(s){const d=pd(s);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return [1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7),d.getFullYear()]}
   /* v0.89: Project mode — project bar (deadline, phases or the span of its tasks) and one bar per phase */
+  /* v0.98q: project bar text: late N · done X/total · N left */
+  const pjTx=p=>{const r=pjSt(p),vi=ui.lang==='vi';return (r.late?(vi?'trễ ':'late ')+r.late+' · ':'')+'done '+r.dn+'/'+r.tot+' · '+(vi?'còn '+r.left+' việc':r.left+' left')};
   function pmRows(p,bar2){if(!p||p===NOPJ)return '';const m=pjM(p),r=pjSt(p),vi=ui.lang==='vi',ph=phList(p).filter(x=>x.s||x.e);
     const ds=tasks.filter(t=>t.project===p&&(t.start||t.deadline)).flatMap(t=>[(t.start||t.deadline).slice(0,10),(t.deadline||t.start).slice(0,10)]).sort();
     let sp=pjSpan(p);if(!sp&&ph.length){const a=ph.map(x=>x.s||x.e).sort()[0],b=ph.map(x=>x.e||x.s).sort().pop();sp={s:a,e:m.d&&m.d>b?m.d:b}}
     if(!sp&&ds.length){const e=m.d&&m.d>ds[ds.length-1]?m.d:ds[ds.length-1];sp={s:ds[0],e}}
-    const row=(nm,sub,sp,pc)=>sp?`<div class="tlr pjr pmr${sub?' sub':''}"><div class="tn" title="${esc(nm)}">${sub?'':`<b>${vi?'Dự án':'Project'}</b> `}${esc(nm)}</div><div class="tt">${bar2(sp,pc,nm)}</div></div>`:'';
-    return row(p,0,sp,r.pc)+ph.map(x=>{const q=phSt(p,x.n);return row((vi?'Đợt ':'Phase ')+x.n,1,{s:x.s||x.e,e:x.e||x.s},q.pc)}).join('')}
+    const row=(nm,sub,sp,pc,tx)=>sp?`<div class="tlr pjr pmr${sub?' sub':''}"><div class="tn" title="${esc(nm)}">${sub?'':`<b>${vi?'Dự án':'Project'}</b> `}${esc(nm)}</div><div class="tt">${bar2(sp,pc,nm,0,tx)}</div></div>`:'';
+    return row(p,0,sp,r.pc,pjTx(p))+ph.map(x=>{const q=phSt(p,x.n);return row((vi?'Đợt ':'Phase ')+x.n,1,{s:x.s||x.e,e:x.e||x.s},q.pc)}).join('')}
   function viewTl(pm){
     const l=L(),[a,n]=tlRange(),today=iso(day0()),z=pd(a);
     const DOW=ui.lang==='vi'?['CN','T2','T3','T4','T5','T6','T7']:['Su','Mo','Tu','We','Th','Fr','Sa'];
     const days=[...Array(n)].map((_,i)=>addD(a,i));
     const head=days.map(d=>{const x=pd(d),we=x.getDay()===0||x.getDay()===6;return `<div class="tc${we?' we':''}${d===today?' td':''}">${ui.tlScale==='week'?`<i>${DOW[x.getDay()]}</i>`:''}<b>${x.getDate()}</b></div>`}).join('');
     const bgc=days.map(d=>{const x=pd(d);return `<div class="tc${x.getDay()===0||x.getDay()===6?' we':''}${d===today?' td':''}"></div>`}).join('');
-    const bar2=(sp,pc,lab,k)=>{if(!sp)return '';const i0=diffD(a,sp.s),i1=diffD(a,sp.e);if(i1<0||i0>=n)return `<span class="off">${i1<0?'‹ ':''}${dm(sp.s)} → ${dm(sp.e)}${i0>=n?' ›':''}</span>`;const c0=Math.max(0,i0),c1=Math.min(n-1,i1);
-      return `<div class="tbar pjbar${behind(pc,sp)?' lt':''}${i0<0?' cl':''}${i1>=n?' cr':''}" style="--c:${k||'var(--pu)'};left:${c0*100/n}%;width:${(c1-c0+1)*100/n}%" title="${esc(lab)} · ${dm(sp.s)} → ${dm(sp.e)} · ${pc}%"><i class="pf" style="width:${pc}%"></i><span class="bt">${pc}%</span></div>`};
-    const pjr=pm?pmRows(pm.p,bar2):sqOn()?'':(filter?[filter]:projects()).flatMap(p=>{const m=pjM(p);if(m.st==='done'||m.st==='soon')return [];const row=(nm,sp,pc)=>sp?`<div class="tlr pjr"><div class="tn" title="${esc(nm)}">${esc(nm)}</div><div class="tt">${bar2(sp,pc,nm)}</div></div>`:'';
+    const bar2=(sp,pc,lab,k,tx)=>{if(!sp)return '';const i0=diffD(a,sp.s),i1=diffD(a,sp.e);if(i1<0||i0>=n)return `<span class="off">${i1<0?'‹ ':''}${dm(sp.s)} → ${dm(sp.e)}${i0>=n?' ›':''}</span>`;const c0=Math.max(0,i0),c1=Math.min(n-1,i1);
+      return `<div class="tbar pjbar${behind(pc,sp)?' lt':''}${i0<0?' cl':''}${i1>=n?' cr':''}" style="--c:${k||'var(--pu)'};left:${c0*100/n}%;width:${(c1-c0+1)*100/n}%" title="${esc(lab)} · ${dm(sp.s)} → ${dm(sp.e)} · ${tx||pc+'%'}"><i class="pf" style="width:${pc}%"></i><span class="bt">${tx||pc+'%'}</span></div>`};
+    const pjr=pm?pmRows(pm.p,bar2):sqOn()?'':(filter?[filter]:projects()).flatMap(p=>{const m=pjM(p);if(m.st==='done'||m.st==='soon')return [];const row=(nm,sp,pc,tx)=>sp?`<div class="tlr pjr"><div class="tn" title="${esc(nm)}">${esc(nm)}</div><div class="tt">${bar2(sp,pc,nm,0,tx)}</div></div>`:'';
       if(m.kind==='ph')return phList(p).map(x=>{const r=phSt(p,x.n);return row(p+' › '+x.n,x.s||x.e?{s:x.s||x.e,e:x.e||x.s}:null,r.pc)});
-      if(m.kind==='due')return [row(p,pjSpan(p),pjSt(p).pc)];return []}).join('');
+      if(m.kind==='due')return [row(p,pjSpan(p),pjSt(p).pc,pjTx(p))];return []}).join('');
     const rows=pjr+(pm?pm.rows:shown().filter(t=>lk(t)!=='D').sort((x,y)=>RANK[lk(x)]-RANK[lk(y)]||cmp(x,y))).map(t=>{
-      const sp=span(t),k=lk(t),fin=k==='D';let bar='';
+      const sp=span(t),k=lk(t),fin=k==='D',dd=!fin&&t.deadline?diffD(today,t.deadline.slice(0,10)):null,wn=dd===null||dd<0?'':dd<=1?' wu':dd<=3?' wm':'';let bar='';
       if(sp){const i0=diffD(a,sp.s),i1=diffD(a,sp.e);
         if(i1>=0&&i0<n){const c0=Math.max(0,i0),c1=Math.min(n-1,i1);
-          bar=`<div class="tbar${sp.guess?' guess':''}${i0<0?' cl':''}${i1>=n?' cr':''}"${fin?'':` data-tb="${t.id}"`} style="--c:${fin?'var(--mut)':COL[k]};left:${c0*100/n}%;width:${(c1-c0+1)*100/n}%" title="${esc(t.title)} · ${dm(sp.s)} → ${dm(sp.e)}">
+          bar=`<div class="tbar${sp.guess?' guess':''}${wn}${i0<0?' cl':''}${i1>=n?' cr':''}"${fin?'':` data-tb="${t.id}"`} style="--c:${fin?'var(--mut)':COL[k]};left:${c0*100/n}%;width:${(c1-c0+1)*100/n}%" title="${esc(t.title)} · ${dm(sp.s)} → ${dm(sp.e)}${wn===' wu'?(ui.lang==='vi'?' · gấp (≤1 ngày)':' · urgent (≤1 day)'):wn===' wm'?(ui.lang==='vi'?' · sắp tới (≤3 ngày)':' · soon (≤3 days)'):''}">
             ${fin?'':'<span class="hd l" data-h="s"></span>'}<span class="bt">${dm(sp.s)}${sp.s!==sp.e?' → '+dm(sp.e):''}</span>${fin?'':'<span class="hd r" data-h="e"></span>'}</div>`}
         else bar=`<span class="off">${i1<0?'‹ ':''}${dm(sp.s)} → ${dm(sp.e)}${i0>=n?' ›':''}</span>`}
       /* v0.85: finished tasks show their done date (latest completion log, else last edit) */
