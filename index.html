@@ -1038,7 +1038,7 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 #hub .pr,#hub .dt{border-radius:50%;background:var(--hbf);left:0;top:0;transition:background .25s,box-shadow .25s;outline:2px solid transparent;outline-offset:3px}
 #hub .pr span,#hub .pr .ico{transition:opacity .25s}#hub .pr.tiny span{opacity:0}
 #hub .pr.tiny,#hub .dt.tiny{background:var(--hbt)}
-#hub .dt b{width:var(--df,25%);height:var(--df,25%);border-radius:50%;background:#fff;opacity:0;transition:opacity .25s}#hub .dt.on b{opacity:1}#hub .dt u{position:absolute;left:50%;top:50%;width:var(--dr,50%);height:var(--dr,50%);transform:translate(-50%,-50%);border:1.5px solid #fff;border-radius:50%;opacity:0;transition:opacity .25s;pointer-events:none}#hub .dt.on u{opacity:1}
+#hub .dt b{width:var(--df,25%);height:var(--df,25%);border-radius:50%;background:#fff;opacity:0;transition:opacity .25s}#hub .dt.on b{opacity:1}#hub .arch .dt.on b,#hub .arch .pr.on .ico{opacity:0!important;transition:none}
 #hub .arcl{position:absolute;overflow:visible;fill:none;stroke:color-mix(in srgb,var(--rgc,var(--th)) 60%,transparent);stroke-width:1.5;opacity:.43}
 #hub .w{position:absolute;left:50%;top:50%;height:48px;line-height:48px;font-size:38px;font-weight:600;white-space:nowrap;color:color-mix(in srgb,var(--tx) 85%,transparent);transition:color .3s,text-shadow .35s}
 #hub .w.on{color:var(--tx);text-shadow:0 0 24px var(--th),0 0 6px #ffffff80}
@@ -1138,7 +1138,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98m',VDATE='02.12.2026';
+  const VERSION='v0.98n',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2865,7 +2865,7 @@ setTimeout(go,1800)})();
       return d+'Z'}
     function build(){
       cancelAnimationFrame(raf);raf=0;HL.innerHTML='';HL.className='';HL.style.transform='';T=[];P=[];S=[];M={};ptr=null;TL=null;
-      SC=F(pos);AX=null;SP={x:pos,v:0};M.hp=pos;
+      SC=F(pos);AX=null;SP={x:pos,v:0};M.hp=pos;HL.classList.remove('arch');
       const m=document.body.classList.contains('hubm'),fb=g('fgrp'),ft=g('fgtop'),FH=m?10:(fb.offsetHeight||0)+28,FT=m?10:(ft.offsetHeight?ft.offsetHeight+30:10);
       const Wd=hub.clientWidth,H=hub.clientHeight-FH-FT;HL.style.top=FT+'px';HL.style.bottom=FH+'px';g('hubR').style.top=(m?10:Math.max(10,FT-14))+'px';M.H=H;M.W=Wd;
       let cy=H/2;
@@ -2882,11 +2882,11 @@ setTimeout(go,1800)})();
       }
       if(ly==='arc'){
         const p=AC,kw=(Wd/2-8)/(p.x2+p.C/2),k=Math.min(H/p.h,kw*1.35),kx=Math.min(k,kw),Rb=p.Rb*k,by=H-p.bt*k+Rb,ty=p.ty*k,tb=Math.max(p.A,p.B,p.C)*k,bb=Math.max(p.D,p.E,p.F)*k;
-        Object.assign(M,{p,k,kx,Rb,tb,bb});HL.style.setProperty('--df',(Math.min(p.E,p.F)/p.D*50).toFixed(1)+'%');HL.style.setProperty('--dr',(p.E/Math.max(p.D,p.E,p.F)*100).toFixed(1)+'%');
+        Object.assign(M,{p,k,kx,Rb,tb,bb});HL.style.setProperty('--df',(Math.min(p.E,p.F)/p.D*50).toFixed(1)+'%');
         HL.insertAdjacentHTML('beforeend',`<svg class="arcl" width="2" height="2" style="left:${Wd/2}px;top:${by}px"><path d="M${-Rb} 0A${Rb} ${Rb} 0 0 1 ${Rb} 0"/></svg>`);
         for(let i=0;i<15;i++){const n=N[i%5];
           const q=el('it pr nm',ic(i%5)+`<span>${n}</span>`);q.style.cssText=`left:${Wd/2-tb/2}px;top:${ty-tb/2}px;width:${tb}px;height:${tb}px;font-size:${Math.min(wtx(),tb*.22)}px`;q.dataset.i=i;P.push(q);
-          const d=el('it dt','<b></b><u></u>');d.style.cssText=`left:${Wd/2-bb/2}px;top:${by-bb/2}px;width:${bb}px;height:${bb}px`;d.dataset.i=i;T.push(d)}
+          const d=el('it dt','<b></b>');d.style.cssText=`left:${Wd/2-bb/2}px;top:${by-bb/2}px;width:${bb}px;height:${bb}px`;d.dataset.i=i;T.push(d)}
       }
       if(ly==='wheel'||ly==='wheelv'){
         HL.className='persp';HL.style.transform=`scale(${WH.wz})`;
@@ -2894,14 +2894,18 @@ setTimeout(go,1800)})();
         const arrow=d=>{const a=document.createElement('span');a.className='ar';a.innerHTML=`<svg viewBox="0 0 18 28" aria-hidden="true"><path d="${d}"/></svg>`;HL.appendChild(a);return a};
         const BRK={rd:['(',')'],cu:['{','}']}[WH.br]||['(',')'];
         if(ly==='wheelv'){AL=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[0];a.style.fontWeight=WH.bw;HL.appendChild(a);return a});AR=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[1];a.style.fontWeight=WH.bw;HL.appendChild(a);return a})}
-        else{AL=[0,1,2].map(()=>arrow('M6 3.5L15.5 14L6 24.5'));AR=[0,1,2].map(()=>arrow('M12 3.5L2.5 14L12 24.5'))}
+        else{AL=[0,1,2].map(()=>arrow('M6 3.5L15.5 14L6 24.5'));AR=[0,1,2].map(()=>arrow('M12 3.5L2.5 14L12 24.5'));[AL,AR].forEach(g=>g.forEach((a,k)=>{a.firstChild.style.strokeWidth=(4/(1.5*Math.pow(1/1.5,k))).toFixed(2)}))}
       }
       last=0;frame(performance.now());
     }
     /* Arc halo: a solid outline runs over the circles once the choice has settled (outside in) */
-    function halo(){const p=AC;if(p.hw==='off'||calm)return;const st=p.hs*1000,c=`rgba(255,255,255,${p.hb})`,o=p.hw==='out';
+    function halo(){const p=AC;HL.classList.remove('arch');if(p.hw==='off'||calm)return;const st=p.hs*1000,c=`rgba(255,255,255,${p.hb})`,o=p.hw==='out';
       [...P,...T].forEach(e=>{const a=+e.dataset.a;if(!(a<=2)||e.style.visibility==='hidden')return;
-        e.animate([{outlineColor:'rgba(255,255,255,0)',outlineOffset:(o?2:12)+'px'},{outlineColor:c,offset:.35},{outlineColor:'rgba(255,255,255,0)',outlineOffset:(o?12:2)+'px'}],{duration:st*4,delay:(o?a:2-a)*st,easing:'ease-out'})})}
+        e.animate([{outlineColor:'rgba(255,255,255,0)',outlineOffset:(o?2:12)+'px'},{outlineColor:c,offset:.35},{outlineColor:'rgba(255,255,255,0)',outlineOffset:(o?12:2)+'px'}],{duration:st*4,delay:(o?a:2-a)*st,easing:'ease-out'});
+        /* the selected circle: its dot (D) condenses with the last ring, its icon (top) once the halo is done */
+        if(a===0&&e.classList.contains('on')){const ds=(o?0:2)*st,b=e.querySelector('b'),ic=e.querySelector('.ico');
+          if(b)b.animate([{opacity:0,transform:'scale(3)'},{opacity:1,transform:'scale(1)'}],{duration:st*4,delay:ds,easing:'ease-out',fill:'backwards'});
+          if(ic)ic.animate([{opacity:0,transform:'scale(2.4)'},{opacity:1,transform:'scale(1)'}],{duration:st*3.5,delay:ds+st*4,easing:'ease-out',fill:'backwards'})}})}
     function mark(){T.forEach((e,i)=>e.classList.toggle('on',i===cur()))}
     function focusSel(){if(ly!=='bloom')return;const q=S[cur()];ptr={x:q.bx,y:q.by};kick()}
     const lp=(t,a)=>{if(a>=3)return t[3];const j=a|0;return t[j]+(t[j+1]-t[j])*(a-j)};
@@ -2923,7 +2927,7 @@ setTimeout(go,1800)})();
         draw();if(e<=.25&&M.hp!==pos){M.hp=pos;halo()}
       }else{
         e+=step(SC,pos,dt,.1)*100;
-        const br=ly==='wheelv',x=T[mo(pos,15)].offsetWidth/2+(br?AL[0].offsetWidth/2+6:23);if(!AX)AX=AL.map(()=>({x,v:0}));
+        const br=ly==='wheelv',x=T[mo(pos,15)].offsetWidth/2+(br?AL[0].offsetWidth/2+6:16);if(!AX)AX=AL.map(()=>({x,v:0}));
         AX.forEach((q,k)=>{const w=2*Math.PI/(WH.aT*(1+.35*k)),z=Math.max(.05,1-WH.aB*(1+.45*k));if(calm){q.x=x;q.v=0}else for(let n=0,h=dt/6;n<6;n++){q.v+=(w*w*(x-q.x)-2*z*w*q.v)*h;q.x+=q.v*h}
           e+=Math.abs(x-q.x)*20+Math.abs(q.v)});draw();
       }
@@ -2951,7 +2955,7 @@ setTimeout(go,1800)})();
         else{let c=0;AX.forEach((q,k)=>{const sc=1.5*Math.pow(1/1.5,k),wd=8.4*sc;if(k)c=Math.max(q.x,c+AW/2+WH.ag+wd/2);else c=q.x;AW=wd;const o=Math.pow(.65,k);
           AL[k].style.transform=`rotate(${WH.ar}deg) translateX(${-c}px) scale(${sc})`;AL[k].style.opacity=o;AR[k].style.transform=`rotate(${WH.ar}deg) translateX(${c}px) scale(${sc})`;AR[k].style.opacity=o})}}
     }
-    function go(n){if(n===pos)return;pos=n;if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm)AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));kick()}
+    function go(n){if(n===pos)return;pos=n;if(ly==='arc'&&AC.hw!=='off'&&!calm)HL.classList.add('arch');if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm)AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));kick()}
     const to=i=>go(pos+wrap(i-cur())),toCopy=i=>go(pos+mo(i-pos+7,15)-7);
     function hover(ev){if(ly!=='bloom'||ev.target.closest('#hubR'))return;const b=HL.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;
       ptr={x,y};let n=-1,m=M.d*.75;S.forEach((q,i)=>{const d=Math.hypot(x-q.bx,y-q.by);if(d<m){m=d;n=i}});if(n>=0)to(n);kick()}
