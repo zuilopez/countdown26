@@ -1138,7 +1138,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98o',VDATE='02.12.2026';
+  const VERSION='v0.98p',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2952,7 +2952,7 @@ setTimeout(go,1800)})();
         e.style.opacity=(1-k)+k*fall*depth*.7*(1-WH.dim);e.style.zIndex=Math.round(20+(out?co:-co)*8-a);
         const bl=(a<.5?0:Math.min(2,a*.35));e.style.filter=bl<.05?'none':`blur(${bl.toFixed(2)}px)`});
       if(AX){if(ly==='wheelv'){AL[0].style.transform=`translateX(-50%) translateX(${-AX[0].x}px)`;AR[0].style.transform=`translateX(-50%) translateX(${AX[0].x}px)`}
-        else{let c=0;AX.forEach((q,k)=>{const sc=1.5*Math.pow(1/1.5,k);if(k)c=Math.max(q.x,c+1.95*AW+.96+4.225*sc+1.94+WH.ag);else c=q.x;AW=sc;const o=Math.pow(.65,k);
+        else{let c=0,ep=0;AX.forEach((q,k)=>{const sc=1.5*Math.pow(1/1.5,k),Tt=4.225*sc+1.75;if(k)c=Math.max(q.x,ep+8.5+WH.ag+Tt);else c=q.x;ep=c-Tt;const o=Math.pow(.65,k);
           AL[k].style.transform=`translateX(${-c}px) scale(${sc})`;AL[k].style.opacity=o;AR[k].style.transform=`translateX(${c}px) scale(${sc})`;AR[k].style.opacity=o})}}
     }
     function go(n){if(n===pos)return;pos=n;if(ly==='arc'&&AC.hw!=='off'&&!calm)HL.classList.add('arch');if(ly==='bloom')mark();else if(ly!=='arc'&&AX&&!calm)AX.forEach((q,k)=>q.v-=WH.aP*2*Math.PI/WH.aT*2.72*(1+.3*k));kick()}
