@@ -158,6 +158,7 @@ Live on Vercel: https://ctd-luiz.vercel.app (project `countdown`).
 - **v0.98l** — Hub: nền của DNA và SPN random cả số cạnh chẵn (3–11); Petal/Arc vẫn chỉ cạnh lẻ.
 - **v0.98m** — Loading không còn đứng yên ở 96% (chờ dữ liệu thì thanh nhích chậm tới 99%, xong thì chạy nốt 100% rồi mới mở); Hub: nút Back/Forward của chuột = chọn mode trước/sau (không còn nhảy lịch sử trình duyệt).
 - **v0.98n** — Hub: DNA 3 mũi tên cùng độ dày nét, gần chữ hơn; Arc bỏ vòng tròn trong D, chấm D và icon cung lớn ẩn khi xoay rồi tụ lại sau halo (chấm cùng lúc vòng cuối, icon sau halo).
+- **v1.3.0** — Đổi quy ước phiên bản: MAJOR.MINOR.PATCH, số thứ hai = phase đang làm (phase 3), sửa nhỏ lên 1.3.1, 1.3.2…; 2.0.0 khi chốt Alpha. Không đổi tính năng so với v0.99.
 - **v0.99** — Project mode: tên dự án có % hoàn thành; phase dưới tên dự án bấm được (tên = lọc Timeline theo phase, mũi tên ▸ = sổ task, mỗi task có thanh timeline nhỏ).
 - **v0.98w** — Project mode: tên dự án 14px, dòng phụ về lại 10px.
 - **v0.98v** — Hub Arc: chữ của mục được chọn anim giống icon (ẩn khi vòng sáng chạy, rồi co từ x2.4 về 1).
