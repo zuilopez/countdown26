@@ -158,6 +158,7 @@ Live on Vercel: https://ctd-luiz.vercel.app (project `countdown`).
 - **v0.98l** — Hub: nền của DNA và SPN random cả số cạnh chẵn (3–11); Petal/Arc vẫn chỉ cạnh lẻ.
 - **v0.98m** — Loading không còn đứng yên ở 96% (chờ dữ liệu thì thanh nhích chậm tới 99%, xong thì chạy nốt 100% rồi mới mở); Hub: nút Back/Forward của chuột = chọn mode trước/sau (không còn nhảy lịch sử trình duyệt).
 - **v0.98n** — Hub: DNA 3 mũi tên cùng độ dày nét, gần chữ hơn; Arc bỏ vòng tròn trong D, chấm D và icon cung lớn ẩn khi xoay rồi tụ lại sau halo (chấm cùng lúc vòng cuối, icon sau halo).
+- **v0.98s** — Today: chốt viền Quá hạn kiểu từng thẻ (viền `--p1` quanh mỗi thẻ quá hạn), bỏ nút demo "Viền quá hạn".
 - **v0.98r** — DNA: mũi tên nhỏ 15%, khít random 0.5–2 mỗi lần mở, đàn hồi kiểu lò xo nối tiếp (co dồn từ ngoài vào, giãn từ trong ra); Quick: Back/Next, nút chuột Back/Forward và Esc quay lại được; Today: Hôm nay trước, Quá hạn sau, có viền màu quá hạn (demo 2 kiểu: cả khu / từng thẻ).
 - **v0.98q** — Điện thoại: thanh Back/Next không còn đè chữ COUNTDOWN; Loading: tên trang xoay vòng đủ 3 FX (Reel/Blur/Cipher) theo túi xáo trộn; tên trang chạy lên header sau Loading (điện thoại + layout khác); Timeline: thanh việc ≤1 ngày viền đỏ, ≤3 ngày viền vàng; thanh dự án ghi `trễ N · done X/tổng · còn Y việc`.
 - **v0.98p** — Hub DNA: khoảng cách 3 mũi tên đều theo khoảng cách đỉnh–đỉnh (trước đây đều theo mép nên lệch 21 vs 15px).

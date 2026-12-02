@@ -1142,7 +1142,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98r',VDATE='02.12.2026';
+  const VERSION='v0.98s',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2308,12 +2308,11 @@ setTimeout(go,1800)})();
   const ordHtml=k=>{if(k==='D')return '';const st=(ui.lord||{})[k]||{by:'dl',dir:1},vi=ui.lang==='vi';return `<span class="ord"><button type="button" class="ordk" data-ordk="${k}" title="${vi?'Sắp xếp theo':'Sort by'}"${szOn()?'':' disabled'}>${st.by==='sz'&&szOn()?'SML':(vi?'hạn':'deadline')}</button><button type="button" class="ordd${st.dir<0?' up':''}" data-ordd="${k}" aria-label="${vi?'Đảo chiều':'Reverse order'}" title="${vi?'Đảo chiều':'Reverse order'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 13l6 6 6-6"/></svg></button></span>`};
   /* v0.96: Today = the tasks due today plus the overdue ones, nothing else (cards work as everywhere: pending, reschedule, delete) */
   function viewToday(){const vi=ui.lang==='vi',end=day0().getTime()+864e5,A=tasks.filter(t=>lk(t)!=='D'&&!waiting(t)&&!arch(t)&&t.deadline&&dueMs(t)<end).sort((a,b)=>dueMs(a)-dueMs(b)),late=A.filter(isLate),tod=A.filter(t=>!isLate(t)),sec=(c,n,l)=>l.length?`<h3 class="${c}">${n} · ${l.length}</h3>${l.map(t=>card(t,false)).join('')}`:'';
-    /* v0.98r: today first, overdue after; overdue cards stay dimmed but get the overdue colour as a frame: around the whole group (a) or each card (c) — demo switch until Luiz picks */
-    const ov=ui.tdOv==='c'?'c':'a',sw=late.length?`<div class="tdsw">${vi?'Viền quá hạn':'Overdue frame'}<span class="seg"><button type="button" data-tdov="a" aria-pressed="${ov==='a'}">${vi?'Cả khu':'Group'}</button><button type="button" data-tdov="c" aria-pressed="${ov==='c'}">${vi?'Từng thẻ':'Each card'}</button></span></div>`:'',
+    /* v0.98s: today first, overdue after; overdue cards stay dimmed with the overdue colour as a frame on each card (Luiz picked 'c'; demo switch removed) */
+    const ov='c',
       lsec=late.length?`<div class="tdov ${ov}"><h3 class="late">${vi?'Quá hạn':'Overdue'} · ${late.length}</h3>${late.map(t=>`<div class="tdo">${card(t,false)}</div>`).join('')}</div>`:'';
-    return `<div class="tdv">${A.length?sec('',vi?'Hôm nay':'Today',tod)+sw+lsec:`<div class="tdn0">${vi?'Hôm nay không có việc nào đến hạn':'Nothing due today'}</div>`}</div>`}
+    return `<div class="tdv">${A.length?sec('',vi?'Hôm nay':'Today',tod)+lsec:`<div class="tdn0">${vi?'Hôm nay không có việc nào đến hạn':'Nothing due today'}</div>`}</div>`}
   /* v0.98 Routine: every repeating task in three groups (today + overdue / this week / later); the ones whose next round has not started yet are dimmed */
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-tdov]');if(!b)return;ui.tdOv=b.dataset.tdov;save();render()});
   function viewRoutine(){const vi=ui.lang==='vi',t0=day0().getTime(),wk=t0+7*864e5,end=t0+864e5,
       A=tasks.filter(t=>PER(t.repeat)>0&&lk(t)!=='D'&&!arch(t)),ms=t=>t.deadline?dueMs(t):Infinity,
       g=[[vi?'Quá hạn':'Overdue',x=>!waiting(x)&&ms(x)<t0,'late'],[vi?'Hôm nay':'Today',x=>!waiting(x)&&ms(x)>=t0&&ms(x)<end,''],[vi?'Tuần này':'This week',x=>ms(x)<wk&&ms(x)>=end||waiting(x)&&ms(x)<wk,''],[vi?'Sau đó':'Later',x=>ms(x)>=wk,'']],used=new Set(),
