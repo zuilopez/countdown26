@@ -999,7 +999,7 @@ body.hub #hub{display:block}body.hub.hubin #hub{opacity:1}
 body.qkon #qk{opacity:1;transform:translate(-50%,-50%)}
 #qk form.add{grid-template-columns:1fr;width:100%}#qk .stp{grid-template-rows:1fr;opacity:1}#qk .stp.s3:not(.on){grid-template-rows:0fr;opacity:0}
 #qk .stp.s1 .pjc{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#qk .pjc .pick{min-width:0}#qk .pjc>:not(.pick){grid-column:1/-1}#qk select{scrollbar-width:thin;scrollbar-color:var(--th) transparent}
-body.qkon #work{opacity:.22;filter:blur(2px);pointer-events:none;transition:opacity .5s ease,filter .5s ease}body:not(.qkon) #work{transition:opacity .4s ease,filter .4s ease}
+body.qkon #work{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}body.qkon #fx4{opacity:0!important}body.mica #qk form.add{background:color-mix(in srgb,var(--pbase) calc(var(--mo)*45%),transparent);-webkit-backdrop-filter:blur(var(--mb)) saturate(var(--ms));backdrop-filter:blur(var(--mb)) saturate(var(--ms))}body:not(.qkon) #work{transition:opacity .4s ease,filter .4s ease}
 /* v0.97 zoom: picking a mode = the menu grows past the screen and fades, the mode zooms in from a little smaller; Back to the menu = the mode fades out and the menu zooms out from a little bigger */
 body.hub.hubin #hub{transform:none}body.hub.hubb:not(.hubin) #hub{transform:scale(1.14)}body.hub.hubgo #hub{transform:scale(1.22)}
 #work.zin{animation:wzin .55s cubic-bezier(.2,.8,.2,1) both}@keyframes wzin{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
@@ -1145,7 +1145,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.0',VDATE='02.12.2026';
+  const VERSION='v1.3.1',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
