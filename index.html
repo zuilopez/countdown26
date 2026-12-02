@@ -977,6 +977,8 @@ body[data-md="project"] #top,body[data-md="today"] #top,body[data-md="routine"] 
 .pjtl .tlb .tlr.pmr.sub .tn{padding-left:22px;font-weight:400;color:var(--mut)}
 .pjtl .tlb .tlr.pmr:last-of-type{border-bottom:1px solid color-mix(in srgb,var(--tx) 12%,transparent)}
 /* v0.90: Archive separator in the Project mode block folds / unfolds (folded by default) */
+.phx,.pjm.phf{border:0;background:none;padding:0;cursor:pointer;font:10px var(--mono);color:var(--mut)}.phx{width:12px;flex:none;text-align:center}.pjm.phf{text-align:left}.pjm.phf:hover,.phx:hover{color:var(--tx)}.pjm.phf[aria-pressed=true]{color:var(--tx);text-decoration:underline;text-underline-offset:3px}.pjm.phf.lt{color:var(--p1)}.rrow.pht{padding-left:30px;opacity:.85}.rrow.pht.dn{opacity:.5}.tlm{display:inline-block;position:relative;width:64px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--mut) 25%,transparent);flex:none;margin:0 2px}.tlm b{position:absolute;top:0;height:100%;border-radius:2px;background:var(--pu)}.tlm b.ok{background:var(--ok)}.tlm b.lt{background:var(--p1)}.tlm u{position:absolute;top:-3px;width:1px;height:10px;background:var(--tx);opacity:.7}
+.pjg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:100%}
 /* v0.98w: project name 14px, meta back to 10px (x2 was too big) */.pjblk .stat[data-pjs]{font-size:14px}
 .pjblk .pjsep[data-pjc]{cursor:pointer;user-select:none}.pjblk .pjsep[data-pjc]::after{content:" ▾"}.pjblk .pjsep[data-pjc][aria-expanded=false]::after{content:" ▸"}
 @media (max-width:760px){
@@ -1143,7 +1145,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98w',VDATE='02.12.2026';
+  const VERSION='v0.99',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2252,7 +2254,7 @@ setTimeout(go,1800)})();
   const arch=t=>!archOk&&!!t.project&&t.project!==filter&&(META.pj[t.project]||{}).st==='done';
   const vis=t=>sqOn()?hit(t):!waiting(t)&&!arch(t);
   /* v0.83: Project | Kanban. md = the mode switched to on this visit ('' → the default chosen in CUSTOM, kept per device) */
-  let md='',pjSel=null;
+  let md='',pjSel=null,phF='';const phX=new Set();
   const curMd=()=>md||(ui.dm==='project'?'project':'kanban');
   const qfOk=t=>vis(t)&&(!qf||(qf.startsWith('ty:')?lk(t)!=='D'&&(t.type||'')===qf.slice(3):qf.startsWith('tg:')?lk(t)!=='D'&&(t.tags||[]).includes(qf.slice(3)):QF[qf](t)));
   /* '\u0000' = tasks without a project, listed last. The Filter's project choice and this list are the same selection */
@@ -2277,12 +2279,12 @@ setTimeout(go,1800)})();
     const ep=edK.startsWith('pj:')?edK.slice(3):'',cur=qf.startsWith('ty:')?qf.slice(3):'',on=p=>p===sel;
     const arc=names.filter(p=>p!==NOPJ&&pjStat(p)==='done');
     let list=pjBlock(names.filter(p=>p!==NOPJ&&pjStat(p)!=='done'),'data-pjs',on);
-    if(names.includes(NOPJ)){const r=stat(NOPJ);list+=pjSep(vi?'Chưa có dự án':'No project')+`<span class="rrow">${stBtn('pj',1,`${nm(NOPJ)} · ${r.dn}/${r.tot}`,'var(--pu)',`data-pjs="${esc(NOPJ)}" aria-pressed="${on(NOPJ)}"`,`;--pg:${r.pc}%`)}${pgBar(r.pc,null)}</span>`}
+    if(names.includes(NOPJ)){const r=stat(NOPJ);list+=pjSep(vi?'Chưa có dự án':'No project')+`<span class="rrow">${stBtn('pj',1,`${nm(NOPJ)} · ${r.dn}/${r.tot} · ${r.pc}%`,'var(--pu)',`data-pjs="${esc(NOPJ)}" aria-pressed="${on(NOPJ)}"`,`;--pg:${r.pc}%`)}${pgBar(r.pc,null)}</span>`}
     if(arc.length){const fo=pjFold(ARCH);list+=pjSep(`Archive · ${arc.length}`,0,` data-pjc="${esc(ARCH)}" role="button" tabindex="0" aria-expanded="${!fo}"`);
       arc.forEach(p=>{if(!fo||p===ep)list+=p===ep?pjEdit(p,cur):pjRow(p,'data-pjs',on(p))})}
     /* v0.89: late first, then today, then by level; today / late rows are highlighted */
     const hot=t=>isLate(t)?0:QF.tod(t)?1:2;
-    const a=sel===undefined?[]:of(sel),open=a.filter(t=>lk(t)!=='D').sort((x,y)=>hot(x)-hot(y)||RANK[lk(x)]-RANK[lk(y)]||cmp(x,y)),dn=a.filter(t=>lk(t)==='D').sort((x,y)=>String(y.deadline||'').localeCompare(String(x.deadline||'')));
+    const phK=phF?decodeURIComponent(phF).split('\u0001'):null,a=sel===undefined?[]:of(sel).filter(t=>!phK||phK[0]!==sel||phOf(t)===phK[1]),open=a.filter(t=>lk(t)!=='D').sort((x,y)=>hot(x)-hot(y)||RANK[lk(x)]-RANK[lk(y)]||cmp(x,y)),dn=a.filter(t=>lk(t)==='D').sort((x,y)=>String(y.deadline||'').localeCompare(String(x.deadline||'')));
     /* heading of the open project: Type · kind · status, name, then the report as filter cards (late, today, days left, done) */
     let hd=`<div class="pjhd"><b>—</b></div>`;
     if(sel!==undefined){const no=sel===NOPJ,r=stat(sel),m=no?{}:pjM(sel),sx=no?'':pjStat(sel),kd=m.kind?(pjKD().find(x=>x[0]===m.kind)||[])[1]:'';
@@ -2446,7 +2448,15 @@ setTimeout(go,1800)})();
   /* "kind · end/review date · status"; late = deadline project past its date with work left */
   function pjInfo(p){const vi=ui.lang==='vi',q=pjSt(p),m=pjM(p),sx=pjStat(p),k=m.kind||'';
     return {late:!!(k==='due'&&m.d&&m.d<iso(day0())&&sx==='proc'&&q.left>0),html:[k?pjKD().find(x=>x[0]===k)[1]+(k==='ph'&&(m.ph||[]).length?' '+m.ph.length:''):'',m.d?(k==='rep'||sx==='maint'?'review ':'')+dm2(m.d):(k==='due'&&sx==='proc'?`<b class="lt">${vi?'thiếu ngày':'no date'}</b>`:''),sx!=='proc'?pjSS().find(x=>x[0]===sx)[1]:''].filter(Boolean).join(' · ')}}
-  const pjPhRows=(p,ks)=>phList(p).filter(x=>!ks||ks.includes(p+'\u0001'+x.n)).map(x=>{const r=phSt(p,x.n),ps=x.s||x.e?{s:x.s||x.e,e:x.e||x.s}:null;return `<span class="rrow phr"${ks?` draggable="true" data-pjd="${encodeURIComponent(p+'\u0001'+x.n)}" data-pjk="${encodeURIComponent(p+'\u0001'+x.n)}" title="${ui.lang==='vi'?'Kéo để đổi thứ tự':'Drag to reorder'}"`:''}>${pgBar(r.pc,ps)}<small class="pjm${behind(r.pc,ps)?' lt':''}">${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</small></span>`}).join('');
+  /* v0.99: in Project mode's column a phase is a button: name = filter the Timeline to that phase, caret = unfold its tasks, each with a mini timeline */
+  const phTasks=(p,n,ps)=>{const a=tasks.filter(t=>t.project===p&&!waiting(t)&&phOf(t)===n).sort((x,y)=>(lk(x)==='D')-(lk(y)==='D')||String(x.deadline||'~').localeCompare(String(y.deadline||'~')));
+    const sp=a.map(span).filter(Boolean),lo=[ps&&ps.s].concat(sp.map(z=>z.s)).filter(Boolean).sort()[0],hi=[ps&&ps.e].concat(sp.map(z=>z.e)).filter(Boolean).sort().slice(-1)[0],tot=lo&&hi&&hi>lo?diffD(lo,hi):0,td=iso(day0());
+    return a.map(t=>{const z=span(t),dn=lk(t)==='D',late=!dn&&isLate(t);let bar='<i class="tlm"></i>';
+      if(z&&tot){const L=Math.max(0,Math.min(100,diffD(lo,z.s)/tot*100)),W=Math.max(3,Math.min(100-L,(diffD(z.s,z.e)+1)/tot*100)),T=Math.max(0,Math.min(100,diffD(lo,td)/tot*100));bar=`<i class="tlm"><b class="${dn?'ok':late?'lt':''}" style="left:${L}%;width:${W}%"></b><u style="left:${T}%"></u></i>`}
+      return `<span class="rrow phr pht${dn?' dn':''}">${bar}<small class="pjm${late?' lt':''}">${esc(t.title)}${z?' · '+dm2(z.s)+(z.e!==z.s?'–'+dm2(z.e):''):''}</small></span>`}).join('')};
+  const pjPhRows=(p,ks,act)=>phList(p).filter(x=>!ks||ks.includes(p+'\u0001'+x.n)).map(x=>{const r=phSt(p,x.n),ps=x.s||x.e?{s:x.s||x.e,e:x.e||x.s}:null;
+    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="phx" data-phx="${k}" aria-expanded="${op}" aria-label="${ui.lang==='vi'?'Sổ task':'Unfold tasks'}">${op?'▾':'▸'}</button>${pgBar(r.pc,ps)}<button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phf="${k}" aria-pressed="${phF===k}">${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</button></span>${op?phTasks(p,x.n,ps):''}`}
+    return `<span class="rrow phr"${ks?` draggable="true" data-pjd="${encodeURIComponent(p+'\u0001'+x.n)}" data-pjk="${encodeURIComponent(p+'\u0001'+x.n)}" title="${ui.lang==='vi'?'Kéo để đổi thứ tự':'Drag to reorder'}"`:''}>${pgBar(r.pc,ps)}<small class="pjm${behind(r.pc,ps)?' lt':''}">${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</small></span>`}).join('');
   const ordLab=k=>`<button type="button" class="ordb" data-ord="${k}" title="${ui.lang==='vi'?'Đổi cách sắp xếp':'Change order'}">⇅ ${({pri:ui.lang==='vi'?'Ưu tiên':'Priority',az:'A–Z',za:'Z–A',man:ui.lang==='vi'?'Tự xếp':'Manual'})[ordM(k)]}</button>`;
   const QIC={tod:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',wk:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14h8"/>',late:'<path d="M12 3.5l9 16H3z"/><path d="M12 10v4.2M12 17.2v.1"/>',
       open:'<circle cx="12" cy="12" r="7.5"/>',act:'<path d="M12 3.5l8.5 4.6-8.5 4.6-8.5-4.6z"/><path d="M3.5 12.6l8.5 4.6 8.5-4.6"/>',done:'<circle cx="12" cy="12" r="8"/><path d="M8.4 12.3l2.5 2.4 4.8-5.2"/>',
@@ -2457,7 +2467,7 @@ setTimeout(go,1800)})();
      thẻ lọc + bar + info + ✎, phase rows; ✎ edits in place. at = chip attribute: 'data-pj' (Kanban: filter) or 'data-pjs' (Project mode: open the project) */
   const pjSep=(t,f,a)=>`<span class="pjsep${f?' f':''}"${a||''}>${esc(t)}</span>`;
   function pjRow(p,at,on){const l=L(),q=pjSt(p),inf=pjInfo(p),sx=pjStat(p);
-    return `<span class="rrow${sx==='done'?' dn':''}">${stBtn('pj',1,`${p} · ${q.dn}/${q.tot}`,'var(--pu)',`${at}="${esc(p)}" aria-pressed="${!!on}"`,`;--pg:${q.pc}%`)}${pgBar(q.pc,pjSpan(p))}${inf.html?`<small class="pjm${inf.late?' lt':''}">${inf.html}</small>`:''}<button type="button" class="rn" data-ed="${esc('pj:'+p)}" title="${l.rename}" aria-label="${l.rename}">✎</button></span>${pjPhRows(p)}`}
+    const g=at==='data-pjs';return `${g?'<span class="pjg">':''}<span class="rrow${sx==='done'?' dn':''}">${stBtn('pj',1,`${p} · ${q.dn}/${q.tot} · ${q.pc}%`,'var(--pu)',`${at}="${esc(p)}" aria-pressed="${!!on}"`,`;--pg:${q.pc}%`)}${pgBar(q.pc,pjSpan(p))}${inf.html?`<small class="pjm${inf.late?' lt':''}">${inf.html}</small>`:''}<button type="button" class="rn" data-ed="${esc('pj:'+p)}" title="${l.rename}" aria-label="${l.rename}">✎</button></span>${pjPhRows(p,undefined,g)}${g?'</span>':''}`}
   function pjBlock(ps,at,on){const l=L(),vi=ui.lang==='vi',cur=qf.startsWith('ty:')?qf.slice(3):'',pri=(ORD.pj||'pri')==='pri';
     if(pri&&cur)ps=ps.slice().sort((a,b)=>(pjTy(b)===cur)-(pjTy(a)===cur));
     let last,o=`<span class="tools">${ordLab('pj')}<button type="button" class="ordb" data-ed="pj:+">+ ${l.project}</button></span>`+(edK==='pj:+'?pjEdit('+',cur):'');
@@ -2587,7 +2597,7 @@ setTimeout(go,1800)})();
     e.preventDefault();if(a.blur)a.blur();md=curMd()==='project'?'kanban':'project';addLv='';editing=null;edK='';delK='';relayout()});
   $('#view').addEventListener('click',e=>{const h=curMd()==='project'&&e.target.closest&&e.target.closest('.pjblk [data-pjc]');if(!h)return;pjFoldT(h.dataset.pjc);render()});
   $('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const h=e.target.closest&&e.target.closest('.pjblk [data-pjc]');if(!h)return;e.preventDefault();pjFoldT(h.dataset.pjc);render()});
-  $('#view').addEventListener('click',e=>{if(curMd()!=='project'||edClick(e))return;const q=e.target.closest('.pjhd [data-qf]');if(q){qf=qf===q.dataset.qf?'':q.dataset.qf;render();return}const b=e.target.closest('[data-pjs]');if(!b)return;pjSel=b.dataset.pjs==='\ufffd'?NOPJ:b.dataset.pjs;if(filter)filter=pjSel===NOPJ?'':pjSel;editing=null;if(edK.startsWith('pj:')){edK='';delK=''}render();pjShow()});
+  $('#view').addEventListener('click',e=>{if(curMd()!=='project'||edClick(e))return;const q=e.target.closest('.pjhd [data-qf]');if(q){qf=qf===q.dataset.qf?'':q.dataset.qf;render();return}const px=e.target.closest('[data-phx]');if(px){const k=px.dataset.phx;phX.has(k)?phX.delete(k):phX.add(k);render();return}const pf=e.target.closest('[data-phf]');if(pf){const k=pf.dataset.phf;phF=phF===k?'':k;if(phF)pjSel=decodeURIComponent(k).split('\u0001')[0];render();return}const b=e.target.closest('[data-pjs]');if(!b)return;pjSel=b.dataset.pjs==='\ufffd'?NOPJ:b.dataset.pjs;if(filter)filter=pjSel===NOPJ?'':pjSel;editing=null;if(edK.startsWith('pj:')){edK='';delK=''}render();pjShow()});
   $('#colsel').addEventListener('click',e=>{const b=e.target.closest('[data-cols]');if(!b||+b.dataset.cols===ui.cols)return;const nc=+b.dataset.cols,dn=$('#donew'),tw=$('#tlw');if(innerWidth<=760||matchMedia('(prefers-reduced-motion: reduce)').matches){ui.cols=nc;relayout();return}dn.classList.remove('inL');tw.classList.remove('inR');dn.classList.add('fo');tw.classList.add('fo');setTimeout(()=>{ui.cols=nc;relayout();dn.classList.remove('fo');tw.classList.remove('fo');if(nc>=4){void dn.offsetWidth;dn.classList.add('inL');tw.classList.add('inR');setTimeout(()=>{dn.classList.remove('inL');tw.classList.remove('inR')},600)}},230)});
   {const sp=$('#dsp'),rc=$('#rcol');let on=false;
    sp.addEventListener('pointerdown',e=>{on=true;sp.classList.add('drag');sp.setPointerCapture(e.pointerId);e.preventDefault()});
