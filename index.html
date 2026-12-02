@@ -1138,7 +1138,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98g',VDATE='02.12.2026';
+  const VERSION='v0.98h',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2830,7 +2830,7 @@ setTimeout(go,1800)})();
   const HUB=(()=>{
     const g=id=>document.getElementById(id),hub=g('hub'),HL=g('hubL'),hc=(a,b,c)=>Math.max(b,Math.min(c,a)),mo=(a,n)=>((a%n)+n)%n;
     const N=['Today','Quick','Kanban','Routine','Project'],R5=(x,y,w,h,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" opacity="${o||1}"/>`;
-    const IC=[R5(8,1,24,5,.55)+R5(2,9,36,10)+R5(8,22,24,5,.55),'<path d="M23.5 0L28 9.5L22.5 11L28.5 12.5L14.5 28L17.5 16L10.5 15.5Z"/>',R5(2,2,7,24)+R5(12,2,7,15,.7)+R5(22,2,7,20,.55)+R5(32,2,7,9,.4),'<path d="M17 22H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M30.5 16L23 22l7.5 6z"/>',R5(2,3,36,5,.3)+R5(2,3,28,5)+R5(2,12,36,5,.3)+R5(2,12,14,5)+R5(2,21,36,5,.3)+R5(2,21,22,5)];
+    const IC=[R5(8,1,24,5,.55)+R5(2,9,36,10)+R5(8,22,24,5,.55),'<path d="M15.7 0L27.7 0L22.7 8.7L29.1 10.1L14.3 27.4L17.7 15.7L11.5 17.6Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>',R5(2,2,7,24)+R5(12,2,7,15,.7)+R5(22,2,7,20,.55)+R5(32,2,7,9,.4),'<path d="M17 22H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-2" fill="none" stroke="currentColor" stroke-width="4"/><path d="M30.5 16L23 22l7.5 6z"/>',R5(2,3,36,5,.3)+R5(2,3,28,5)+R5(2,12,36,5,.3)+R5(2,12,14,5)+R5(2,21,36,5,.3)+R5(2,21,22,5)];
     const ic=i=>`<svg class="ico" viewBox="0 0 40 28" aria-hidden="true">${IC[i]}</svg>`,wrap=d=>mo(d+2,5)-2;
     /* Luiz's numbers from demo round 10/11 (saved 1.12 17:56) */
     const BL={bmax:1.05,bmin:.7,breach:.9,bgap:0,btau:.06,tilt:9,bcv:0,bcm:'in',bco:0};
