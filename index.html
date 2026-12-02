@@ -1043,7 +1043,7 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 #hub .pr,#hub .dt{border-radius:50%;background:var(--hbf);left:0;top:0;transition:background .25s,box-shadow .25s;outline:2px solid transparent;outline-offset:3px}
 #hub .pr span,#hub .pr .ico{transition:opacity .25s}#hub .pr.tiny span{opacity:0}
 #hub .pr.tiny,#hub .dt.tiny{background:var(--hbt)}
-#hub .dt b{width:var(--df,25%);height:var(--df,25%);border-radius:50%;background:#fff;opacity:0;transition:opacity .25s}#hub .dt.on b{opacity:1}#hub .arch .dt.on b,#hub .arch .pr.on .ico{opacity:0!important;transition:none}
+#hub .dt b{width:var(--df,25%);height:var(--df,25%);border-radius:50%;background:#fff;opacity:0;transition:opacity .25s}#hub .dt.on b{opacity:1}#hub .arch .dt.on b,#hub .arch .pr.on .ico,#hub .arch .pr.on span{opacity:0!important;transition:none}
 #hub .arcl{position:absolute;overflow:visible;fill:none;stroke:color-mix(in srgb,var(--rgc,var(--th)) 60%,transparent);stroke-width:1.5;opacity:.43}
 #hub .w{position:absolute;left:50%;top:50%;height:48px;line-height:48px;font-size:38px;font-weight:600;white-space:nowrap;color:color-mix(in srgb,var(--tx) 85%,transparent);transition:color .3s,text-shadow .35s}
 #hub .w.on{color:var(--tx);text-shadow:0 0 24px var(--th),0 0 6px #ffffff80}
@@ -1143,7 +1143,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v0.98u',VDATE='02.12.2026';
+  const VERSION='v0.98v',VDATE='02.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2918,9 +2918,10 @@ setTimeout(go,1800)})();
       [...P,...T].forEach(e=>{const a=+e.dataset.a;if(!(a<=2)||e.style.visibility==='hidden')return;
         e.animate([{outlineColor:'rgba(255,255,255,0)',outlineOffset:(o?2:12)+'px'},{outlineColor:c,offset:.35},{outlineColor:'rgba(255,255,255,0)',outlineOffset:(o?12:2)+'px'}],{duration:st*4,delay:(o?a:2-a)*st,easing:'ease-out'});
         /* the selected circle: its dot (D) condenses with the last ring, its icon (top) once the halo is done */
-        if(a===0&&e.classList.contains('on')){const ds=(o?0:2)*st,b=e.querySelector('b'),ic=e.querySelector('.ico');
+        if(a===0&&e.classList.contains('on')){const ds=(o?0:2)*st,b=e.querySelector('b'),ic=e.querySelector('.ico'),tx=e.querySelector('span');
           if(b)b.animate([{opacity:0,transform:'scale(3)'},{opacity:1,transform:'scale(1)'}],{duration:st*4,delay:ds,easing:'ease-out',fill:'backwards'});
-          if(ic)ic.animate([{opacity:0,transform:'scale(2.4)'},{opacity:1,transform:'scale(1)'}],{duration:st*4,delay:ds,easing:'ease-out',fill:'backwards'})}})}
+          /* v0.98v: the label animates exactly like the icon */
+          [ic,tx].forEach(m=>{if(m)m.animate([{opacity:0,transform:'scale(2.4)'},{opacity:1,transform:'scale(1)'}],{duration:st*4,delay:ds,easing:'ease-out',fill:'backwards'})})}})}
     function mark(){T.forEach((e,i)=>e.classList.toggle('on',i===cur()))}
     function focusSel(){if(ly!=='bloom')return;const q=S[cur()];ptr={x:q.bx,y:q.by};kick()}
     const lp=(t,a)=>{if(a>=3)return t[3];const j=a|0;return t[j]+(t[j+1]-t[j])*(a-j)};
