@@ -1,6 +1,6 @@
 # SITEMAP — countdown26 / CTD (cho Claude đọc trước khi sửa)
 
-Repo `zuilopez/countdown26` → project Vercel `countdown` → https://ctd-luiz.vercel.app. Hiện **v0.96 · 02.12.2026**.
+Repo `zuilopez/countdown26` → project Vercel `countdown` → https://ctd-luiz.vercel.app. Hiện **v0.96a · 02.12.2026**.
 Nguồn dữ liệu việc: **Notion** (database D-Work); trang chỉ là giao diện đọc/ghi. Cập nhật file này khi đổi cấu trúc hoặc nâng version.
 
 ## File
@@ -25,7 +25,7 @@ Nguồn dữ liệu việc: **Notion** (database D-Work); trang chỉ là giao d
 ## Muốn sửa X → tìm ở đâu (grep, không dùng số dòng)
 | Việc | Tìm |
 |---|---|
-| Hub = sm (v0.96): `hubBoot` mở sm khi Loading reveal xong (`__ldEnd`); bỏ hẳn điều khiển bằng Tab / nhấn giữ. Lịch sử Back/Next `const NAV` (thanh `#nvb` giữa trên, Tab = Next, Shift+Tab = Back). Today = `viewToday` (việc đến hạn hôm nay + quá hạn). Bố cục Bloom/Arc/Wheel, thông số `BL`/`AC`/`WH`; nền `.hrgs` trong `#fx` (chỉ mờ lần đầu, quay lại sm = `body.hubb`) | `const HUB`, `const NAV`, `#hub`, `#nvb`, `body.hub`, `body[data-md=today]` |
+| Hub = sm (v0.96a): cuối Loading, `NAV.start()` mở sm TRƯỚC rồi `ldDone([#hub,#fx])` reveal chính sm (không còn lộ trang Project); `hubBoot` chỉ là đường dự phòng; bỏ hẳn điều khiển bằng Tab / nhấn giữ. Lịch sử Back/Next `const NAV` (thanh `#nvb` giữa trên, Tab = Next, Shift+Tab = Back). Today = `viewToday` (việc đến hạn hôm nay + quá hạn). Bố cục Bloom/Arc/Wheel, thông số `BL`/`AC`/`WH`; nền `.hrgs` trong `#fx` (chỉ mờ lần đầu, quay lại sm = `body.hubb`) | `const HUB`, `const NAV`, `#hub`, `#nvb`, `body.hub`, `body[data-md=today]` |
 | Version dưới ngày/giờ, đồng hồ 12/24h | `#fvc`, `ui.h12` |
 | Version / ngày | `const VERSION` |
 | Giao diện mặc định ("DF" = preset mặc định) | `default look`, `const DEF` |
