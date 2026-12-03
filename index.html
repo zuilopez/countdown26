@@ -1180,7 +1180,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.20',VDATE='03.12.2026';
+  const VERSION='v1.3.21',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2220,7 +2220,8 @@ setTimeout(go,1800)})();
   const nowIso=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
   const subAt=v=>{if(!v)return '';const d=new Date(v);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())};
   /* subtasks: one box folds / opens all (kept in this browser); logShut = cards switched the other way by their own arrow */
-  let subsShut=false;try{subsShut=localStorage.getItem('ctd_subshut')==='1'}catch(e){}
+  /* phones start folded unless the box was set on this device */
+  let subsShut=matchMedia('(max-width:760px)').matches;try{const v=localStorage.getItem('ctd_subshut');if(v!==null)subsShut=v==='1'}catch(e){}
   const subAll=()=>`<label class="suball"><input type="checkbox" data-suball${subsShut?' checked':''}>${ui.lang==='vi'?'Thu việc con':'Fold subtasks'}</label>`;
   document.addEventListener('change',e=>{if(!e.target.matches('[data-suball]'))return;subsShut=e.target.checked;logShut.clear();try{localStorage.setItem('ctd_subshut',subsShut?'1':'0')}catch(x){}e.target.blur();render()});
   const logShut=new Set(),noteOpen=new Set(),attOpen=new Set();
