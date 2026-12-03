@@ -917,7 +917,8 @@ body[data-ly="2"] #pnv{right:50%;transform:translateX(50%)}
 }
 /* v0.67f: hero podium — date above the clock, title below, both centred; filter bar further from the clock, closer to the boards */
 .hero .hs{display:contents}.hero .hk{order:-2}.hero .hs span{order:-1;align-self:stretch;display:flex;justify-content:space-between;padding:0 var(--cdr,0px) 0 0}.hero .hs span i{font-style:normal}.hero .hs b{order:1;align-self:center;text-align:center;margin-top:-5px}
-@media (max-width:760px){#lyN,#pnver{display:none!important}body[data-ly="2"] .vrow,body[data-ly="1"] .vrow{display:flex!important;justify-content:space-between;grid-column:1/-1;order:-1;width:100%}body .fgrp{display:flex;flex-direction:column}}
+@media (max-width:760px){#lyN,#pnver{display:none!important}body[data-ly="2"] .vrow,body[data-ly="1"] .vrow{display:flex!important;justify-content:space-between;grid-column:1/-1;order:-1;width:100%}body .fgrp{display:grid;grid-template-columns:auto auto;justify-content:space-between;width:100%}
+  body .fgrp>*{grid-column:1/-1}body .fgrp>#fdate{grid-column:1;justify-self:start;align-self:baseline}body .fgrp>#ftime{grid-column:2;justify-self:end;align-self:baseline}}
 @media (min-width:761px){body[data-ly="2"] .bar{margin-top:16px;position:relative;z-index:6}body[data-ly="2"] .rcol{margin-top:-19px}}
 /* v0.82: phones show all 3 focus clocks, stacked: 1 (large), 2, 3 */
 @media (max-width:760px){
@@ -1180,7 +1181,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.21',VDATE='03.12.2026';
+  const VERSION='v1.3.22',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
