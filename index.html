@@ -528,7 +528,10 @@ body.mica .pnl,body.mica .card,body.mica .bar .btn:not(.pri){background:color-mi
 /* v0.32a Google sign-in: gate under the loading bar, corner avatar, profile card */
 body.gating #work{visibility:hidden}
 #gate{position:fixed;left:50%;top:calc(50% + 70px);transform:translateX(-50%);z-index:72;display:flex;flex-direction:column;align-items:center;gap:12px;font:500 11px var(--mono);color:var(--mut);letter-spacing:.06em;text-align:center}
-#gate[hidden]{display:none}#gate a{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid var(--th);border-radius:12px;color:var(--tx);text-decoration:none;font:600 12px var(--mono);letter-spacing:.06em;background:color-mix(in srgb,var(--th) 12%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--th) 35%,transparent)}
+#gate[hidden]{display:none}
+#demoB{position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;white-space:nowrap;padding:2px 10px;border:1px solid var(--th);border-radius:10px;background:color-mix(in srgb,var(--pbase) 92%,transparent);color:var(--tx);font:11px/1.4 var(--sans);pointer-events:none}#demoB b{color:var(--th);letter-spacing:.1em}#demoB a{display:none;color:var(--th);pointer-events:auto}body:not(.gout) #demoB{display:none}
+@media (max-width:760px){body.gout #gdp{display:none}}
+@media (max-width:760px){#demoB{top:auto;bottom:6px;width:calc(100vw - 20px);box-sizing:border-box;flex-wrap:wrap;justify-content:center;white-space:normal;text-align:center}#demoB a{display:inline}}#gate a{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid var(--th);border-radius:12px;color:var(--tx);text-decoration:none;font:600 12px var(--mono);letter-spacing:.06em;background:color-mix(in srgb,var(--th) 12%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--th) 35%,transparent)}
 #gate a:hover,#gate a:focus-visible{background:color-mix(in srgb,var(--th) 24%,transparent)}#gate svg{width:16px;height:16px}
 #gAv{position:fixed;top:14px;right:16px;z-index:46;display:flex;flex-direction:row-reverse;align-items:center;gap:0;border:0;background:transparent;padding:2px;cursor:pointer;color:var(--mut);font:500 10px var(--mono);letter-spacing:.04em;transition:opacity .45s ease}
 #gAv[hidden]{display:none}#gAv em{font-style:normal;max-width:0;opacity:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:0;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease,margin .35s cubic-bezier(.2,.8,.2,1)}
@@ -1176,13 +1179,14 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.12',VDATE='03.12.2026';
+  const VERSION='v1.3.13',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
      encrypted HttpOnly cookie, data goes to the user's own Drive folder "CTD Database" */
   (function(){
     window.__gGate=0;document.body.classList.add('gating');
+    let fresh=false;try{fresh=!localStorage.getItem('ctd_ui_v4')}catch(e){}
     const $g=id=>document.getElementById(id),Av=$g('gAv'),P=$g('gP'),Gt=$g('gate');
     const vi=()=>{try{return ui.lang==='vi'}catch(e){return false}},tx=(a,b)=>vi()?b:a;
     const MSG={denied:['Sign-in cancelled','Đã huỷ đăng nhập'],state:['Sign-in expired, try again','Phiên đăng nhập hết hạn, thử lại'],norefresh:['Google gave no long-term key — remove CTD at myaccount.google.com/permissions and try again','Google không cấp khoá dài hạn — gỡ CTD ở myaccount.google.com/permissions rồi thử lại'],error:['Sign-in failed','Đăng nhập lỗi']};
@@ -1211,10 +1215,16 @@ setTimeout(go,1800)})();
     document.addEventListener('click',e=>{if(P.classList.contains('open')&&!P.contains(e.target)&&!Av.contains(e.target))setP(false)});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P.classList.contains('open'))setP(false)});
     /* signed out: the app opens normally but the columns stay empty; data sync needs a sign-in */
-    const out=()=>{window.__gOut=true;window.__gGate=1;document.body.classList.remove('gating');document.body.classList.add('gout');avatar(null);if(typeof tasks!=='undefined'){const s=lget();lmeta(s);tasks=s.tasks;logs=s.log;err='';adding=false;render()}fetch('/api/presets?def=1').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.def)usePreset(JSON.parse(j.def))}).catch(()=>{})};
+    const out=()=>{window.__gOut=true;window.__gGate=1;document.body.classList.remove('gating');document.body.classList.add('gout');avatar(null);if(typeof tasks!=='undefined'){
+      /* a first-time visitor with a Vietnamese browser reads the demo in Vietnamese */
+      if(fresh&&/^vi/i.test(navigator.language||'')&&ui.lang!=='vi'){ui.lang='vi';save();applyUi()}demoNote();const s=lget();lmeta(s);tasks=s.tasks;logs=s.log;err='';adding=false;render()}fetch('/api/presets?def=1').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.def)usePreset(JSON.parse(j.def))}).catch(()=>{})};
     /* v0.91: on a phone (<=760px) signed-out = ask for the CTD password (saved on the device once), data comes from Notion */
     const pwMode=()=>{window.__gGate=1;document.body.classList.remove('gating');avatar(null);if(typeof tasks!=='undefined'){err='';adding=false;render();load()}};
-    const noG=()=>{if(matchMedia('(max-width:760px)').matches)pwMode();else out()};
+    /* v1.3.13: signed out = demo everywhere; a phone asks for the password only if one is saved or the owner taps the link (?pw) */
+    const noG=()=>{if(matchMedia('(max-width:760px)').matches&&(pass||new URLSearchParams(location.search).has('pw')))pwMode();else out()};
+    function demoNote(){let n=$g('demoB');if(!n){n=el('div');n.id='demoB';document.body.appendChild(n)}
+      const paint=()=>{const k=ui.lang;if(n.dataset.k===k)return;n.dataset.k=k;n.textContent='';n.append(el('b','','DEMO'),el('span','',tx('Sample projects · try anything, it stays in this browser','Dự án mẫu · bấm thử thoải mái, chỉ lưu trên trình duyệt này')));
+        const a=el('a','',tx('Owner password','Chủ trang: nhập mật khẩu'));a.href='/?pw';n.append(a)};paint();setInterval(paint,500)}
     const open=me=>{window.__gGate=1;document.body.classList.remove('gating');Gt.hidden=true;avatar(me)};
     fetch('/api/auth/me'+((q==='ok'||!localStorage.getItem('ctd_gdb'))?'?setup=1':''),{cache:'no-store'}).then(async r=>{
       if(r.status===401){noG();return}
@@ -2981,10 +2991,10 @@ setTimeout(go,1800)})();
       [...P,...T].forEach(e=>{const a=+e.dataset.a;if(!(a<=2)||e.style.visibility==='hidden')return;
         e.animate([{outlineColor:'rgba(255,255,255,0)',outlineOffset:(o?2:12)+'px'},{outlineColor:c,offset:.35},{outlineColor:'rgba(255,255,255,0)',outlineOffset:(o?12:2)+'px'}],{duration:st*4,delay:(o?a:2-a)*st,easing:'ease-out'});
         /* the selected circle: its dot (D) condenses with the last ring, its icon (top) once the halo is done */
-        if(a===0&&e.classList.contains('on')){const ds=(o?0:2)*st,b=e.querySelector('b'),ic=e.querySelector('.ico'),tx=e.querySelector('span');
-          if(b)b.animate([{opacity:0,transform:'scale(3)'},{opacity:1,transform:'scale(1)'}],{duration:st*4,delay:ds,easing:'ease-out',fill:'backwards'});
+        if(a===0&&e.classList.contains('on')){const ds=o?0:100,b=e.querySelector('b'),ic=e.querySelector('.ico'),tx=e.querySelector('span');
+          if(b)b.animate([{opacity:0,transform:'scale(3)'},{opacity:1,transform:'scale(1)'}],{duration:250,delay:ds,easing:'ease-out',fill:'backwards'});
           /* v0.98v: the label animates exactly like the icon */
-          [ic,tx].forEach(m=>{if(m)m.animate([{opacity:0,transform:'scale(2.4)'},{opacity:1,transform:'scale(1)'}],{duration:st*4,delay:ds,easing:'ease-out',fill:'backwards'})})}})}
+          [ic,tx].forEach(m=>{if(m)m.animate([{opacity:0,transform:'scale(2.4)'},{opacity:1,transform:'scale(1)'}],{duration:250,delay:ds,easing:'ease-out',fill:'backwards'})})}})}
     function mark(){T.forEach((e,i)=>e.classList.toggle('on',i===cur()))}
     function focusSel(){if(ly!=='bloom')return;const q=S[cur()];ptr={x:q.bx,y:q.by};kick()}
     const lp=(t,a)=>{if(a>=3)return t[3];const j=a|0;return t[j]+(t[j+1]-t[j])*(a-j)};
