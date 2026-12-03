@@ -981,7 +981,7 @@ body[data-md="project"] #top,body[data-md="today"] #top,body[data-md="routine"] 
 /* v0.90: Archive separator in the Project mode block folds / unfolds (folded by default) */
 .phx,.pjm.phf{border:0;background:none;padding:0;cursor:pointer;font:10px var(--mono);color:var(--mut)}.phx{width:12px;flex:none;text-align:center}.pjm.phf{text-align:left}.pjm.phf:hover,.phx:hover{color:var(--tx)}.pjm.phf[aria-pressed=true]{color:var(--tx);text-decoration:underline;text-underline-offset:3px}.pjm.phf.lt{color:var(--p1)}.rrow.pht{padding-left:30px;opacity:.85}.rrow.pht.dn{opacity:.5}.tlm{display:inline-block;position:relative;width:64px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--mut) 25%,transparent);flex:none;margin:0 2px}.tlm b{position:absolute;top:0;height:100%;border-radius:2px;background:var(--pu)}.tlm b.ok{background:var(--ok)}.tlm b.lt{background:var(--p1)}.tlm u{position:absolute;top:-3px;width:1px;height:10px;background:var(--tx);opacity:.7}
 .pjg{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;max-width:100%}
-/* v0.98w: project name 14px, meta back to 10px (x2 was too big) */.pjblk .stat[data-pjs]{font-size:14px}
+/* v0.98w: project name 12px (v1.3.6), meta back to 10px (x2 was too big) */.pjblk .stat[data-pjs]{font-size:12px}
 .pjblk .pjsep[data-pjc]{cursor:pointer;user-select:none}.pjblk .pjsep[data-pjc]::after{content:" ▾"}.pjblk .pjsep[data-pjc][aria-expanded=false]::after{content:" ▸"}
 @media (max-width:760px){
 .pjv{padding:0 4px}
@@ -1145,7 +1145,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.5',VDATE='03.12.2026';
+  const VERSION='v1.3.6',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3064,7 +3064,7 @@ setTimeout(go,1800)})();
     /* v0.98r: outside the Hub, mouse Back/Forward = Back/Next (not browser history); Esc leaves Quick */
     ['mousedown','mouseup','auxclick'].forEach(t=>addEventListener(t,e=>{if(i<0||HUB.isOn()||(e.button!==3&&e.button!==4))return;e.preventDefault();e.stopImmediatePropagation();if(t==='mouseup')e.button===3?back():next()},true));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&quick&&i>=0&&!HUB.isOn()){e.preventDefault();e.stopImmediatePropagation();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();back()}},true);
-    document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||i<0)return;if(!HUB.isOn()&&!quick&&(curMd()==='kanban'||curMd()==='project'))return;const a=document.activeElement||{};
+    document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||i<0)return;const a=document.activeElement||{};
       if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||editing||adding||edK||document.body.classList.contains('cust'))return;
       e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(a.blur)a.blur();e.shiftKey?back():next()},true);
     return {go,push,back,next,start,idx:()=>{const k=h[i];const j=NM.indexOf(k);return j<0?(curMd()==='project'?4:curMd()==='today'?0:curMd()==='routine'?3:2):j}}
