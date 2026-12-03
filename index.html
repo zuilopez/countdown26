@@ -1179,14 +1179,13 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.15',VDATE='03.12.2026';
+  const VERSION='v1.3.16',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
      encrypted HttpOnly cookie, data goes to the user's own Drive folder "CTD Database" */
   (function(){
     window.__gGate=0;document.body.classList.add('gating');
-    let fresh=false;try{fresh=!localStorage.getItem('ctd_ui_v4')}catch(e){}
     const $g=id=>document.getElementById(id),Av=$g('gAv'),P=$g('gP'),Gt=$g('gate');
     const vi=()=>{try{return ui.lang==='vi'}catch(e){return false}},tx=(a,b)=>vi()?b:a;
     const MSG={denied:['Sign-in cancelled','Đã huỷ đăng nhập'],state:['Sign-in expired, try again','Phiên đăng nhập hết hạn, thử lại'],norefresh:['Google gave no long-term key — remove CTD at myaccount.google.com/permissions and try again','Google không cấp khoá dài hạn — gỡ CTD ở myaccount.google.com/permissions rồi thử lại'],error:['Sign-in failed','Đăng nhập lỗi']};
@@ -1216,8 +1215,8 @@ setTimeout(go,1800)})();
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P.classList.contains('open'))setP(false)});
     /* signed out: the app opens normally but the columns stay empty; data sync needs a sign-in */
     const out=()=>{window.__gOut=true;window.__gGate=1;document.body.classList.remove('gating');document.body.classList.add('gout');avatar(null);if(typeof tasks!=='undefined'){
-      /* a first-time visitor with a Vietnamese browser reads the demo in Vietnamese */
-      if(fresh&&/^vi/i.test(navigator.language||'')&&ui.lang!=='vi'){ui.lang='vi';save();applyUi()}demoNote();const s=lget();lmeta(s);tasks=s.tasks;logs=s.log;err='';adding=false;render()}fetch('/api/presets?def=1').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.def)usePreset(JSON.parse(j.def))}).catch(()=>{})};
+      /* the demo opens in Vietnamese; applied once per browser, so a later language change sticks */
+      if(!ls.get('ctd_demo_vi')){ls.set('ctd_demo_vi','1');if(ui.lang!=='vi'){ui.lang='vi';save();applyUi()}}demoNote();const s=lget();lmeta(s);tasks=s.tasks;logs=s.log;err='';adding=false;render()}fetch('/api/presets?def=1').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.def)usePreset(JSON.parse(j.def))}).catch(()=>{})};
     /* v0.91: on a phone (<=760px) signed-out = ask for the CTD password (saved on the device once), data comes from Notion */
     const pwMode=()=>{window.__gGate=1;document.body.classList.remove('gating');avatar(null);if(typeof tasks!=='undefined'){err='';adding=false;render();load()}};
     /* v1.3.13: signed out = demo everywhere; a phone asks for the password only if one is saved or the owner taps the link (?pw) */
