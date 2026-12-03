@@ -1085,6 +1085,7 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 .pjblk .phs .pjm.phf{display:flex;justify-content:space-between;gap:8px;width:100%}
 .pjblk .phs .pgb{width:100%;margin:0}
 @media (max-width:1000px){.pjblk .pjg{flex-wrap:wrap}.pjblk .pjg>.rrow{flex-basis:100%}}
+/* v1.3.9: no dash mark before project names */.stat[data-pjs]>svg,.stat[data-pj]>svg{display:none}
 </style>
 </head>
 <body class="mica scan ldh">
@@ -1161,7 +1162,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.8',VDATE='03.12.2026';
+  const VERSION='v1.3.9',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
