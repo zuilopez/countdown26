@@ -1001,7 +1001,7 @@ body.hub #hub{display:block}body.hub.hubin #hub{opacity:1}
 body.qkon #qk{opacity:1;transform:translate(-50%,-50%)}
 #qk form.add{grid-template-columns:1fr;width:100%}#qk .stp{grid-template-rows:1fr;opacity:1}#qk .stp.s3:not(.on){grid-template-rows:0fr;opacity:0}
 #qk .stp.s1 .pjc{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#qk .pjc .pick{min-width:0}#qk .pjc>:not(.pick){grid-column:1/-1}#qk select{scrollbar-width:thin;scrollbar-color:var(--th) transparent}
-body.qkon #work{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}body.qkon #fx4,body.qkw #fx4{opacity:0!important}body.qkw #work{opacity:0!important;visibility:hidden;animation:none!important;pointer-events:none}body.mica #qk form.add{background:color-mix(in srgb,var(--pbase) calc(var(--mo)*45%),transparent);-webkit-backdrop-filter:blur(var(--mb)) saturate(var(--ms));backdrop-filter:blur(var(--mb)) saturate(var(--ms))}body:not(.qkon) #work{transition:opacity .4s ease,filter .4s ease}
+body.qkon #work{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}body.qkon #fx4,body.qkw #fx4{opacity:0!important}body.qkw #work{opacity:0!important;visibility:hidden;animation:none!important;pointer-events:none}body.mica #qk form.add,body.mica #gdp .gdx{background:color-mix(in srgb,var(--pbase) calc(var(--mo)*45%),transparent);-webkit-backdrop-filter:blur(var(--mb)) saturate(var(--ms));backdrop-filter:blur(var(--mb)) saturate(var(--ms))}body:not(.qkon) #work{transition:opacity .4s ease,filter .4s ease}
 /* v0.97 zoom: picking a mode = the menu grows past the screen and fades, the mode zooms in from a little smaller; Back to the menu = the mode fades out and the menu zooms out from a little bigger */
 body.hub.hubin #hub{transform:none}body.hub.hubb:not(.hubin) #hub{transform:scale(1.14)}body.hub.hubgo #hub{transform:scale(1.22)}
 #work.zin{animation:wzin .55s cubic-bezier(.2,.8,.2,1) both}@keyframes wzin{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
@@ -1070,12 +1070,19 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 #ftime{cursor:pointer}body.cust #ftime{cursor:move}
 #fgtop .ftt{pointer-events:auto;cursor:pointer}
 /* v1.3.7 guide + Hub caption */
-#hubD{position:absolute;left:16px;right:16px;bottom:22px;z-index:32;margin:0;text-align:center;font:13px var(--mono);color:var(--tx);pointer-events:none}
-#gdb{position:fixed;left:14px;bottom:44px;z-index:28;width:28px;height:28px;border-radius:50%;border:1px solid var(--ln2);background:var(--bg);color:var(--tx);font:700 13px var(--mono);cursor:pointer}
-#gdp{position:fixed;left:14px;bottom:80px;z-index:28;width:min(300px,calc(100vw - 28px));box-sizing:border-box;padding:14px 16px;border:1px solid var(--ln2);border-radius:10px;background:var(--bg);color:var(--tx);font:12px/1.5 var(--mono);box-shadow:0 8px 30px #0004}
-#gdp[hidden],#gdb[hidden],body.hub #gdp,body.hub #gdb{display:none}
-#gdp b{font-size:14px;text-transform:uppercase}#gdp p{margin:4px 0 8px;color:var(--mut)}#gdp ul{margin:0 0 8px;padding-left:16px}#gdp small{display:block;color:var(--mut);margin-bottom:8px}
-#gdp button{border:1px solid var(--ln2);background:none;color:var(--tx);font:12px var(--mono);padding:4px 12px;border-radius:6px;cursor:pointer}
+#hubD{position:fixed;left:0;top:0;z-index:32;margin:0;width:max-content;white-space:nowrap;text-align:center;font:11px/1.3 var(--sans);color:var(--tx);opacity:.5;pointer-events:none}
+/* guide card: same glass as the New Task card, always shown */
+#gdp{position:fixed;left:0;bottom:70px;z-index:28;width:min(314px,calc(100vw - 30px));box-sizing:border-box;padding-left:14px;color:var(--tx);font:13px/1.5 var(--sans);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#gdp .gdc{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+/* TIP bookmark: shut = fully out; open = pulled in under the card, 12px peeking */
+#gdp.shut{transform:translateX(-100%)}#gdp.shut .gdc{visibility:hidden;transition:visibility 0s .4s}
+#gdt{position:absolute;left:100%;top:12px;width:30px;height:96px;padding:0;border:0;background:none;overflow:hidden;cursor:pointer;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--th) 55%,transparent))}
+#gdt svg{display:block;fill:var(--th);transform:translateX(-18px);transition:transform .4s cubic-bezier(.2,.8,.2,1)}#gdt text{fill:#fff;font:700 12px var(--sans);letter-spacing:.1em;opacity:0;transition:opacity .25s}
+#gdp.shut #gdt svg{transform:none}#gdp.shut #gdt text{opacity:1}
+#gdp .gdx{box-sizing:border-box;padding:14px 16px;border:1px solid var(--ln2);border-radius:var(--ocr,12px);background:var(--sf)}
+#gdp .gdk{padding:8px 16px;color:var(--mut);font-size:11px}
+#gdp[hidden],body.hub #gdp,body:not(.hub) #hubD{display:none}
+#gdp b{font-size:15px}#gdp p{margin:4px 0 8px;color:var(--mut)}#gdp label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}#gdp input{margin:3px 0 0;accent-color:var(--th)}#gdp input:checked+span{color:var(--mut)}
 /* v1.3.7: one project per line. P = columns (name | phases with date + bar); Filter keeps its look, only the line break */
 .pjk{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
 .pjblk .pjg{flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:14px;width:min(1240px,100%);margin:0 auto;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
@@ -1162,7 +1169,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.9',VDATE='03.12.2026';
+  const VERSION='v1.3.10',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3118,16 +3125,33 @@ setTimeout(go,1800)})();
         kanban:['Kanban','Every task by urgency',['Urgent → Important → Planned → Someday','Drag a card to change its level','FILTER narrows by project, type or tag']],
         routine:['Routine','Daily, weekly and monthly tasks',['Tick it and it moves to the next cycle','Turn on "Repeat" on a task to list it here']],
         project:['Project','Progress of each project and phase',['Click a project to see its timeline','Click a phase to filter, ▸ to list tasks','The mark on a bar is today; red means behind']]}},
-    cap=document.createElement('p'),box=document.createElement('div'),btn=document.createElement('button');
-    cap.id='hubD';cap.setAttribute('aria-live','polite');$('#hub').appendChild(cap);box.id='gdp';box.hidden=true;btn.id='gdb';btn.type='button';btn.textContent='?';btn.hidden=true;document.body.append(box,btn);
-    let cur='',open=false,seen=[];try{seen=JSON.parse(localStorage.getItem('ctd_guide')||'[]')}catch(e){}
-    const paint=()=>{const vi=ui.lang==='vi',g=G[vi?'vi':'en'][cur];box.hidden=!open||!g;btn.setAttribute('aria-expanded',String(open));btn.title=btn.ariaLabel=vi?'Chỉ dẫn':'Guide';if(!g)return;
-      box.innerHTML=`<b>${g[0]}</b><p>${g[1]}</p><ul>${g[2].map(x=>`<li>${x}</li>`).join('')}</ul><small>${vi?'Tab / Shift+Tab: tiếp / quay lại':'Tab / Shift+Tab: next / back'}</small><button type="button">${vi?'Đã hiểu':'Got it'}</button>`;
-      box.querySelector('button').onclick=()=>{open=false;if(!seen.includes(cur)){seen.push(cur);ls.set('ctd_guide',JSON.stringify(seen))}paint()}};
-    btn.onclick=()=>{open=!open;btn.blur();paint()};
+    cap=document.createElement('p'),box=document.createElement('div');
+    cap.id='hubD';cap.setAttribute('aria-live','polite');box.id='gdp';box.hidden=true;document.body.append(box);
+    box.innerHTML='<div class="gdc"></div><button type="button" id="gdt" aria-label="Tip"><svg width="30" height="96" viewBox="0 0 30 96"><path/><text transform="translate(11 48) rotate(90)" text-anchor="middle">TIP</text></svg></button>';
+    const col=box.firstChild,tab=box.lastChild;
+    /* trapezoid; OCR rounds only the two outer corners */
+    let ocr0=-1;const shape=()=>{const r=+ui.ocr||0;if(r===ocr0)return;ocr0=r;const W=30,H=96,d=16,L=Math.hypot(W,d),ux=W/L,uy=d/L,k=Math.min(r,L/2);
+      tab.querySelector('path').setAttribute('d',`M0 0L${W-k*ux} ${d-k*uy}Q${W} ${d} ${W} ${d+k}L${W} ${H-d-k}Q${W} ${H-d} ${W-k*ux} ${H-d+k*uy}L0 ${H}Z`)};
+    const setShut=v=>{box.classList.toggle('shut',v);tab.setAttribute('aria-expanded',String(!v))};setShut(ls.get('ctd_tip_shut')==='1');
+    tab.onclick=()=>{const v=!box.classList.contains('shut');setShut(v);ls.set('ctd_tip_shut',v?'1':'0');tab.blur()};
+    let cur='',last=-1,key0='';
+    /* ticked tips = already remembered; kept in this browser */
+    let done=[];try{done=JSON.parse(localStorage.getItem('ctd_tips')||'[]')}catch(e){}
+    const paint=()=>{const g=G[ui.lang==='vi'?'vi':'en'][cur];box.hidden=!g;if(!g)return;
+      col.innerHTML=`<div class="gdx"><b>${g[0]}</b><p>${g[1]}</p>${g[2].map((x,j)=>`<label><input type="checkbox" data-t="${cur}.${j}"${done.includes(cur+'.'+j)?' checked':''}><span>${x}</span></label>`).join('')}</div><div class="gdx gdk">${ui.lang==='vi'?'Tab / Shift+Tab: tiếp / quay lại':'Tab / Shift+Tab: next / back'}</div>`};
+    box.onchange=e=>{const c=e.target,t=c.dataset.t;done=done.filter(x=>x!==t);if(c.checked)done.push(t);ls.set('ctd_tips',JSON.stringify(done));c.blur()};
+    /* caption sits right under the highlighted choice (follows it while it moves) */
+    const place=()=>{requestAnimationFrame(place);if(!HUB.isOn())return;const on=$('#hub .on');if(!on){cap.style.visibility='hidden';return}
+      let b=on.getBoundingClientRect(),y=b.bottom+(on.classList.contains('w')?-2:8),x=b.left+b.width/2;
+      if(on.classList.contains('pie')){const r=[...document.querySelectorAll('#hub .pie .sh')].map(e=>(e.querySelector('path,polygon')||e).getBoundingClientRect());
+        y=Math.max(...r.map(q=>q.bottom))+14;x=(Math.min(...r.map(q=>q.left))+Math.max(...r.map(q=>q.right)))/2}
+      const m=cap.offsetWidth/2+8;cap.style.visibility='';cap.style.transform=`translate(${Math.min(innerWidth-m,Math.max(m,x))-cap.offsetWidth/2}px,${Math.min(innerHeight-cap.offsetHeight-8,y)}px)`};
+    document.body.appendChild(cap);place();
     setInterval(()=>{const hub=HUB.isOn(),k=!window.__ldEnd||hub?'':quick?'quick':md==='today'||md==='routine'?md:curMd();
-      if(hub){const g=G[ui.lang==='vi'?'vi':'en'][K[HUB.at()]],t=g?g[0]+' — '+g[1]:'';if(cap.textContent!==t)cap.textContent=t}
-      const key=k+ui.lang;if(key===btn.dataset.k)return;btn.dataset.k=key;cur=k;btn.hidden=!k;open=!!k&&!!window.__gOut&&!seen.includes(k);paint()},200)}
+      if(hub){const g=G[ui.lang==='vi'?'vi':'en'][K[HUB.at()]],t=g?g[1]:'';if(cap.textContent!==t)cap.textContent=t}
+      shape();const key=k+ui.lang;if(key===key0)return;key0=key;cur=k;paint();
+      /* the card slides in with the page (Next = from the right) */
+      const n=K.indexOf(k);if(n<0)return;if(last>=0&&n!==last&&!matchMedia('(prefers-reduced-motion: reduce)').matches)col.firstElementChild.animate([{transform:`translateX(${n>last?48:-48}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});last=n},200)}
   /* open the select menu once the app is ready and Loading has finished revealing the page, only when there are tasks to show */
   async function hubBoot(){await new Promise(r=>setTimeout(r,0));for(let w=0;w<125&&!(window.__ctdReady&&window.__gGate!==0&&window.__ldEnd);w++)await new Promise(r=>setTimeout(r,200));
     if(window.__gGate===0||!tasks.length||editing||adding)return;ls.set('ctd_hub_day',tdKey());NAV.start()}
