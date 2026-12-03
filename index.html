@@ -1089,7 +1089,7 @@ body.nvon #nvb{display:flex}
 #gdp b{font-size:15px}#gdp p{margin:4px 0 8px;color:var(--mut)}#gdp label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}#gdp input{margin:3px 0 0;accent-color:var(--th)}#gdp input:checked+span{color:var(--mut)}
 /* v1.3.7: one project per line. P = columns (name | phases with date + bar); Filter keeps its look, only the line break */
 .pjk{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
-.pjblk .pjg{flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:14px;width:min(1240px,100%);margin:0 auto;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+.pjblk .pjg{flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:14px;width:min(1240px,100%);margin:0 auto;padding:5px 0}
 .pjblk .pjg>.rrow{flex:0 0 440px;justify-content:flex-start}
 .pjblk .pjg>.phs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px}
 .pjblk .phs .rrow.phr{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:230px;padding:0;opacity:1}
@@ -1179,7 +1179,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.13',VDATE='03.12.2026';
+  const VERSION='v1.3.14',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
