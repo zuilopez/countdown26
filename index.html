@@ -1016,7 +1016,8 @@ body.hub #fx .rgs{opacity:calc(var(--ri,.7)*.25)}body.hub #fx .rgs:not(.hrgs),#f
 body.hub.hubb #fx .rgs{opacity:var(--ri,.7)}body.hub.hubb #fx .rgs:not(.hrgs){display:block}body.hub.hubb #fx .hrgs{display:none}
 /* v0.96: Back / Next, top centre; shows when the mouse enters the strip (phones: faint, always there) */
 #nvb{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:40;display:none;gap:6px;padding:2px 26px 6px;opacity:0;transition:opacity .25s ease}
-body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
+body.nvon #nvb{display:flex}
+#nvb{transform:translate(-50%,-50%);padding:0;gap:var(--nvg,56px);pointer-events:none}#nvb button{pointer-events:auto}body:has(#fcB:hover) #nvb{opacity:1}body.ldg #nvb{display:none}
 #nvb:hover,#nvb:focus-within{opacity:1}
 #nvb button{width:34px;height:20px;border:0;background:transparent;color:var(--mut);cursor:pointer;display:grid;place-items:center;padding:0;border-radius:8px}
 #nvb button:hover:not(:disabled),#nvb button:focus-visible{color:var(--th)}#nvb button:disabled{opacity:.28;cursor:default}
@@ -1092,6 +1093,12 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 .pjblk .phs .pjm.phf{display:flex;justify-content:space-between;gap:8px;width:100%}
 .pjblk .phs .pgb{width:100%;margin:0}
 @media (max-width:1000px){.pjblk .pjg{flex-wrap:wrap}.pjblk .pjg>.rrow{flex-basis:100%}}
+/* Project view (centred): name above the phases; one bar segment per phase */
+.pjblk .pjg{flex-direction:column;align-items:center;gap:5px;padding:8px 0}
+.pjblk .pjg>.rrow{flex:none;max-width:100%}
+.pjblk .pjg>.phs{flex:none;flex-wrap:nowrap;justify-content:center;gap:3px;max-width:100%}.pjblk .pjg>.phs:empty{display:none}
+.pjblk .pjg:has(>.phs>.phr)>.rrow>.pgb{display:none}
+.pjblk .phs .rrow.phr{flex:0 1 230px;min-width:0}.pjblk .phs .rrow.phr:not(:last-child) .pjm.phf{padding-right:12px}
 /* v1.3.9: no dash mark before project names */.stat[data-pjs]>svg,.stat[data-pj]>svg{display:none}
 </style>
 </head>
@@ -1169,7 +1176,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.10',VDATE='03.12.2026';
+  const VERSION='v1.3.11',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3075,7 +3082,7 @@ setTimeout(go,1800)})();
     /* Today = the day's tasks, Quick = New task form, Kanban, Routine = Kanban with only repeating tasks, Project; the choice goes into the Back / Next history */
     function pick(){const k=N[cur()].toLowerCase();NAV.go(k)}
     document.addEventListener('keydown',e=>{if(!on)return;
-      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return}
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();NAV.push(md==='today'||md==='routine'?md:curMd());return}
       if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();pick();return}
       const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopImmediatePropagation();go(pos+d);focusSel()}},true);
     /* mouse side buttons: Back = previous mode, Forward = next mode (they would otherwise navigate the browser history) */
@@ -3104,12 +3111,18 @@ setTimeout(go,1800)})();
     function back(){if(i<0)return;if(focusOn){setFocus(false);return}if(i>0){i--;upd();show(h[i])}}
     function next(){if(i<h.length-1){i++;upd();show(h[i])}}
     function start(){h=['sm'];i=0;document.body.classList.add('nvon');upd();HUB.open(false)}
+    /* Back / Next sit on both sides of the Focus button */
+    const side=()=>{const f=$('#fcB'),q=f&&f.getBoundingClientRect();if(!q||!q.width)return;bar.style.left=q.left+q.width/2+'px';bar.style.top=q.top+q.height/2+'px';bar.style.setProperty('--nvg',q.width+12+'px')};
+    setInterval(side,300);addEventListener('resize',side);
     bB.onclick=()=>{bB.blur();back()};bN.onclick=()=>{bN.blur();next()};
     /* v0.98r: outside the Hub, mouse Back/Forward = Back/Next (not browser history); Esc leaves Quick */
     ['mousedown','mouseup','auxclick'].forEach(t=>addEventListener(t,e=>{if(i<0||HUB.isOn()||(e.button!==3&&e.button!==4))return;e.preventDefault();e.stopImmediatePropagation();if(t==='mouseup')e.button===3?back():next()},true));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&quick&&i>=0&&!HUB.isOn()){e.preventDefault();e.stopImmediatePropagation();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();back()}},true);
-    document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||i<0)return;const a=document.activeElement||{};
-      if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||editing||adding||edK||document.body.classList.contains('cust'))return;
+    document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.ctrlKey||e.altKey||e.metaKey||i<0)return;const a=document.activeElement||document.body;
+      /* ticked boxes, buttons and menus keep focus after a click: they must not block Back / Next */
+      const typing=a.tagName==='TEXTAREA'||a.isContentEditable||(a.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|color|file)$/.test(a.type));
+      if(document.body.classList.contains('cust'))return;
+      if(quick){if(!e.shiftKey||(typing&&a.value))return}else if(typing||(a.closest&&a.closest('form.add,form.edit')))return;
       e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(a.blur)a.blur();e.shiftKey?back():next()},true);
     return {go,push,back,next,start,idx:()=>{const k=h[i];const j=NM.indexOf(k);return j<0?(curMd()==='project'?4:curMd()==='today'?0:curMd()==='routine'?3:2):j}}
   })();
@@ -3142,7 +3155,7 @@ setTimeout(go,1800)})();
     box.onchange=e=>{const c=e.target,t=c.dataset.t;done=done.filter(x=>x!==t);if(c.checked)done.push(t);ls.set('ctd_tips',JSON.stringify(done));c.blur()};
     /* caption sits right under the highlighted choice (follows it while it moves) */
     const place=()=>{requestAnimationFrame(place);if(!HUB.isOn())return;const on=$('#hub .on');if(!on){cap.style.visibility='hidden';return}
-      let b=on.getBoundingClientRect(),y=b.bottom+(on.classList.contains('w')?-2:8),x=b.left+b.width/2;
+      let y=innerHeight*.213-cap.offsetHeight/2,x=innerWidth/2;
       if(on.classList.contains('pie')){const r=[...document.querySelectorAll('#hub .pie .sh')].map(e=>(e.querySelector('path,polygon')||e).getBoundingClientRect());
         y=Math.max(...r.map(q=>q.bottom))+14;x=(Math.min(...r.map(q=>q.left))+Math.max(...r.map(q=>q.right)))/2}
       const m=cap.offsetWidth/2+8;cap.style.visibility='';cap.style.transform=`translate(${Math.min(innerWidth-m,Math.max(m,x))-cap.offsetWidth/2}px,${Math.min(innerHeight-cap.offsetHeight-8,y)}px)`};
