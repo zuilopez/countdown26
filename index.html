@@ -1074,7 +1074,7 @@ body.nvon #nvb{display:flex}
 #hubD{position:fixed;left:0;top:0;z-index:32;margin:0;width:max-content;white-space:nowrap;text-align:center;font:11px/1.3 var(--sans);color:var(--tx);opacity:.5;pointer-events:none}
 /* guide card: same glass as the New Task card, always shown */
 #gdp{position:fixed;left:0;bottom:70px;z-index:28;width:min(314px,calc(100vw - 30px));box-sizing:border-box;padding-left:14px;color:var(--tx);font:13px/1.5 var(--sans);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-#gdp .gdc{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px}
+#gdp .gdc{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;cursor:grab;touch-action:none;user-select:none}
 /* TIP bookmark: shut = fully out; open = pulled in under the card, 12px peeking */
 #gdp.shut{transform:translateX(-100%)}#gdp.shut .gdc{visibility:hidden;transition:visibility 0s .4s}
 #gdt{position:absolute;left:100%;top:12px;width:30px;height:96px;padding:0;border:0;background:none;overflow:hidden;cursor:pointer;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--th) 55%,transparent))}
@@ -1176,7 +1176,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.11',VDATE='03.12.2026';
+  const VERSION='v1.3.12',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2911,7 +2911,7 @@ setTimeout(go,1800)})();
     const AC={low:'center',ft:'both',hw:'in',hs:.1,hb:.85,A:210,B:140,C:105,D:35,E:18,F:18,ty:585,x1:235,x2:380,c:145,ob:.4,oc:.35,Rb:280,bt:74,ang:28,G:180,en:5,eg:24,T:.15,bn:.3,w:1030,h:1210};
     /* [time s, inner, middle, outer (offset in own gaps, minus = inwards), easing of the segment] */
     let dnT=-1;const DNK=[[0,0,0,0],[.15,0,0,-.85,'i'],[.29,0,-.85,-1.7,'i'],[.43,-1.2,-1.9,-2.65,'o'],[.57,-.5,-1.3,-2.1,'i'],[.71,.08,-.3,-1.1],[.86,0,.12,.22,'o'],[1.00,0,-.35,0],[1.12,-.3,0,0],[1.28,0,0,0]],
-      WH={dir:1,face:'in',wz:1.55,ws:.72,wg:40,wo:35,wt:32,br:'cu',bw:450,ag:1,dim:.55,aP:10,aT:.2,aB:.1};
+      WH={dir:1,face:'in',wz:1.55,ws:.72,wg:40,wo:35,wt:32,bw:450,ag:1,dim:.55,aP:10,aT:.2,aB:.1};
     /* Wheel rolls its look at every open: direction, face, twist 25-40, opening 20-50, spacing 35-45. Wheel Dọc (phones, the only phone layout): opening 0, twist 0-90, same spacing */
     const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
     /* v0.98r: DNA arrows 15% smaller; scale + tip size per layer, rest gap between centres */
@@ -2969,7 +2969,8 @@ setTimeout(go,1800)})();
         HL.className='persp';HL.style.transform=`scale(${WH.wz})`;
         for(let i=0;i<15;i++){const w=el('w',N[i%5]);w.dataset.i=i;T.push(w)}
         const arrow=d=>{const a=document.createElement('span');a.className='ar';a.innerHTML=`<svg viewBox="0 0 18 28" aria-hidden="true"><path d="${d}"/></svg>`;HL.appendChild(a);return a};
-        const BRK={rd:['(',')'],cu:['{','}']}[WH.br]||['(',')'];
+        /* SPN: ( ) or { }, rolled at every open */
+        const BRK=Math.random()<.5?['(',')']:['{','}'];
         if(ly==='wheelv'){AL=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[0];a.style.fontWeight=WH.bw;HL.appendChild(a);return a});AR=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[1];a.style.fontWeight=WH.bw;HL.appendChild(a);return a})}
         else{AL=[0,1,2].map(()=>arrow('M6 3.5L15.5 14L6 24.5'));AR=[0,1,2].map(()=>arrow('M12 3.5L2.5 14L12 24.5'));[AL,AR].forEach(g=>g.forEach((a,k)=>{a.firstChild.style.strokeWidth=(4/asc(k)).toFixed(2)}))}
       }
@@ -3147,6 +3148,26 @@ setTimeout(go,1800)})();
       tab.querySelector('path').setAttribute('d',`M0 0L${W-k*ux} ${d-k*uy}Q${W} ${d} ${W} ${d+k}L${W} ${H-d-k}Q${W} ${H-d} ${W-k*ux} ${H-d+k*uy}L0 ${H}Z`)};
     const setShut=v=>{box.classList.toggle('shut',v);tab.setAttribute('aria-expanded',String(!v))};setShut(ls.get('ctd_tip_shut')==='1');
     tab.onclick=()=>{const v=!box.classList.contains('shut');setShut(v);ls.set('ctd_tip_shut',v?'1':'0');tab.blur()};
+    /* inertial drift: anchored on the left edge, nudged by scrolling / a passing mouse; at most 1/4 card width inward, below the clock */
+    {let x=0,y=0,vx=0,vy=0,hy=0,drag=null,mx=null,my=0;const seen=new WeakMap(),still=matchMedia('(prefers-reduced-motion: reduce)'),off=()=>box.hidden||HUB.isOn()||still.matches||box.classList.contains('shut');
+      addEventListener('scroll',e=>{const el=e.target===document?document.scrollingElement:e.target;if(!el||box.contains(el))return;const t=el.scrollTop,d=t-(seen.has(el)?seen.get(el):t);seen.set(el,t);if(off()||!d)return;vy+=Math.max(-90,Math.min(90,d))*.12;vx+=Math.min(3,Math.abs(d)*.02)},{capture:true,passive:true});
+      seen.set(document.scrollingElement,document.scrollingElement.scrollTop);
+      addEventListener('pointermove',e=>{const dx=mx===null?0:e.clientX-mx,dy=mx===null?0:e.clientY-my;mx=e.clientX;my=e.clientY;
+        if(drag){drag.x=e.clientX-drag.dx;drag.y=e.clientY-drag.dy;return}if(off()||e.pointerType!=='mouse'||Math.abs(dx)+Math.abs(dy)>=200)return;
+        const r=col.getBoundingClientRect();if(mx>r.left-20&&mx<r.right+20&&my>r.top-20&&my<r.bottom+20){vx+=dx*.05;vy+=dy*.05}});
+      col.addEventListener('pointerdown',e=>{if(e.button||off()||e.target.closest('label,input,button'))return;e.preventDefault();drag={dx:e.clientX-x,dy:e.clientY-y,x,y};col.setPointerCapture(e.pointerId)});
+      col.onpointerup=col.onpointercancel=col.onlostpointercapture=()=>{if(drag){drag=null;hy=y}};
+      /* speed toward a limit fades inside the last 60px, then pushes back */
+      const magnet=(p,v,a,b)=>{if(v<0&&p<a+60)v*=Math.max(0,(p-a)/60)*.5+.5;if(v>0&&p>b-60)v*=Math.max(0,(b-p)/60)*.5+.5;if(p<a+20)v+=(a+20-p)*.025;if(p>b-20)v-=(p-(b-20))*.025;return v};
+      const step=()=>{requestAnimationFrame(step);
+        if(off()){if(x||y||hy){x=y=vx=vy=hy=0;drag=null;box.style.translate=''}return}
+        const base=box.offsetTop,clk=$('#hero').getBoundingClientRect().bottom,x1=box.offsetWidth/4,y1=Math.max(0,Math.min(30,innerHeight-box.offsetHeight-40-base)),y0=Math.min(0,Math.max(8,clk+8)-base);
+        if(drag){vx+=(drag.x-x)*.06;vy+=(drag.y-y)*.06}else{vx+=-x*.009;vy+=(Math.min(y1,Math.max(y0,hy))-y)*.004}
+        vx=magnet(x,vx,-1e4,x1);vy=magnet(y,vy,y0-20,y1+20);vx*=.9;vy*=.92;
+        x=Math.min(x1,Math.max(0,x+vx));y=Math.min(y1,Math.max(y0,y+vy));
+        if(!drag&&Math.abs(vx)+Math.abs(vy)<.02&&Math.abs(x)<.3)x=0;
+        box.style.translate=x||y?`${x.toFixed(2)}px ${y.toFixed(2)}px`:''};
+      step()}
     let cur='',last=-1,key0='';
     /* ticked tips = already remembered; kept in this browser */
     let done=[];try{done=JSON.parse(localStorage.getItem('ctd_tips')||'[]')}catch(e){}
