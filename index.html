@@ -980,7 +980,7 @@ body[data-md="project"] #top,body[data-md="today"] #top,body[data-md="routine"] 
 .pjtl .tlb .tlr.phg{cursor:pointer;border-top:1px solid var(--ln2)}.pjtl .tlb .tlr.phg .tn{align-self:center;padding-left:6px}.pjtl .tlr.phg button{border:0;background:none;padding:4px 0;cursor:pointer;color:var(--tx);font:700 12px var(--mono);text-align:left}.pjtl .tlr.phg small{font-weight:400;color:var(--mut)}.pjtl .tlr.phg small.lt{color:var(--p1)}.pjtl .tlr.phg.op~.tlr.pjt .card{margin-left:14px}.pjtl .tlb .tlr.phg0 .tn{font:400 11px var(--mono);color:var(--mut);padding:4px 0 4px 20px}
 /* v0.90: Archive separator in the Project mode block folds / unfolds (folded by default) */
 .phx,.pjm.phf{border:0;background:none;padding:0;cursor:pointer;font:10px var(--mono);color:var(--mut)}.phx{width:12px;flex:none;text-align:center}.pjm.phf{text-align:left}.pjm.phf:hover,.phx:hover{color:var(--tx)}.pjm.phf[aria-pressed=true]{color:var(--tx);text-decoration:underline;text-underline-offset:3px}.pjm.phf.lt{color:var(--p1)}.rrow.pht{padding-left:30px;opacity:.85}.rrow.pht.dn{opacity:.5}.tlm{display:inline-block;position:relative;width:64px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--mut) 25%,transparent);flex:none;margin:0 2px}.tlm b{position:absolute;top:0;height:100%;border-radius:2px;background:var(--pu)}.tlm b.ok{background:var(--ok)}.tlm b.lt{background:var(--p1)}.tlm u{position:absolute;top:-3px;width:1px;height:10px;background:var(--tx);opacity:.7}
-.pjg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:100%}
+.pjg{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;max-width:100%}
 /* v0.98w: project name 14px, meta back to 10px (x2 was too big) */.pjblk .stat[data-pjs]{font-size:14px}
 .pjblk .pjsep[data-pjc]{cursor:pointer;user-select:none}.pjblk .pjsep[data-pjc]::after{content:" ▾"}.pjblk .pjsep[data-pjc][aria-expanded=false]::after{content:" ▸"}
 @media (max-width:760px){
@@ -1145,7 +1145,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.4',VDATE='03.12.2026';
+  const VERSION='v1.3.5',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2455,11 +2455,11 @@ setTimeout(go,1800)})();
   function pjEdit(p,cur){const l=L(),vi=ui.lang==='vi',m=p==='+'?{}:pjM(p),tyO=[['','—']].concat(typeList().map(x=>[x,l.types[x]||x]));
     return `<span class="rrow edr" data-edrow><input class="rni" data-edn value="${p==='+'?'':esc(p)}" maxlength="100" placeholder="${l.project}" aria-label="${l.project}">${edL(l.type)}${edSel('ty',tyO,p==='+'?cur:pjTy(p),l.type)}${edL(vi?'Kiểu':'Kind')}${edSel('k',pjKD(),m.kind||'due','kind')}${edL(vi?'Trạng thái':'Status')}${edSel('s',pjSS(),p==='+'?'soon':pjStat(p),'status')}${edL(vi?'Ngày kết thúc / review':'End / review date')}<input type="date" data-edd value="${esc(m.d||'')}" title="${vi?'Ngày kết thúc / review':'End / review date'}" aria-label="${vi?'Ngày kết thúc / review':'End / review date'}">${edEnds()}${p==='+'?'':edDelB()}${edL(vi?'Các đợt':'Phases','edlph')}<textarea class="rni edph" data-edph rows="3" placeholder="${vi?'Mỗi dòng một đợt: Tên | bắt đầu | kết thúc (YYYY-MM-DD)':'One phase per line: Name | start | end (YYYY-MM-DD)'}" aria-label="${vi?'Các đợt':'Phases'}"${(m.kind||'due')==='ph'?'':' hidden'}>${esc(phTxt(m))}</textarea></span>`}
   /* "kind · end/review date · status"; late = deadline project past its date with work left */
-  function pjInfo(p){const vi=ui.lang==='vi',q=pjSt(p),m=pjM(p),sx=pjStat(p),k=m.kind||'';
-    return {late:!!(k==='due'&&m.d&&m.d<iso(day0())&&sx==='proc'&&q.left>0),html:[k?pjKD().find(x=>x[0]===k)[1]+(k==='ph'&&(m.ph||[]).length?' '+m.ph.length:''):'',m.d?(k==='rep'||sx==='maint'?'review ':'')+dm2(m.d):(k==='due'&&sx==='proc'?`<b class="lt">${vi?'thiếu ngày':'no date'}</b>`:''),sx!=='proc'?pjSS().find(x=>x[0]===sx)[1]:''].filter(Boolean).join(' · ')}}
+  function pjInfo(p,np){const vi=ui.lang==='vi',q=pjSt(p),m=pjM(p),sx=pjStat(p),k=m.kind||'';
+    return {late:!!(k==='due'&&m.d&&m.d<iso(day0())&&sx==='proc'&&q.left>0),html:[k&&!(np&&k==='ph')?pjKD().find(x=>x[0]===k)[1]+(k==='ph'&&(m.ph||[]).length?' '+m.ph.length:''):'',m.d?(k==='rep'||sx==='maint'?'review ':'')+dm2(m.d):(k==='due'&&sx==='proc'?`<b class="lt">${vi?'thiếu ngày':'no date'}</b>`:''),sx!=='proc'?pjSS().find(x=>x[0]===sx)[1]:''].filter(Boolean).join(' · ')}}
   /* v1.3.4: a phase in the Project column only opens / closes its group in the Timeline (phX) */
   const pjPhRows=(p,ks,act)=>phList(p).filter(x=>!ks||ks.includes(p+'\u0001'+x.n)).map(x=>{const r=phSt(p,x.n),ps=x.s||x.e?{s:x.s||x.e,e:x.e||x.s}:null;
-    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr">${pgBar(r.pc,ps)}<button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}">${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</button></span>`}
+    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}"${ps?` title="${dm2(ps.s)}–${dm2(ps.e)}"`:''}>${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}</button></span>`}
     return `<span class="rrow phr"${ks?` draggable="true" data-pjd="${encodeURIComponent(p+'\u0001'+x.n)}" data-pjk="${encodeURIComponent(p+'\u0001'+x.n)}" title="${ui.lang==='vi'?'Kéo để đổi thứ tự':'Drag to reorder'}"`:''}>${pgBar(r.pc,ps)}<small class="pjm${behind(r.pc,ps)?' lt':''}">${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</small></span>`}).join('');
   const ordLab=k=>`<button type="button" class="ordb" data-ord="${k}" title="${ui.lang==='vi'?'Đổi cách sắp xếp':'Change order'}">⇅ ${({pri:ui.lang==='vi'?'Ưu tiên':'Priority',az:'A–Z',za:'Z–A',man:ui.lang==='vi'?'Tự xếp':'Manual'})[ordM(k)]}</button>`;
   const QIC={tod:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',wk:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14h8"/>',late:'<path d="M12 3.5l9 16H3z"/><path d="M12 10v4.2M12 17.2v.1"/>',
@@ -2470,7 +2470,7 @@ setTimeout(go,1800)})();
   /* v0.90: the Filter's project block (Kanban › Filter › Dự án), drawn by this one function in both modes: ⇅ order, + Project, Type separators,
      thẻ lọc + bar + info + ✎, phase rows; ✎ edits in place. at = chip attribute: 'data-pj' (Kanban: filter) or 'data-pjs' (Project mode: open the project) */
   const pjSep=(t,f,a)=>`<span class="pjsep${f?' f':''}"${a||''}>${esc(t)}</span>`;
-  function pjRow(p,at,on){const l=L(),q=pjSt(p),inf=pjInfo(p),sx=pjStat(p);
+  function pjRow(p,at,on){const l=L(),q=pjSt(p),inf=pjInfo(p,at==='data-pjs'),sx=pjStat(p);
     const g=at==='data-pjs';return `${g?'<span class="pjg">':''}<span class="rrow${sx==='done'?' dn':''}">${stBtn('pj',1,`${p} · ${q.dn}/${q.tot} · ${q.pc}%`,'var(--pu)',`${at}="${esc(p)}" aria-pressed="${!!on}"`,`;--pg:${q.pc}%`)}${pgBar(q.pc,pjSpan(p))}${inf.html?`<small class="pjm${inf.late?' lt':''}">${inf.html}</small>`:''}<button type="button" class="rn" data-ed="${esc('pj:'+p)}" title="${l.rename}" aria-label="${l.rename}">✎</button></span>${pjPhRows(p,undefined,g)}${g?'</span>':''}`}
   function pjBlock(ps,at,on){const l=L(),vi=ui.lang==='vi',cur=qf.startsWith('ty:')?qf.slice(3):'',pri=(ORD.pj||'pri')==='pri';
     if(pri&&cur)ps=ps.slice().sort((a,b)=>(pjTy(b)===cur)-(pjTy(a)===cur));
