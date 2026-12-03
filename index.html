@@ -530,7 +530,7 @@ body.gating #work{visibility:hidden}
 #gate{position:fixed;left:50%;top:calc(50% + 70px);transform:translateX(-50%);z-index:72;display:flex;flex-direction:column;align-items:center;gap:12px;font:500 11px var(--mono);color:var(--mut);letter-spacing:.06em;text-align:center}
 #gate[hidden]{display:none}
 #demoB{position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;white-space:nowrap;padding:2px 10px;border:1px solid var(--th);border-radius:10px;background:color-mix(in srgb,var(--pbase) 92%,transparent);color:var(--tx);font:11px/1.4 var(--sans);pointer-events:none}#demoB b{color:var(--th);letter-spacing:.1em}#demoB a{display:none;color:var(--th);pointer-events:auto}body:not(.gout) #demoB{display:none}
-@media (max-width:760px){body.gout #gdp{display:none}}
+
 @media (max-width:760px){#demoB{top:auto;bottom:6px;width:calc(100vw - 20px);box-sizing:border-box;flex-wrap:wrap;justify-content:center;white-space:normal;text-align:center}#demoB a{display:inline}}#gate a{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid var(--th);border-radius:12px;color:var(--tx);text-decoration:none;font:600 12px var(--mono);letter-spacing:.06em;background:color-mix(in srgb,var(--th) 12%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--th) 35%,transparent)}
 #gate a:hover,#gate a:focus-visible{background:color-mix(in srgb,var(--th) 24%,transparent)}#gate svg{width:16px;height:16px}
 #gAv{position:fixed;top:14px;right:16px;z-index:46;display:flex;flex-direction:row-reverse;align-items:center;gap:0;border:0;background:transparent;padding:2px;cursor:pointer;color:var(--mut);font:500 10px var(--mono);letter-spacing:.04em;transition:opacity .45s ease}
@@ -1180,7 +1180,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.19',VDATE='03.12.2026';
+  const VERSION='v1.3.20',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3167,7 +3167,9 @@ setTimeout(go,1800)})();
         routine:['Routine','Daily, weekly and monthly tasks',['Tick it and it moves to the next cycle','Turn on "Repeat" on a task to list it here']],
         project:['Project','Progress of each project and phase',['Click a project to see its timeline','Click a phase to filter, ▸ to list tasks','The mark on a bar is today; red means behind']]}},
     cap=document.createElement('p'),box=document.createElement('div');
-    cap.id='hubD';cap.setAttribute('aria-live','polite');box.id='gdp';box.hidden=true;document.body.append(box);
+    cap.id='hubD';cap.setAttribute('aria-live','polite');box.id='gdp';box.hidden=true;
+    /* v1.3.20: phones get no tip at all (not in the page), not just a hidden one */
+    {const ph=matchMedia('(max-width:760px)'),put=()=>ph.matches?box.remove():document.body.append(box);put();ph.addEventListener('change',put)}
     box.innerHTML='<div class="gdc"></div><button type="button" id="gdt" aria-label="Tip"><svg width="30" height="96" viewBox="0 0 30 96"><path/><text transform="translate(11 48) rotate(90)" text-anchor="middle">TIP</text></svg></button>';
     const col=box.firstChild,tab=box.lastChild;
     /* trapezoid; OCR rounds only the two outer corners */
@@ -3176,7 +3178,7 @@ setTimeout(go,1800)})();
     const setShut=v=>{box.classList.toggle('shut',v);tab.setAttribute('aria-expanded',String(!v))};setShut(ls.get('ctd_tip_shut')==='1');
     tab.onclick=()=>{const v=!box.classList.contains('shut');setShut(v);ls.set('ctd_tip_shut',v?'1':'0');tab.blur()};
     /* inertial drift: anchored on the left edge, nudged by scrolling / a passing mouse; at most 1/4 card width inward, below the clock */
-    {let x=0,y=0,vx=0,vy=0,drag=null,mx=null,my=0;const seen=new WeakMap(),still=matchMedia('(prefers-reduced-motion: reduce)'),gone=()=>box.hidden||HUB.isOn()||still.matches,off=()=>gone()||box.classList.contains('shut');
+    {let x=0,y=0,vx=0,vy=0,drag=null,mx=null,my=0;const seen=new WeakMap(),still=matchMedia('(prefers-reduced-motion: reduce)'),gone=()=>!box.isConnected||box.hidden||HUB.isOn()||still.matches,off=()=>gone()||box.classList.contains('shut');
       addEventListener('scroll',e=>{const el=e.target===document?document.scrollingElement:e.target;if(!el||box.contains(el))return;const t=el.scrollTop,d=t-(seen.has(el)?seen.get(el):t);seen.set(el,t);if(off()||!d)return;vy+=Math.max(-90,Math.min(90,d))*.06;vx+=Math.min(3,Math.abs(d)*.02)/2},{capture:true,passive:true});
       seen.set(document.scrollingElement,document.scrollingElement.scrollTop);
       addEventListener('pointermove',e=>{const dx=mx===null?0:e.clientX-mx,dy=mx===null?0:e.clientY-my;mx=e.clientX;my=e.clientY;
