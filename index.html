@@ -1069,6 +1069,22 @@ body.nvon #nvb{display:flex}body.ldg #nvb{display:none}
 #fvc{grid-column:1/-1;justify-self:center;align-self:center;color:var(--th);opacity:.75;font-size:95%;letter-spacing:.04em}
 #ftime{cursor:pointer}body.cust #ftime{cursor:move}
 #fgtop .ftt{pointer-events:auto;cursor:pointer}
+/* v1.3.7 guide + Hub caption */
+#hubD{position:absolute;left:16px;right:16px;bottom:22px;z-index:32;margin:0;text-align:center;font:13px var(--mono);color:var(--tx);pointer-events:none}
+#gdb{position:fixed;left:14px;bottom:44px;z-index:28;width:28px;height:28px;border-radius:50%;border:1px solid var(--ln2);background:var(--bg);color:var(--tx);font:700 13px var(--mono);cursor:pointer}
+#gdp{position:fixed;left:14px;bottom:80px;z-index:28;width:min(300px,calc(100vw - 28px));box-sizing:border-box;padding:14px 16px;border:1px solid var(--ln2);border-radius:10px;background:var(--bg);color:var(--tx);font:12px/1.5 var(--mono);box-shadow:0 8px 30px #0004}
+#gdp[hidden],#gdb[hidden],body.hub #gdp,body.hub #gdb{display:none}
+#gdp b{font-size:14px;text-transform:uppercase}#gdp p{margin:4px 0 8px;color:var(--mut)}#gdp ul{margin:0 0 8px;padding-left:16px}#gdp small{display:block;color:var(--mut);margin-bottom:8px}
+#gdp button{border:1px solid var(--ln2);background:none;color:var(--tx);font:12px var(--mono);padding:4px 12px;border-radius:6px;cursor:pointer}
+/* v1.3.7: one project per line. P = columns (name | phases with date + bar); Filter keeps its look, only the line break */
+.pjk{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
+.pjblk .pjg{flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:14px;width:min(1240px,100%);margin:0 auto;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+.pjblk .pjg>.rrow{flex:0 0 440px;justify-content:flex-start}
+.pjblk .pjg>.phs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.pjblk .phs .rrow.phr{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:230px;padding:0;opacity:1}
+.pjblk .phs .pjm.phf{display:flex;justify-content:space-between;gap:8px;width:100%}
+.pjblk .phs .pgb{width:100%;margin:0}
+@media (max-width:1000px){.pjblk .pjg{flex-wrap:wrap}.pjblk .pjg>.rrow{flex-basis:100%}}
 </style>
 </head>
 <body class="mica scan ldh">
@@ -1145,7 +1161,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.6',VDATE='03.12.2026';
+  const VERSION='v1.3.7',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -1180,7 +1196,7 @@ setTimeout(go,1800)})();
     document.addEventListener('click',e=>{if(P.classList.contains('open')&&!P.contains(e.target)&&!Av.contains(e.target))setP(false)});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P.classList.contains('open'))setP(false)});
     /* signed out: the app opens normally but the columns stay empty; data sync needs a sign-in */
-    const out=()=>{window.__gOut=true;window.__gGate=1;document.body.classList.remove('gating');document.body.classList.add('gout');avatar(null);if(typeof tasks!=='undefined'){const s=lget();tasks=s.tasks;logs=s.log;err='';adding=false;render()}fetch('/api/presets?def=1').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.def)usePreset(JSON.parse(j.def))}).catch(()=>{})};
+    const out=()=>{window.__gOut=true;window.__gGate=1;document.body.classList.remove('gating');document.body.classList.add('gout');avatar(null);if(typeof tasks!=='undefined'){const s=lget();lmeta(s);tasks=s.tasks;logs=s.log;err='';adding=false;render()}fetch('/api/presets?def=1').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.def)usePreset(JSON.parse(j.def))}).catch(()=>{})};
     /* v0.91: on a phone (<=760px) signed-out = ask for the CTD password (saved on the device once), data comes from Notion */
     const pwMode=()=>{window.__gGate=1;document.body.classList.remove('gating');avatar(null);if(typeof tasks!=='undefined'){err='';adding=false;render();load()}};
     const noG=()=>{if(matchMedia('(max-width:760px)').matches)pwMode();else out()};
@@ -1983,13 +1999,38 @@ setTimeout(go,1800)})();
 
   /* ---------- data ---------- */
   /*API-START*/
-  /* signed out: tasks live on this device only (localStorage), 3 starter missions the first time */
+  /* signed out: tasks live on this device only (localStorage). v1.3.7: sample projects of every kind (due / phases / open / recurring) until the first edit.
+     The sample's project meta lives inside this local state (s.meta), never in ctd_meta_v1, so it cannot reach Notion */
   const LK='ctd_local_v1';
+  function lseed(){const vi=ui.lang==='vi',T=iso(day0()),x=a=>a.split('|')[vi?0:1]||a,R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),tasks=[],pj={},pt={};let n=1;
+    const add=(project,type,title,end,done,more)=>{const lv=done?'D':end===null?'P4':end<=1?'P1':end<=7?'P2':'P3',id='l'+(n++);
+      tasks.push(Object.assign({id,title,level:LV[lv],project,type,size:'S',start:end===null?'':addD(T,Math.min(0,end)-R(1,5)),deadline:end===null?'':addD(T,end),remind:'',repeat:'Một lần',note:'',subs:'',thumb:'',order:n,edited:new Date().toISOString()},more||{}));return id};
+    [['Website quán cà phê|Coffee shop website','Client',12,['Chốt sitemap|Confirm sitemap','Thiết kế trang chủ|Design home page','Gắn form đặt bàn|Add booking form','Đưa web lên mạng|Publish site']],
+     ['TVC trà sữa 15s|Milk tea 15s TVC','Client',6,['Duyệt storyboard|Approve storyboard','Dựng ly và topping 3D|Model cup and toppings','Render bản nháp|Draft render']],
+     ['Chuyến đi Đà Lạt|Da Lat trip','Family',18,['Đặt vé xe|Book bus tickets','Đặt homestay|Book homestay','Lên lịch 3 ngày|Plan 3 days']]
+    ].forEach(([p,ty,d,a])=>{p=x(p);pj[p]={kind:'due',d:addD(T,d),ty};a.forEach((t,i)=>add(p,ty,x(t),i===1&&d===6?-1:Math.max(1,Math.round(d*(i+1)/a.length)),i===0))});
+    [['Bao bì sữa hạt|Nut milk packaging','Client',['Nghiên cứu|Research','Concept|Concept','Dựng 3D|3D build','Render|Render','Bàn giao in|Print handoff']],
+     ['Visual concert|Concert visuals','Client',['Moodboard|Moodboard','Animatic|Animatic','Sản xuất|Production','Test màn LED|LED test','Show|Show day']],
+     ['App đặt lịch|Booking app','Personal',['Ý tưởng|Idea','Wireframe|Wireframe','Thiết kế UI|UI design','Code|Build','Beta|Beta']]
+    ].forEach(([p,ty,names])=>{p=x(p);const c=R(2,5),cur=R(0,Math.min(1,c-1)),ph=[];
+      names.slice(0,c).forEach((nm,k)=>{nm=x(nm);const s=(k-cur)*8-3,e=s+8;ph.push({n:nm,s:addD(T,s),e:addD(T,e)});
+        const W=vi?['Chuẩn bị','Thực hiện','Duyệt']:['Prepare','Work on','Review'],m=R(2,3);
+        for(let q=0;q<m;q++){const done=k<cur||k===cur&&q===0;pt[add(p,ty,W[q]+' '+nm.toLowerCase(),Math.max(done?s:1,e-(m-1-q)*2),done)]=nm}});
+      pj[p]={kind:'ph',ph,ty}});
+    [['Học tiếng Anh|Learn English','Personal',['Ôn 20 từ mới|Review 20 new words','Xem 1 video không phụ đề|Watch a video without subtitles']],
+     ['Tủ sách|Bookshelf','Personal',['Đọc chương tiếp theo|Read the next chapter','Ghi chú sách vừa đọc|Take book notes']]
+    ].forEach(([p,ty,a])=>{p=x(p);pj[p]={kind:'open',ty};a.forEach(t=>add(p,ty,x(t),null,false))});
+    [['Việc nhà|Housework','Home',[['Tưới cây|Water plants','Mỗi 3 ngày',1],['Giặt ga giường|Wash bed sheets','Hằng tuần',4],['Đóng tiền điện nước|Pay utility bills','Hằng tháng',9]]],
+     ['Sức khoẻ|Health','Personal',[['Tập 30 phút|Exercise 30 minutes','Hằng ngày',0],['Cân và ghi lại|Weigh in','Hằng tuần',3]]]
+    ].forEach(([p,ty,a])=>{p=x(p);pj[p]={kind:'rep',d:addD(T,60),ty};a.forEach(([t,rp,d])=>add(p,ty,x(t),d,false,{repeat:rp}))});
+    return {n,tasks,log:[],demo:T+ui.lang,meta:{pj,tg:{},ty:null,pt}}}
   function lget(){let s=null;try{s=JSON.parse(localStorage.getItem(LK))}catch(e){}
-    if(!s){const T=iso(day0()),mk=(i,t,lv,n)=>({id:'l'+i,title:t,level:LV[lv],project:'Default',type:'',size:'S',start:T,deadline:addD(T,n),remind:'',repeat:'Một lần',note:'',subs:'',thumb:'',order:i,edited:new Date().toISOString()});
-      s={n:4,tasks:[mk(1,'Mission 1','P1',1),mk(2,'Mission 2','P2',7),mk(3,'Mission 3','P3',20)],log:[]};lput(s)}return s}
+    const old=s&&!(s.log||[]).length&&s.tasks.length===3&&s.tasks.every((t,i)=>t.title==='Mission '+(i+1)&&t.project==='Default');
+    if(!s||old||s.demo&&s.demo!==iso(day0())+ui.lang){s=lseed();lput(s)}return s}
+  const lmeta=s=>{if(s.meta)META=Object.assign({pj:{},tg:{},ty:null,pt:{}},s.meta)};
   function lput(s){try{localStorage.setItem(LK,JSON.stringify(s))}catch(e){}}
   function lapi(method,b){b=b||{};const s=lget();let r={};
+    if(method!=='GET')delete s.demo;
     if(method==='GET')r={tasks:s.tasks,log:s.log};
     else if(method==='POST'){const t=Object.assign({level:LV.P4,size:'S',repeat:'Một lần',project:'',type:'',start:'',deadline:'',remind:'',note:'',subs:'',thumb:''},b,{id:'l'+(s.n++),edited:new Date().toISOString()});s.tasks.push(t);r={task:t}}
     else if(method==='PATCH'){const t=s.tasks.find(x=>x.id===b.id);if(!t)return Promise.reject(new Error('Not found'));
@@ -2012,7 +2053,7 @@ setTimeout(go,1800)})();
   /*API-END*/
   let lastSig='';
   function load(force){
-    if(window.__gOut){window.__ctdReady=true;const s=lget();tasks=s.tasks;logs=s.log;render();return}
+    if(window.__gOut){window.__ctdReady=true;const s=lget();lmeta(s);tasks=s.tasks;logs=s.log;render();return}
     if(!pass){window.__ctdReady=true;render();return}
     if(loading)return;loading=true;if(force)toast(L().loading);
     api('GET').then(j=>{window.__ctdReady=true;if(window.__gOut){loading=false;return}const sig=JSON.stringify([j.tasks,j.log]),same=sig===lastSig&&!err;lastSig=sig;tasks=j.tasks;logs=j.log||[];err='';loading=false;if(!editing&&!same)render();syncPresets();if(force)toast(L().updated)})
@@ -2078,7 +2119,7 @@ setTimeout(go,1800)})();
   const TGD={'3D':'f','Graphic':'f','Motion':'f','Web':'f','Content':'f','Stream':'f','Environment':'t','Lighting':'t','Learning':'t','Travel':'t','Subscription':'t','Blender':'o','C4D':'o','AE':'o','Octane':'o','Claude':'o'};
   let META=(()=>{try{return Object.assign({pj:{},tg:{},ty:null,pt:{}},JSON.parse(ls.get(MK)||'{}'))}catch(e){return {pj:{},tg:{},ty:null,pt:{}}}})(),metaT=0,edK='',delK='';
   let ORD=(()=>{try{return JSON.parse(ls.get(ORK)||'{}')||{}}catch(e){return {}}})();
-  const metaSave=()=>{META.dirty=1;ls.set(MK,JSON.stringify(META));clearTimeout(metaT);metaT=setTimeout(metaPush,900)};
+  const metaSave=()=>{if(window.__gOut){const s=lget();s.meta=META;delete s.demo;lput(s);return}META.dirty=1;ls.set(MK,JSON.stringify(META));clearTimeout(metaT);metaT=setTimeout(metaPush,900)};
   function metaPush(){if(!pass||window.__gOut)return;const d=JSON.stringify({pj:META.pj,tg:META.tg,ty:META.ty,pt:META.pt||{},lo:META.lo||null,sz:META.sz||{}});
     (META.id?papi('PATCH',{id:META.id,data:d}):papi('POST',{name:MN,data:d})).then(j=>{META.id=j.preset.id;META.dirty=0;ls.set(MK,JSON.stringify(META))}).catch(e=>toast(L().fail(e.message)))}
   const pjM=p=>META.pj[p]||{};
@@ -2459,7 +2500,7 @@ setTimeout(go,1800)})();
     return {late:!!(k==='due'&&m.d&&m.d<iso(day0())&&sx==='proc'&&q.left>0),html:[k&&!(np&&k==='ph')?pjKD().find(x=>x[0]===k)[1]+(k==='ph'&&(m.ph||[]).length?' '+m.ph.length:''):'',m.d?(k==='rep'||sx==='maint'?'review ':'')+dm2(m.d):(k==='due'&&sx==='proc'?`<b class="lt">${vi?'thiếu ngày':'no date'}</b>`:''),sx!=='proc'?pjSS().find(x=>x[0]===sx)[1]:''].filter(Boolean).join(' · ')}}
   /* v1.3.4: a phase in the Project column only opens / closes its group in the Timeline (phX) */
   const pjPhRows=(p,ks,act)=>phList(p).filter(x=>!ks||ks.includes(p+'\u0001'+x.n)).map(x=>{const r=phSt(p,x.n),ps=x.s||x.e?{s:x.s||x.e,e:x.e||x.s}:null;
-    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}"${ps?` title="${dm2(ps.s)}–${dm2(ps.e)}"`:''}>${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}</button></span>`}
+    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}"><span>${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}</span>${ps?`<span>${dm2(ps.s)}–${dm2(ps.e)}</span>`:''}</button>${pgBar(r.pc,ps)}</span>`}
     return `<span class="rrow phr"${ks?` draggable="true" data-pjd="${encodeURIComponent(p+'\u0001'+x.n)}" data-pjk="${encodeURIComponent(p+'\u0001'+x.n)}" title="${ui.lang==='vi'?'Kéo để đổi thứ tự':'Drag to reorder'}"`:''}>${pgBar(r.pc,ps)}<small class="pjm${behind(r.pc,ps)?' lt':''}">${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</small></span>`}).join('');
   const ordLab=k=>`<button type="button" class="ordb" data-ord="${k}" title="${ui.lang==='vi'?'Đổi cách sắp xếp':'Change order'}">⇅ ${({pri:ui.lang==='vi'?'Ưu tiên':'Priority',az:'A–Z',za:'Z–A',man:ui.lang==='vi'?'Tự xếp':'Manual'})[ordM(k)]}</button>`;
   const QIC={tod:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',wk:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14h8"/>',late:'<path d="M12 3.5l9 16H3z"/><path d="M12 10v4.2M12 17.2v.1"/>',
@@ -2471,7 +2512,7 @@ setTimeout(go,1800)})();
      thẻ lọc + bar + info + ✎, phase rows; ✎ edits in place. at = chip attribute: 'data-pj' (Kanban: filter) or 'data-pjs' (Project mode: open the project) */
   const pjSep=(t,f,a)=>`<span class="pjsep${f?' f':''}"${a||''}>${esc(t)}</span>`;
   function pjRow(p,at,on){const l=L(),q=pjSt(p),inf=pjInfo(p,at==='data-pjs'),sx=pjStat(p);
-    const g=at==='data-pjs';return `${g?'<span class="pjg">':''}<span class="rrow${sx==='done'?' dn':''}">${stBtn('pj',1,`${p} · ${q.dn}/${q.tot} · ${q.pc}%`,'var(--pu)',`${at}="${esc(p)}" aria-pressed="${!!on}"`,`;--pg:${q.pc}%`)}${pgBar(q.pc,pjSpan(p))}${inf.html?`<small class="pjm${inf.late?' lt':''}">${inf.html}</small>`:''}<button type="button" class="rn" data-ed="${esc('pj:'+p)}" title="${l.rename}" aria-label="${l.rename}">✎</button></span>${pjPhRows(p,undefined,g)}${g?'</span>':''}`}
+    const g=at==='data-pjs';return `<span class="${g?'pjg':'pjk'}"><span class="rrow${sx==='done'?' dn':''}">${stBtn('pj',1,`${p} · ${q.dn}/${q.tot} · ${q.pc}%`,'var(--pu)',`${at}="${esc(p)}" aria-pressed="${!!on}"`,`;--pg:${q.pc}%`)}${pgBar(q.pc,pjSpan(p))}${inf.html?`<small class="pjm${inf.late?' lt':''}">${inf.html}</small>`:''}<button type="button" class="rn" data-ed="${esc('pj:'+p)}" title="${l.rename}" aria-label="${l.rename}">✎</button></span>${g?`<span class="phs">${pjPhRows(p,undefined,g)}</span>`:pjPhRows(p,undefined,g)}</span>`}
   function pjBlock(ps,at,on){const l=L(),vi=ui.lang==='vi',cur=qf.startsWith('ty:')?qf.slice(3):'',pri=(ORD.pj||'pri')==='pri';
     if(pri&&cur)ps=ps.slice().sort((a,b)=>(pjTy(b)===cur)-(pjTy(a)===cur));
     let last,o=`<span class="tools">${ordLab('pj')}<button type="button" class="ordb" data-ed="pj:+">+ ${l.project}</button></span>`+(edK==='pj:+'?pjEdit('+',cur):'');
@@ -3037,7 +3078,7 @@ setTimeout(go,1800)})();
     /* mouse side buttons: Back = previous mode, Forward = next mode (they would otherwise navigate the browser history) */
     ['mousedown','mouseup','auxclick'].forEach(t=>addEventListener(t,e=>{if(!on||(e.button!==3&&e.button!==4))return;e.preventDefault();e.stopImmediatePropagation();if(t==='mouseup'){const d=e.button===3?-1:1;go(pos+d);focusSel();bgStep(d)}},true));
     let rz;addEventListener('resize',()=>{if(!on)return;clearTimeout(rz);rz=setTimeout(()=>{const b=document.body;b.classList.toggle('hubm',mob());if(mob()&&ly!=='wheelv'){ly='wheelv';rollWh()}b.classList.toggle('hubj',ly==='arc'&&AC.ft==='both');build()},150)});
-    return {open,close,isOn:()=>on};
+    return {open,close,isOn:()=>on,at:()=>cur()};
   })();
   /* v0.96: Back / Next history, like a browser: Loading > select menu (sm) > mode > sub-mode (Focus, New task form). Tab = Next, Shift+Tab = Back */
   const NAV=(()=>{
@@ -3069,6 +3110,28 @@ setTimeout(go,1800)})();
       e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(a.blur)a.blur();e.shiftKey?back():next()},true);
     return {go,push,back,next,start,idx:()=>{const k=h[i];const j=NM.indexOf(k);return j<0?(curMd()==='project'?4:curMd()==='today'?0:curMd()==='routine'?3:2):j}}
   })();
+  /* v1.3.7: mode captions in the Hub (follows the highlighted item) + a short guide per mode ("?" button; opens by itself once for signed-out visitors) */
+  {const K=['today','quick','kanban','routine','project'],
+    G={vi:{today:['Today','Việc của hôm nay và việc quá hạn',['Làm từ trên xuống, tick ô vuông khi xong','Khu Quá hạn: dời hạn hoặc làm bù']],
+        quick:['Quick','Ghi nhanh một việc mới',['Gõ tên việc, chọn dự án và hạn nếu cần','Bấm Thêm để lưu, Esc để quay lại']],
+        kanban:['Kanban','Mọi việc theo độ gấp',['Khẩn → Quan trọng → Kế hoạch → Khi rảnh','Kéo thẻ sang cột khác để đổi mức','Bấm LỌC để lọc theo dự án, loại, tag']],
+        routine:['Routine','Việc lặp lại theo ngày, tuần, tháng',['Tick xong thì việc tự hẹn sang kỳ tới','Bật "Lặp" khi tạo việc để đưa vào đây']],
+        project:['Project','Tiến độ từng dự án và từng giai đoạn',['Bấm tên dự án để xem dòng thời gian','Bấm tên giai đoạn để lọc, ▸ để xem việc','Vạch trên thanh là hôm nay, màu đỏ là đang trễ']]},
+      en:{today:['Today','Today\'s and overdue tasks',['Work top-down, tick the box when done','Overdue area: reschedule or catch up']],
+        quick:['Quick','Capture a new task fast',['Type a name; add project and deadline if needed','Press Add to save, Esc goes back']],
+        kanban:['Kanban','Every task by urgency',['Urgent → Important → Planned → Someday','Drag a card to change its level','FILTER narrows by project, type or tag']],
+        routine:['Routine','Daily, weekly and monthly tasks',['Tick it and it moves to the next cycle','Turn on "Repeat" on a task to list it here']],
+        project:['Project','Progress of each project and phase',['Click a project to see its timeline','Click a phase to filter, ▸ to list tasks','The mark on a bar is today; red means behind']]}},
+    cap=document.createElement('p'),box=document.createElement('div'),btn=document.createElement('button');
+    cap.id='hubD';cap.setAttribute('aria-live','polite');$('#hub').appendChild(cap);box.id='gdp';box.hidden=true;btn.id='gdb';btn.type='button';btn.textContent='?';btn.hidden=true;document.body.append(box,btn);
+    let cur='',open=false,seen=[];try{seen=JSON.parse(localStorage.getItem('ctd_guide')||'[]')}catch(e){}
+    const paint=()=>{const vi=ui.lang==='vi',g=G[vi?'vi':'en'][cur];box.hidden=!open||!g;btn.setAttribute('aria-expanded',String(open));btn.title=btn.ariaLabel=vi?'Chỉ dẫn':'Guide';if(!g)return;
+      box.innerHTML=`<b>${g[0]}</b><p>${g[1]}</p><ul>${g[2].map(x=>`<li>${x}</li>`).join('')}</ul><small>${vi?'Tab / Shift+Tab: tiếp / quay lại':'Tab / Shift+Tab: next / back'}</small><button type="button">${vi?'Đã hiểu':'Got it'}</button>`;
+      box.querySelector('button').onclick=()=>{open=false;if(!seen.includes(cur)){seen.push(cur);ls.set('ctd_guide',JSON.stringify(seen))}paint()}};
+    btn.onclick=()=>{open=!open;btn.blur();paint()};
+    setInterval(()=>{const hub=HUB.isOn(),k=!window.__ldEnd||hub?'':quick?'quick':md==='today'||md==='routine'?md:curMd();
+      if(hub){const g=G[ui.lang==='vi'?'vi':'en'][K[HUB.at()]],t=g?g[0]+' — '+g[1]:'';if(cap.textContent!==t)cap.textContent=t}
+      const key=k+ui.lang;if(key===btn.dataset.k)return;btn.dataset.k=key;cur=k;btn.hidden=!k;open=!!k&&!!window.__gOut&&!seen.includes(k);paint()},200)}
   /* open the select menu once the app is ready and Loading has finished revealing the page, only when there are tasks to show */
   async function hubBoot(){await new Promise(r=>setTimeout(r,0));for(let w=0;w<125&&!(window.__ctdReady&&window.__gGate!==0&&window.__ldEnd);w++)await new Promise(r=>setTimeout(r,200));
     if(window.__gGate===0||!tasks.length||editing||adding)return;ls.set('ctd_hub_day',tdKey());NAV.start()}
