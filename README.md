@@ -161,6 +161,7 @@ Live on Vercel: https://ctd-luiz.vercel.app (project `countdown`).
 - **v1.3.0** — Đổi quy ước phiên bản: MAJOR.MINOR.PATCH, số thứ hai = phase đang làm (phase 3), sửa nhỏ lên 1.3.1, 1.3.2…; 2.0.0 khi chốt Alpha. Không đổi tính năng so với v0.99.
 - **v1.3.1** — Quick: bỏ hẳn bảng Kanban mờ phía sau (chỉ còn nền echo, kể cả khung/chấm lane); form Quick dùng kính mica (blur theo thanh Mica) để vòng echo không xuyên qua chữ
 - **v1.3.2** — Quick: vào Quick không còn thấy bảng Kanban zoom-in rồi mới mờ (class `qkw` ẩn `#work` + `#fx4` ngay từ lúc dựng, chặn animation `zin`)
+- **v1.3.8** — Dữ liệu mẫu gọn lại: 6 dự án (2 có hạn, 1 giai đoạn 2–3, 2 không thời hạn, 1 lặp lại), mỗi dự án 2–3 việc.
 - **v1.3.7** — Chưa đăng nhập: dữ liệu mẫu đủ 4 kiểu dự án (có hạn, giai đoạn 2–5, không thời hạn, lặp lại), tự làm mới mỗi ngày tới khi người xem sửa. Hub có chú thích theo mục đang chọn; mỗi mode có bảng chỉ dẫn (nút ?). Project: mỗi dự án một dòng, phase thẳng cột có ngày + thanh + vạch hôm nay. Filter K: giữ kiểu cũ, mỗi dự án một dòng. Bảng chỉ dẫn giải thích vạch.
 - **v1.3.6** — Project: tên dự án 12px. Tab / Shift+Tab = Tiếp / Quay lại chạy cả ở Kanban và Project (bỏ đoạn chặn còn sót từ phím đổi K–P).
 - **v1.3.5** — Project: mỗi dự án một dòng, các phase nằm ngang bên cạnh; bỏ chữ "Đợt N".

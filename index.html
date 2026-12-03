@@ -1161,7 +1161,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.7',VDATE='03.12.2026';
+  const VERSION='v1.3.8',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2005,28 +2005,23 @@ setTimeout(go,1800)})();
   function lseed(){const vi=ui.lang==='vi',T=iso(day0()),x=a=>a.split('|')[vi?0:1]||a,R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),tasks=[],pj={},pt={};let n=1;
     const add=(project,type,title,end,done,more)=>{const lv=done?'D':end===null?'P4':end<=1?'P1':end<=7?'P2':'P3',id='l'+(n++);
       tasks.push(Object.assign({id,title,level:LV[lv],project,type,size:'S',start:end===null?'':addD(T,Math.min(0,end)-R(1,5)),deadline:end===null?'':addD(T,end),remind:'',repeat:'Một lần',note:'',subs:'',thumb:'',order:n,edited:new Date().toISOString()},more||{}));return id};
-    [['Website quán cà phê|Coffee shop website','Client',12,['Chốt sitemap|Confirm sitemap','Thiết kế trang chủ|Design home page','Gắn form đặt bàn|Add booking form','Đưa web lên mạng|Publish site']],
-     ['TVC trà sữa 15s|Milk tea 15s TVC','Client',6,['Duyệt storyboard|Approve storyboard','Dựng ly và topping 3D|Model cup and toppings','Render bản nháp|Draft render']],
-     ['Chuyến đi Đà Lạt|Da Lat trip','Family',18,['Đặt vé xe|Book bus tickets','Đặt homestay|Book homestay','Lên lịch 3 ngày|Plan 3 days']]
+    [['Website quán cà phê|Coffee shop website','Client',12,['Chốt sitemap|Confirm sitemap','Thiết kế trang chủ|Design home page','Đưa web lên mạng|Publish site']],
+     ['TVC trà sữa 15s|Milk tea 15s TVC','Client',6,['Duyệt storyboard|Approve storyboard','Dựng ly và topping 3D|Model cup and toppings','Render bản nháp|Draft render']]
     ].forEach(([p,ty,d,a])=>{p=x(p);pj[p]={kind:'due',d:addD(T,d),ty};a.forEach((t,i)=>add(p,ty,x(t),i===1&&d===6?-1:Math.max(1,Math.round(d*(i+1)/a.length)),i===0))});
-    [['Bao bì sữa hạt|Nut milk packaging','Client',['Nghiên cứu|Research','Concept|Concept','Dựng 3D|3D build','Render|Render','Bàn giao in|Print handoff']],
-     ['Visual concert|Concert visuals','Client',['Moodboard|Moodboard','Animatic|Animatic','Sản xuất|Production','Test màn LED|LED test','Show|Show day']],
-     ['App đặt lịch|Booking app','Personal',['Ý tưởng|Idea','Wireframe|Wireframe','Thiết kế UI|UI design','Code|Build','Beta|Beta']]
-    ].forEach(([p,ty,names])=>{p=x(p);const c=R(2,5),cur=R(0,Math.min(1,c-1)),ph=[];
+    [['Bao bì sữa hạt|Nut milk packaging','Client',['Nghiên cứu|Research','Concept|Concept','Dựng 3D|3D build','Render|Render','Bàn giao in|Print handoff']]
+    ].forEach(([p,ty,names])=>{p=x(p);const c=R(2,3),cur=1,ph=[];
       names.slice(0,c).forEach((nm,k)=>{nm=x(nm);const s=(k-cur)*8-3,e=s+8;ph.push({n:nm,s:addD(T,s),e:addD(T,e)});
-        const W=vi?['Chuẩn bị','Thực hiện','Duyệt']:['Prepare','Work on','Review'],m=R(2,3);
-        for(let q=0;q<m;q++){const done=k<cur||k===cur&&q===0;pt[add(p,ty,W[q]+' '+nm.toLowerCase(),Math.max(done?s:1,e-(m-1-q)*2),done)]=nm}});
+        const done=k<cur;pt[add(p,ty,(vi?'Hoàn thiện ':'Finish ')+nm.toLowerCase(),done?Math.max(s,e-2):e,done)]=nm});
       pj[p]={kind:'ph',ph,ty}});
     [['Học tiếng Anh|Learn English','Personal',['Ôn 20 từ mới|Review 20 new words','Xem 1 video không phụ đề|Watch a video without subtitles']],
      ['Tủ sách|Bookshelf','Personal',['Đọc chương tiếp theo|Read the next chapter','Ghi chú sách vừa đọc|Take book notes']]
     ].forEach(([p,ty,a])=>{p=x(p);pj[p]={kind:'open',ty};a.forEach(t=>add(p,ty,x(t),null,false))});
-    [['Việc nhà|Housework','Home',[['Tưới cây|Water plants','Mỗi 3 ngày',1],['Giặt ga giường|Wash bed sheets','Hằng tuần',4],['Đóng tiền điện nước|Pay utility bills','Hằng tháng',9]]],
-     ['Sức khoẻ|Health','Personal',[['Tập 30 phút|Exercise 30 minutes','Hằng ngày',0],['Cân và ghi lại|Weigh in','Hằng tuần',3]]]
+    [['Việc nhà|Housework','Home',[['Tưới cây|Water plants','Mỗi 3 ngày',0],['Giặt ga giường|Wash bed sheets','Hằng tuần',4],['Đóng tiền điện nước|Pay utility bills','Hằng tháng',9]]]
     ].forEach(([p,ty,a])=>{p=x(p);pj[p]={kind:'rep',d:addD(T,60),ty};a.forEach(([t,rp,d])=>add(p,ty,x(t),d,false,{repeat:rp}))});
-    return {n,tasks,log:[],demo:T+ui.lang,meta:{pj,tg:{},ty:null,pt}}}
+    return {n,tasks,log:[],demo:T+ui.lang+'2',meta:{pj,tg:{},ty:null,pt}}}
   function lget(){let s=null;try{s=JSON.parse(localStorage.getItem(LK))}catch(e){}
     const old=s&&!(s.log||[]).length&&s.tasks.length===3&&s.tasks.every((t,i)=>t.title==='Mission '+(i+1)&&t.project==='Default');
-    if(!s||old||s.demo&&s.demo!==iso(day0())+ui.lang){s=lseed();lput(s)}return s}
+    if(!s||old||s.demo&&s.demo!==iso(day0())+ui.lang+'2'){s=lseed();lput(s)}return s}
   const lmeta=s=>{if(s.meta)META=Object.assign({pj:{},tg:{},ty:null,pt:{}},s.meta)};
   function lput(s){try{localStorage.setItem(LK,JSON.stringify(s))}catch(e){}}
   function lapi(method,b){b=b||{};const s=lget();let r={};
