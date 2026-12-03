@@ -161,6 +161,7 @@ Live on Vercel: https://ctd-luiz.vercel.app (project `countdown`).
 - **v1.3.0** — Đổi quy ước phiên bản: MAJOR.MINOR.PATCH, số thứ hai = phase đang làm (phase 3), sửa nhỏ lên 1.3.1, 1.3.2…; 2.0.0 khi chốt Alpha. Không đổi tính năng so với v0.99.
 - **v1.3.1** — Quick: bỏ hẳn bảng Kanban mờ phía sau (chỉ còn nền echo, kể cả khung/chấm lane); form Quick dùng kính mica (blur theo thanh Mica) để vòng echo không xuyên qua chữ
 - **v1.3.2** — Quick: vào Quick không còn thấy bảng Kanban zoom-in rồi mới mờ (class `qkw` ẩn `#work` + `#fx4` ngay từ lúc dựng, chặn animation `zin`)
+- **v1.3.4** — DNA: mũi tên truyền lực lần lượt ngoài → giữa → trong rồi dội ngược. Today: một viền cho cả khu Quá hạn. Bỏ nút PROJECT/KANBAN và phím Tab đổi mode ở K/P. Project: task nằm trong dòng phase trên Timeline (mặc định đóng; bấm ở cột trên hoặc Timeline để mở). Khôi phục sw.js và SITEMAP.md (bị rỗng từ v1.3.2).
 - **v1.3.3** — Hub DNA: cụm mũi tên đầm và nặng hơn (chu kỳ lò xo 0.2s → 0.4s, tắt dần 0.36 → 0.38, lực đẩy ×0.7), bớt rung kiểu đuôi rắn chuông, còn một nhịp đàn hồi nhẹ rồi lắng. Chỉ DNA; SPN giữ nguyên
 - **v0.99** — Project mode: tên dự án có % hoàn thành; phase dưới tên dự án bấm được (tên = lọc Timeline theo phase, mũi tên ▸ = sổ task, mỗi task có thanh timeline nhỏ).
 - **v0.98w** — Project mode: tên dự án 14px, dòng phụ về lại 10px.
