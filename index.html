@@ -1179,7 +1179,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.16',VDATE='03.12.2026';
+  const VERSION='v1.3.17',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3162,22 +3162,23 @@ setTimeout(go,1800)})();
     const setShut=v=>{box.classList.toggle('shut',v);tab.setAttribute('aria-expanded',String(!v))};setShut(ls.get('ctd_tip_shut')==='1');
     tab.onclick=()=>{const v=!box.classList.contains('shut');setShut(v);ls.set('ctd_tip_shut',v?'1':'0');tab.blur()};
     /* inertial drift: anchored on the left edge, nudged by scrolling / a passing mouse; at most 1/4 card width inward, below the clock */
-    {let x=0,y=0,vx=0,vy=0,hy=0,drag=null,mx=null,my=0;const seen=new WeakMap(),still=matchMedia('(prefers-reduced-motion: reduce)'),off=()=>box.hidden||HUB.isOn()||still.matches||box.classList.contains('shut');
-      addEventListener('scroll',e=>{const el=e.target===document?document.scrollingElement:e.target;if(!el||box.contains(el))return;const t=el.scrollTop,d=t-(seen.has(el)?seen.get(el):t);seen.set(el,t);if(off()||!d)return;vy+=Math.max(-90,Math.min(90,d))*.12;vx+=Math.min(3,Math.abs(d)*.02)},{capture:true,passive:true});
+    {let x=0,y=0,vx=0,vy=0,drag=null,mx=null,my=0;const seen=new WeakMap(),still=matchMedia('(prefers-reduced-motion: reduce)'),off=()=>box.hidden||HUB.isOn()||still.matches||box.classList.contains('shut');
+      addEventListener('scroll',e=>{const el=e.target===document?document.scrollingElement:e.target;if(!el||box.contains(el))return;const t=el.scrollTop,d=t-(seen.has(el)?seen.get(el):t);seen.set(el,t);if(off()||!d)return;vy+=Math.max(-90,Math.min(90,d))*.06;vx+=Math.min(3,Math.abs(d)*.02)/2},{capture:true,passive:true});
       seen.set(document.scrollingElement,document.scrollingElement.scrollTop);
       addEventListener('pointermove',e=>{const dx=mx===null?0:e.clientX-mx,dy=mx===null?0:e.clientY-my;mx=e.clientX;my=e.clientY;
         if(drag){drag.x=e.clientX-drag.dx;drag.y=e.clientY-drag.dy;return}if(off()||e.pointerType!=='mouse'||Math.abs(dx)+Math.abs(dy)>=200)return;
-        const r=col.getBoundingClientRect();if(mx>r.left-20&&mx<r.right+20&&my>r.top-20&&my<r.bottom+20){vx+=dx*.05;vy+=dy*.05}});
+        const r=col.getBoundingClientRect();if(mx>r.left-20&&mx<r.right+20&&my>r.top-20&&my<r.bottom+20){vx+=dx*.025;vy+=dy*.025}});
       col.addEventListener('pointerdown',e=>{if(e.button||off()||e.target.closest('label,input,button'))return;e.preventDefault();drag={dx:e.clientX-x,dy:e.clientY-y,x,y};col.setPointerCapture(e.pointerId)});
-      col.onpointerup=col.onpointercancel=col.onlostpointercapture=()=>{if(drag){drag=null;hy=y}};
+      col.onpointerup=col.onpointercancel=col.onlostpointercapture=()=>{drag=null};
       /* speed toward a limit fades inside the last 60px, then pushes back */
       const magnet=(p,v,a,b)=>{if(v<0&&p<a+60)v*=Math.max(0,(p-a)/60)*.5+.5;if(v>0&&p>b-60)v*=Math.max(0,(b-p)/60)*.5+.5;if(p<a+20)v+=(a+20-p)*.025;if(p>b-20)v-=(p-(b-20))*.025;return v};
       const step=()=>{requestAnimationFrame(step);
-        if(off()){if(x||y||hy){x=y=vx=vy=hy=0;drag=null;box.style.translate=''}return}
-        const base=box.offsetTop,clk=$('#hero').getBoundingClientRect().bottom,x1=box.offsetWidth/4,y1=Math.max(0,Math.min(30,innerHeight-box.offsetHeight-40-base)),y0=Math.min(0,Math.max(8,clk+8)-base);
-        if(drag){vx+=(drag.x-x)*.06;vy+=(drag.y-y)*.06}else{vx+=-x*.009;vy+=(Math.min(y1,Math.max(y0,hy))-y)*.004}
-        vx=magnet(x,vx,-1e4,x1);vy=magnet(y,vy,y0-20,y1+20);vx*=.9;vy*=.92;
-        x=Math.min(x1,Math.max(0,x+vx));y=Math.min(y1,Math.max(y0,y+vy));
+        if(off()){if(x||y){x=y=vx=vy=0;drag=null;box.style.translate=''}return}
+        /* top limit and rest: just under the page name; the clock only counts when it is visible and over the tip */
+        const base=box.offsetTop,pr=$('#pname').getBoundingClientRect(),he=$('#hero'),hr=he.getBoundingClientRect(),clk=getComputedStyle(he).visibility!=='hidden'&&hr.left<box.offsetWidth?hr.bottom+8:0,x1=14,y1=Math.max(0,Math.min(30,innerHeight-box.offsetHeight-40-base)),y0=Math.min(0,Math.max(8,pr.bottom+24,clk)-base),hy=y0;
+        if(drag){vx+=(drag.x-x)*.03;vy+=(drag.y-y)*.03}else{vx+=-x*.0045;vy+=(hy-y)*.002}
+        vy=magnet(y,vy,y0-20,y1+20);vx*=.85;vy*=.86;
+        x=Math.min(x1,Math.max(-x1,x+vx));y=Math.min(y1,Math.max(y0,y+vy));
         if(!drag&&Math.abs(vx)+Math.abs(vy)<.02&&Math.abs(x)<.3)x=0;
         box.style.translate=x||y?`${x.toFixed(2)}px ${y.toFixed(2)}px`:''};
       step()}
