@@ -1098,11 +1098,12 @@ body.nvon #nvb{display:flex}
 /* Project view (centred): name above the phases; one bar segment per phase */
 .pjblk .pjg{flex-direction:column;align-items:center;gap:5px;padding:8px 0}
 .pjblk .pjg>.rrow{flex:none;max-width:100%}
-.pjblk .pjg>.phs{flex:none;flex-wrap:nowrap;justify-content:center;gap:3px;max-width:100%}.pjblk .pjg>.phs:empty{display:none}
+.pjblk .pjg>.phs{flex:none;flex-wrap:nowrap;justify-content:center;gap:28px;max-width:100%}.pjblk .pjg>.phs:empty{display:none}
 .pjblk .pjg:has(>.phs>.phr)>.rrow>.pgb{display:none}
-.pjblk .phs .rrow.phr{flex:0 1 230px;min-width:0}.pjblk .phs .rrow.phr:not(:last-child) .pjm.phf{padding-right:12px}
+.pjblk .phs .rrow.phr{flex:0 1 230px;min-width:0}
 /* v1.3.9: no dash mark before project names */.stat[data-pjs]>svg,.stat[data-pj]>svg{display:none}
 .card [data-rt]{cursor:pointer}
+.suball{display:inline-flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--mut);cursor:pointer;white-space:nowrap}.suball input{margin:0;accent-color:var(--th)}
 </style>
 </head>
 <body class="mica scan ldh">
@@ -1179,7 +1180,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.18',VDATE='03.12.2026';
+  const VERSION='v1.3.19',VDATE='03.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2168,7 +2169,7 @@ setTimeout(go,1800)})();
   document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#rvw [data-rv]');if(!x)return;const b=$('#rvw'),p=b.dataset.p.split('|')[0],m=META.pj[p];if(!m)return;const a=x.dataset.rv,t0=iso(day0());
     if(a==='later')rvSkip.add(p);else if(a==='done')m.st='done';else if(a==='maint'){m.st='maint';m.d=addD(t0,30)}else if(a==='ext'){const v=b.querySelector('[data-rvd]').value;if(!v||v<=t0){toast(ui.lang==='vi'?'Chọn ngày sau hôm nay':'Pick a date after today');return}m.d=v}
     if(a!=='later')metaSave();b.dataset.p='';render()});
-  const pgBar=(pc,sp)=>{const pa=sp?pace(sp.s,sp.e):null;return `<i class="pgb${behind(pc,sp)?' lt':''}"><b style="width:${pc}%"></b>${pa!==null?`<u style="left:${pa}%"></u>`:''}</i>`};
+  const pgBar=(pc,sp)=>{/* one line only = today: drawn just on the bar whose dates contain today (a shared boundary day belongs to the phase that ends) */const td=iso(day0()),pa=sp&&td>sp.s&&td<=sp.e?pace(sp.s,sp.e):null;return `<i class="pgb${behind(pc,sp)?' lt':''}"><b style="width:${pc}%"></b>${pa!==null?`<u style="left:${pa}%"></u>`:''}</i>`};
   const phSel=(p,cur)=>{const a=phList(p),vi=ui.lang==='vi';return `<select name="phase" data-phs aria-label="${vi?'Đợt':'Phase'}"${a.length?'':' hidden'}><option value="">${vi?'— đợt —':'— phase —'}</option>${a.map(x=>`<option value="${esc(x.n)}"${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}</select>`};
   const pjTy=p=>{const m=pjM(p);if(m.ty)return m.ty;const c={};tasks.forEach(t=>{if(t.project===p&&t.type)c[t.type]=(c[t.type]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''};
   const pjStat=p=>pjM(p).st||(tasks.some(t=>t.project===p)?'proc':'soon');
@@ -2218,6 +2219,10 @@ setTimeout(go,1800)})();
   const subP=s=>(s||'').split('\n').filter(x=>x.trim()).map(x=>{const m=/^\[x(?:@([^\]]*))?\]/i.exec(x);return {d:!!m,at:m&&m[1]||'',t:x.replace(/^\[[ xX][^\]]*\]\s?/,'')}});
   const nowIso=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
   const subAt=v=>{if(!v)return '';const d=new Date(v);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())};
+  /* subtasks: one box folds / opens all (kept in this browser); logShut = cards switched the other way by their own arrow */
+  let subsShut=false;try{subsShut=localStorage.getItem('ctd_subshut')==='1'}catch(e){}
+  const subAll=()=>`<label class="suball"><input type="checkbox" data-suball${subsShut?' checked':''}>${ui.lang==='vi'?'Thu việc con':'Fold subtasks'}</label>`;
+  document.addEventListener('change',e=>{if(!e.target.matches('[data-suball]'))return;subsShut=e.target.checked;logShut.clear();try{localStorage.setItem('ctd_subshut',subsShut?'1':'0')}catch(x){}e.target.blur();render()});
   const logShut=new Set(),noteOpen=new Set(),attOpen=new Set();
   /* v0.81 attachments: ONE list per card (Notion column Thumb, space-separated URLs). Images + links; the newest image is the thumbnail; the same box is used on the add form, the edit form and the card's clip panel. A tail "#img" marks an image URL that has no file extension (e.g. a page's og:image). */
   const thArr=v=>[...new Set(String(v||'').split(/\s+/).filter(u=>/^https?:\/\//.test(u)))];
@@ -2254,7 +2259,7 @@ setTimeout(go,1800)})();
       ${(t.deadline&&!done)||sugB?`<div class="cdr">${t.deadline&&!done?`<span class="ccd" data-cd="${esc(t.deadline)}" data-cdm="card">${cdHtml(t.deadline,'card')}</span>`:'<span></span>'}${sugB}</div>`:''}
       ${noteEd===t.id?`<textarea class="nte" data-nte="${t.id}" rows="2" draggable="false" placeholder="${l.note}" aria-label="${l.note}">${esc(t.note)}</textarea>`:t.note?`<div class="note${noteOpen.has(t.id)?' open':''}" data-note="${t.id}" title="Click to expand">${linkify(t.note)}</div>`:''}
       ${attOpen.has(t.id)?`<div class="atp atb" data-abx>${attBoxIn(t.thumb)}</div>`:''}
-      ${(t.subs||t.moves>0)?(()=>{const mv=t.moves||0,mvl=mv>0?`<div class="mvl">${ui.lang==='vi'?'Dời hạn '+mv+' lần':'Deadline moved '+mv+'×'}</div>`:'',a=subP(t.subs).map((x,i)=>Object.assign(x,{i})),op=a.filter(x=>!x.d),dn=a.filter(x=>x.d).sort((x,y)=>(x.at||'~').localeCompare(y.at||'~')),o=!logShut.has(t.id),row=x=>`<div class="sb${x.d?' dn':''}"><input type="checkbox" data-sub="${x.i}"${x.d?' checked':''}><span class="sbt" title="Double-click to edit">${esc(x.t)}</span>${x.d&&x.at?`<time>${subAt(x.at)}</time>`:''}</div>`;return `<div class="subs${o?' lg':''}">${op.map(row).join('')}${a.length||mv>0?`${dn.length?`<div class="sblg">${dn.map(row).join('')}</div>`:''}${mvl}<button type="button" class="clg" data-clg="${t.id}" aria-expanded="${o}" title="Log" aria-label="Log"><span>${a.length?dn.length+'/'+a.length:'↻'+mv}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`:''}</div>`})():''}
+      ${(t.subs||t.moves>0)?(()=>{const mv=t.moves||0,mvl=mv>0?`<div class="mvl">${ui.lang==='vi'?'Dời hạn '+mv+' lần':'Deadline moved '+mv+'×'}</div>`:'',a=subP(t.subs).map((x,i)=>Object.assign(x,{i})),op=a.filter(x=>!x.d),dn=a.filter(x=>x.d).sort((x,y)=>(x.at||'~').localeCompare(y.at||'~')),o=logShut.has(t.id)===subsShut,row=x=>`<div class="sb${x.d?' dn':''}"><input type="checkbox" data-sub="${x.i}"${x.d?' checked':''}><span class="sbt" title="Double-click to edit">${esc(x.t)}</span>${x.d&&x.at?`<time>${subAt(x.at)}</time>`:''}</div>`;return `<div class="subs${o?' lg':''}">${op.map(row).join('')}${a.length||mv>0?`${dn.length?`<div class="sblg">${dn.map(row).join('')}</div>`:''}${mvl}<button type="button" class="clg" data-clg="${t.id}" aria-expanded="${o}" title="Log" aria-label="Log"><span>${a.length?dn.length+'/'+a.length:'↻'+mv}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`:''}</div>`})():''}
       <div class="meta">${tags}${nA?`<button type="button" class="ed att${attOpen.has(t.id)?' sel':''}" data-att="${t.id}" title="${l.attLink} (${nA})" aria-label="${l.attLink} (${nA})">${CLIP}<b>${nA}</b></button>`:''}<button type="button" class="ed" data-edit="${t.id}" title="${l.edit}" aria-label="${l.edit}">${PEN}</button><button type="button" class="ed dup" data-dup="${t.id}" title="${l.dupT}" aria-label="${l.dupT}">${DUP}</button>${done?`<button type="button" class="ed dup rnd" data-rnd="${t.id}" title="${ui.lang==='vi'?'Round mới (R2, R3…)':'New round (R2, R3…)'}" aria-label="Round">R+</button>`:''}${done?'':`<span class="lvq" role="group" aria-label="${ui.lang==='vi'?'Đổi mức':'Level'}">${['P1','P2','P3','P4'].map(x=>`<button type="button" class="ed" data-lvq="${x}" aria-pressed="${k===x}" style="--lq:${COL[x]}" title="${esc(LV[x])}">${x.slice(1)}</button>`).join('')}</span>`}</div>${szOn()?'<i class="szb" aria-hidden="true"></i>':''}</article>`;
   }
   const linkify=n=>esc(n).replace(/https?:\/\/[^\s<]+/g,w=>{const m=/^(.*?)((?:&(?:gt|lt|quot|#39|#x27);|[.,;:!?'’”\]}])*)$/.exec(w);let u=m[1],tl=m[2];while(/\)$/.test(u)&&(u.match(/\)/g)||[]).length>(u.match(/\(/g)||[]).length){u=u.slice(0,-1);tl=')'+tl}let h=u;try{h=new URL(u.replace(/&amp;/g,'&')).hostname.replace(/^www\./,'')}catch(e){}return `<a class="lnk" href="${u}" target="_blank" rel="noopener" title="${u}">${u.replace(/^https?:\/\/(www\.)?/,'')}</a>${tl}`});
@@ -2452,7 +2457,7 @@ setTimeout(go,1800)})();
     const my=d=>d.toLocaleDateString(ui.lang==='vi'?'vi-VN':'en-US',{month:'long',year:'numeric'});
     const lab=ui.tlScale==='month'?my(z):`${dm(a)} – ${dm(addD(a,6))} · ${my(pd(addD(a,3)))}`,[wn,wy]=isoWeek(a),fold=ui.tlScale==='month'?my(z):`${l.wk}${wn} · ${wy}`;
     const ctl=`<div class="seg" id="tl-sc"><button type="button" data-sc="week" aria-pressed="${ui.tlScale==='week'}">${l.tlWeek}</button><button type="button" data-sc="month" aria-pressed="${ui.tlScale==='month'}">${l.tlMonth}</button></div>
-        <button type="button" class="btn" data-tlo="-1" aria-label="‹">‹</button><button type="button" class="btn" data-tlo="0">${l.tlToday}</button><button type="button" class="btn" data-tlo="1" aria-label="›">›</button><span class="tll">${lab}</span>`;
+        <button type="button" class="btn" data-tlo="-1" aria-label="‹">‹</button><button type="button" class="btn" data-tlo="0">${l.tlToday}</button><button type="button" class="btn" data-tlo="1" aria-label="›">›</button><span class="tll">${lab}</span>${subAll()}`;
     const head2=pm?`<div class="ph tlh">${pm.head}<div class="tlc">${ctl}</div></div>`:`<div class="ph tlh"><b data-tlt role="button" tabindex="0" aria-expanded="${ui.tlOpen}">${l.tlTitle}</b><span class="tlm">${fold}</span>
         <div class="tlc">${ctl}<span class="tlleg"><span><i></i>${l.lgSet}</span><span><i class="st"></i>${l.lgEst}</span></span></div><i class="tlhint">${l.tlHint}</i></div>`;
     return `<section class="pnl tl${pm?' pjtl':ui.tlOpen?'':' shut'}" id="tl" style="--n:${n}">${head2}
@@ -2523,7 +2528,7 @@ setTimeout(go,1800)})();
     return {late:!!(k==='due'&&m.d&&m.d<iso(day0())&&sx==='proc'&&q.left>0),html:[k&&!(np&&k==='ph')?pjKD().find(x=>x[0]===k)[1]+(k==='ph'&&(m.ph||[]).length?' '+m.ph.length:''):'',m.d?(k==='rep'||sx==='maint'?'review ':'')+dm2(m.d):(k==='due'&&sx==='proc'?`<b class="lt">${vi?'thiếu ngày':'no date'}</b>`:''),sx!=='proc'?pjSS().find(x=>x[0]===sx)[1]:''].filter(Boolean).join(' · ')}}
   /* v1.3.4: a phase in the Project column only opens / closes its group in the Timeline (phX) */
   const pjPhRows=(p,ks,act)=>phList(p).filter(x=>!ks||ks.includes(p+'\u0001'+x.n)).map(x=>{const r=phSt(p,x.n),ps=x.s||x.e?{s:x.s||x.e,e:x.e||x.s}:null;
-    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}"><span>${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}</span>${ps?`<span>${dm2(ps.s)}–${dm2(ps.e)}</span>`:''}</button>${pgBar(r.pc,ps)}</span>`}
+    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}"><span>${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}</span>${ps?`<span>${dm2(ps.e)}</span>`:''}</button>${pgBar(r.pc,ps)}</span>`}
     return `<span class="rrow phr"${ks?` draggable="true" data-pjd="${encodeURIComponent(p+'\u0001'+x.n)}" data-pjk="${encodeURIComponent(p+'\u0001'+x.n)}" title="${ui.lang==='vi'?'Kéo để đổi thứ tự':'Drag to reorder'}"`:''}>${pgBar(r.pc,ps)}<small class="pjm${behind(r.pc,ps)?' lt':''}">${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</small></span>`}).join('');
   const ordLab=k=>`<button type="button" class="ordb" data-ord="${k}" title="${ui.lang==='vi'?'Đổi cách sắp xếp':'Change order'}">⇅ ${({pri:ui.lang==='vi'?'Ưu tiên':'Priority',az:'A–Z',za:'Z–A',man:ui.lang==='vi'?'Tự xếp':'Manual'})[ordM(k)]}</button>`;
   const QIC={tod:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',wk:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14h8"/>',late:'<path d="M12 3.5l9 16H3z"/><path d="M12 10v4.2M12 17.2v.1"/>',
@@ -2567,6 +2572,7 @@ setTimeout(go,1800)})();
         return `<div class="tgrow opn">${pjBlock(ps,'data-pj',p=>filter===p)}</div>`})()}
       ${(()=>{if(openG==='tg')return '';const ty=qf.startsWith('ty:')?qf.slice(3):'';if(!ty&&!filter)return '';const sub=open.filter(t=>(!ty||t.type===ty)&&(!filter||t.project===filter)),tg=allTags().filter(x=>sub.some(t=>(t.tags||[]).includes(x)));return tg.length?`<div class="tgrow opn sgt">${tg.map(x=>st('tg:'+x,sub.filter(t=>(t.tags||[]).includes(x)).length,`${x} · ${sub.filter(t=>(t.tags||[]).includes(x)).length}`,'var(--mut)')).join('')}</div>`:''})()}
       <div class="ctr">${pmd?'':`<select id="fp" aria-label="${l.project}"><option value="">${l.all}</option>${pr.map(p=>`<option${p===filter?' selected':''}>${esc(p)}</option>`).join('')}</select>`}
+      ${pmd?'':subAll()}
       ${pmd?'':`<button class="btn${adding?'':' pri'}" type="button" id="b-add">${adding?l.close:l.add}</button>`}</div>
       <datalist id="projList">${pr.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`;
   }
@@ -2760,7 +2766,7 @@ setTimeout(go,1800)})();
   zone.addEventListener('dragover',e=>{if(!sbDrag)return;const r=e.target.closest&&e.target.closest('.sbr');if(!r||r===sbDrag||r.parentNode!==sbDrag.parentNode)return;e.preventDefault();const b=r.getBoundingClientRect();r.parentNode.insertBefore(sbDrag,e.clientY<b.top+b.height/2?r:r.nextSibling)});
   zone.addEventListener('drop',e=>{if(sbDrag)e.preventDefault()});
   zone.addEventListener('dragend',()=>{if(!sbDrag)return;const f=sbDrag.closest('form.edit');sbDrag.classList.remove('drg');sbDrag=null;if(f)sbSync(f)});
-  zone.addEventListener('click',e=>{const b=e.target.closest('[data-clg]');if(!b)return;const id=b.dataset.clg,o=logShut.has(id);o?logShut.delete(id):logShut.add(id);b.setAttribute('aria-expanded',o);const sb=b.closest('.subs');if(sb)sb.classList.toggle('lg',o)});
+  zone.addEventListener('click',e=>{const b=e.target.closest('[data-clg]');if(!b)return;const id=b.dataset.clg;const had=logShut.has(id);had?logShut.delete(id):logShut.add(id);const o=!had===subsShut;b.setAttribute('aria-expanded',o);const sb=b.closest('.subs');if(sb)sb.classList.toggle('lg',o)});
   zone.addEventListener('input',e=>{if(e.target.matches('.sbl')){const f=e.target.closest('form.edit');if(f)sbSync(f)}});
   zone.addEventListener('change',e=>{if(e.target.matches('.sbr input[type=checkbox]')){const f=e.target.closest('form.edit');{const r=e.target.closest('.sbr');r.classList.toggle('dn',e.target.checked);r.dataset.at=e.target.checked?nowIso():''}if(f)sbSync(f)}});
   zone.addEventListener('keydown',e=>{const i=e.target;if(!i.matches||!i.matches('.sbl'))return;const f=i.closest('form.edit'),r=i.closest('.sbr');
@@ -2871,7 +2877,7 @@ setTimeout(go,1800)})();
     if(q('[data-rat]')){ui.ratP=ui.ratP==='month'?'week':'month';save();render();return}
     if(b=q('[data-lx]')){lx=lx===b.dataset.lx?'':b.dataset.lx;render();return}
     if(b=q('[data-tog]')){const k=b.dataset.tog,sec=b.closest('.lane');ui.closed[k]=!ui.closed[k];save();if(sec&&!(k==='D'&&qf==='done')){sec.classList.toggle('shut',!!ui.closed[k]);b.setAttribute('aria-expanded',String(!ui.closed[k]))}else render();if(k==='D'&&!ui.closed.D)setTimeout(()=>rcolTo('#donew'),380);return}
-    if(q('[data-tlt]')||(q('.tlh')&&!q('.pjtl')&&!q('button,select,input,.seg,[data-tnr]'))){ui.tlOpen=!ui.tlOpen;save();const tl=$('#tl');if(tl){tl.classList.toggle('shut',!ui.tlOpen);$('[data-tlt]').setAttribute('aria-expanded',String(ui.tlOpen))}else render();if(ui.tlOpen)setTimeout(()=>rcolTo('#tl'),400);return}
+    if(q('[data-tlt]')||(q('.tlh')&&!q('.pjtl')&&!q('button,select,input,.seg,[data-tnr],.suball'))){ui.tlOpen=!ui.tlOpen;save();const tl=$('#tl');if(tl){tl.classList.toggle('shut',!ui.tlOpen);$('[data-tlt]').setAttribute('aria-expanded',String(ui.tlOpen))}else render();if(ui.tlOpen)setTimeout(()=>rcolTo('#tl'),400);return}
     if(b=q('[data-sc]')){ui.tlScale=b.dataset.sc;tlOff=0;save();render();return}
     if(b=q('[data-tlo]')){tlOff=+b.dataset.tlo?tlOff+(+b.dataset.tlo):0;render();return}
     if((b=q('.tt[data-tr]'))&&!q('.tbar')&&!tlDrag){const t=tasks.find(x=>x.id===b.dataset.tr);if(!t)return;
