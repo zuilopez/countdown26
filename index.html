@@ -363,6 +363,7 @@ body.mica .pnl,body.mica .card,body.mica .bar .btn:not(.pri){background:color-mi
 .lane[data-l="Xong"]:not(.shut) .list{max-height:42vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));align-items:start}
 @media (max-width:760px){.quad .lane .ph,.quad .lane .list,.quad .lane .lft{padding-left:calc(var(--ocr,12px)*.6)!important;padding-right:calc(var(--ocr,12px)*.6)!important}.quad{grid-template-columns:1fr}.quad .lane{border-right:0!important;border-bottom:1px solid var(--ln2)}.quad .lane:nth-child(4){border-bottom:0}.quad .lane::after{display:none}}
 .ph{cursor:pointer;align-items:center;user-select:none}
+.pjovh{margin:0 0 8px;text-align:center;font:800 11.5px "Archivo",var(--hfont);font-stretch:125%;font-variation-settings:"wdth" 125;letter-spacing:.05em;text-transform:uppercase}
 .ph .pl{display:flex;flex-direction:column;gap:4px;min-width:0}
 .ph .rule{font:400 11px var(--sans);color:var(--mut);text-align:right;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
 .ph .sn{display:none;font:12px var(--mono);color:var(--mut);margin-left:auto}
@@ -1191,7 +1192,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.27',VDATE='04.12.2026';
+  const VERSION='v1.3.28',VDATE='04.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2382,7 +2383,7 @@ setTimeout(go,1800)})();
       const top=no?'':[tyNm(pjTy(sel)),kd,sx&&sx!=='proc'?(pjSS().find(x=>x[0]===sx)||[])[1]:''].filter(Boolean).join(' · ');
       hd=`<div class="pjhd">${top?`<span class="pjty">${esc(top)}</span>`:''}<b>${esc(nm(sel))}</b><div class="stats pjst">${sts}</div></div>`}
     /* v0.90: block on top in the Filter drawer's own wrapper (.fbd.open › .fbi) so it looks exactly like Kanban; the open project underneath */
-    return `<div class="pjv"><nav class="fbd open pjblk" aria-label="Project"><div class="fbi"><div class="tgrow opn">${list}</div></div></nav><div class="pjmain">${viewTl({head:hd,p:sel,rows:open.concat(dn),hot})}</div></div>`}finally{archOk=false}}
+    return `<div class="pjv"><h3 class="pjovh">Overview</h3><nav class="fbd open pjblk" aria-label="Project"><div class="fbi"><div class="tgrow opn">${list}</div></div></nav><div class="pjmain">${viewTl({head:hd,p:sel,rows:open.concat(dn),hot})}</div></div>`}finally{archOk=false}}
   const shown=()=>tasks.filter(t=>vis(t)&&(!filter||t.project===filter)&&(!qf||(qf.startsWith('ty:')?lk(t)!=='D'&&(t.type||'')===qf.slice(3):qf.startsWith('tg:')?lk(t)!=='D'&&(t.tags||[]).includes(qf.slice(3)):QF[qf](t))));
   /* per-board order (P1-P4): by deadline or by size, direction flips with the arrow; untouched boards keep the manual / default order */
   const ordF=k=>{const st=(ui.lord||{})[k];if(!st)return cmpO;const dir=st.dir<0?-1:1,dl=t=>{const n=left(t.deadline);return n===null?null:n};
