@@ -1075,7 +1075,7 @@ body.nvon #nvb{display:flex}
 #ftime{cursor:pointer}body.cust #ftime{cursor:move}
 #fgtop .ftt{pointer-events:auto;cursor:pointer}
 /* v1.3.7 guide + Hub caption */
-#hubD{position:fixed;left:0;top:0;z-index:32;margin:0;width:max-content;white-space:nowrap;text-align:center;font:11px/1.3 var(--sans);color:var(--tx);opacity:.5;pointer-events:none}
+#hubD,#hubI{position:fixed;left:0;top:0;z-index:32;margin:0;width:max-content;white-space:nowrap;text-align:center;font:11px/1.3 var(--sans);color:var(--tx);opacity:.5;pointer-events:none}
 /* guide card: same glass as the New Task card, always shown */
 #gdp{position:fixed;left:0;bottom:70px;z-index:28;width:min(314px,calc(100vw - 30px));box-sizing:border-box;padding-left:14px;color:var(--tx);font:13px/1.5 var(--sans);transition:transform .9s cubic-bezier(.45,0,.25,1)}
 #gdp .gdc{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;cursor:grab;touch-action:none;user-select:none}
@@ -1085,7 +1085,8 @@ body.nvon #nvb{display:flex}
 #gdt svg{display:block;fill:var(--th)}#gdt text{fill:#fff;font:700 12px var(--sans);letter-spacing:.1em}
 #gdp .gdx{box-sizing:border-box;padding:14px 16px;border:0;border-radius:var(--ocr,12px);background:color-mix(in srgb,var(--pbase) calc(var(--mo)*45%),transparent);-webkit-backdrop-filter:blur(var(--mb)) saturate(var(--ms));backdrop-filter:blur(var(--mb)) saturate(var(--ms))}
 #gdp .gdk{padding:8px 16px;color:var(--mut);font-size:11px}
-#gdp[hidden],body.hub #gdp,body:not(.hub) #hubD{display:none}
+#gdp[hidden],body.hub #gdp,body:not(.hub) #hubD,body:not(.hub) #hubI{display:none}
+#hubI{white-space:pre;font-size:12px;line-height:1.6;opacity:.7}
 #gdp b{font-size:15px}#gdp p{margin:4px 0 8px;color:var(--mut)}#gdp label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}#gdp input{margin:3px 0 0;accent-color:var(--th)}#gdp input:checked+span{color:var(--mut)}
 /* v1.3.7: one project per line. P = columns (name | phases with date + bar); Filter keeps its look, only the line break */
 .pjk{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
@@ -1181,7 +1182,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.22',VDATE='03.12.2026';
+  const VERSION='v1.3.23',VDATE='04.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2934,8 +2935,8 @@ setTimeout(go,1800)})();
     /* Luiz's numbers from demo round 10/11 (saved 1.12 17:56) */
     const BL={bmax:1.05,bmin:.5,breach:1.25,bgap:0,btau:.06,tilt:9,bcv:0,bcm:'in',bco:0};
     const AC={low:'center',ft:'both',hw:'in',hs:.1,hb:.85,A:210,B:140,C:105,D:35,E:18,F:18,ty:585,x1:235,x2:380,c:145,ob:.4,oc:.35,Rb:280,bt:74,ang:28,G:180,en:5,eg:24,T:.15,bn:.3,w:1030,h:1210};
-    /* [time s, inner, middle, outer (offset in own gaps, minus = inwards), easing of the segment] */
-    let dnT=-1;const DNK=[[0,0,0,0],[.15,0,0,-.85,'i'],[.29,0,-.85,-1.7,'i'],[.43,-1.2,-1.9,-2.65,'o'],[.57,-.5,-1.3,-2.1,'i'],[.71,.08,-.3,-1.1],[.86,0,.12,.22,'o'],[1.00,0,-.35,0],[1.12,-.3,0,0],[1.28,0,0,0]],
+    /* [time s, inner, middle, outer (offset in own gaps, minus = inwards), easing of the segment]: one press, one release */
+    let dnT=-1;const DNK=[[0,0,0,0],[.11,-1.2,-1.9,-2.65,'o'],[.27,0,0,0,'o']],
       WH={dir:1,face:'in',wz:1.55,ws:.72,wg:40,wo:35,wt:32,bw:450,ag:1,dim:.55,aP:10,aT:.2,aB:.1};
     /* Wheel rolls its look at every open: direction, face, twist 25-40, opening 20-50, spacing 35-45. Wheel Dọc (phones, the only phone layout): opening 0, twist 0-90, same spacing */
     const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -2994,8 +2995,8 @@ setTimeout(go,1800)})();
         HL.className='persp';HL.style.transform=`scale(${WH.wz})`;
         for(let i=0;i<15;i++){const w=el('w',N[i%5]);w.dataset.i=i;T.push(w)}
         const arrow=d=>{const a=document.createElement('span');a.className='ar';a.innerHTML=`<svg viewBox="0 0 18 28" aria-hidden="true"><path d="${d}"/></svg>`;HL.appendChild(a);return a};
-        /* SPN: ( ) or { }, rolled at every open */
-        const BRK=Math.random()<.5?['(',')']:['{','}'];
+        /* SPN: ( ) or { }, rolled at every open; curly shows 1 time for every 5 round */
+        const BRK=Math.random()<5/6?['(',')']:['{','}'];
         if(ly==='wheelv'){AL=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[0];a.style.fontWeight=WH.bw;HL.appendChild(a);return a});AR=[0].map(()=>{const a=document.createElement('span');a.className='ar br';a.textContent=BRK[1];a.style.fontWeight=WH.bw;HL.appendChild(a);return a})}
         else{AL=[0,1,2].map(()=>arrow('M6 3.5L15.5 14L6 24.5'));AR=[0,1,2].map(()=>arrow('M12 3.5L2.5 14L12 24.5'));[AL,AR].forEach(g=>g.forEach((a,k)=>{a.firstChild.style.strokeWidth=(4/asc(k)).toFixed(2)}))}
       }
@@ -3035,7 +3036,7 @@ setTimeout(go,1800)})();
         if(br){if(!AX)AX=AL.map(()=>({x,v:0}));AX.forEach((q,k)=>{const w=2*Math.PI/(WH.aT*(1+.35*k)),z=Math.max(.05,1-WH.aB*(1+.45*k));if(calm){q.x=x;q.v=0}else for(let n=0,h=dt/6;n<6;n++){q.v+=(w*w*(x-q.x)-2*z*w*q.v)*h;q.x+=q.v*h}
           e+=Math.abs(x-q.x)*20+Math.abs(q.v)})}
         else{const R=[x];for(let k=1;k<AL.length;k++)R.push(R[k-1]+agap(k));if(!AX)AX=R.map(r=>({x:r,v:0}));
-          /* v1.3.4 DNA relay: outer hits middle, middle hits inner, inner recoils and the push travels back out, then one weaker echo inwards */
+          /* v1.3.23 DNA spring: press once, release once */
           if(dnT>=0){dnT+=dt;if(calm||dnT>DNK[DNK.length-1][0])dnT=-1}
           let D=[0,0,0];if(dnT>=0){let j=1;while(DNK[j][0]<dnT)j++;const A=DNK[j-1],B=DNK[j];let u=(dnT-A[0])/(B[0]-A[0]);u=B[4]==='i'?u*u:B[4]==='o'?u*(2-u):u*u*(3-2*u);D=[1,2,3].map(n=>A[n]+(B[n]-A[n])*u)}
           const g1=agap(1),g2=agap(2),G=[g1,g1,g2],s1=calm?1:Math.min(1,dt*40);
@@ -3169,7 +3170,16 @@ setTimeout(go,1800)})();
         routine:['Routine','Daily, weekly and monthly tasks',['Tick it and it moves to the next cycle','Turn on "Repeat" on a task to list it here']],
         project:['Project','Progress of each project and phase',['Click a project to see its timeline','Click a phase to filter, ▸ to list tasks','The mark on a bar is today; red means behind']]}},
     cap=document.createElement('p'),box=document.createElement('div');
-    cap.id='hubD';cap.setAttribute('aria-live','polite');box.id='gdp';box.hidden=true;
+    cap.id='hubD';cap.setAttribute('aria-live','polite');const inf=document.createElement('p');inf.id='hubI';
+    /* v1.3.23: short figures of the selected mode, mirrored from the caption through the selected choice */
+    const stats=k=>{const vi=ui.lang==='vi',open=tasks.filter(t=>lk(t)!=='D'&&!arch(t)),now=open.filter(t=>!waiting(t)),late=now.filter(isLate),end=day0().getTime()+864e5,wk=end+6*864e5,
+        due=t=>t.deadline?dueMs(t):Infinity,tod=now.filter(t=>!isLate(t)&&due(t)<end);
+      if(k==='today')return [vi?`${tod.length} đến hạn hôm nay`:`${tod.length} due today`,vi?`${late.length} quá hạn`:`${late.length} overdue`];
+      if(k==='kanban'){const w=now.filter(t=>!isLate(t)&&due(t)<wk).length,no=now.filter(t=>!t.deadline).length;return [vi?`${now.length} việc đang mở · ${late.length} trễ`:`${now.length} open · ${late.length} late`,vi?`${w} hạn trong 7 ngày · ${no} chưa có ngày`:`${w} due in 7 days · ${no} undated`]}
+      if(k==='routine'){const r=open.filter(t=>PER(t.repeat)>0),d=r.filter(t=>!waiting(t)&&due(t)<end).length,w=r.filter(t=>due(t)>=end&&due(t)<wk).length;return [vi?`${r.length} việc lặp · ${d} cần làm`:`${r.length} repeating · ${d} to do`,vi?`${w} nữa trong 7 ngày`:`${w} more within 7 days`]}
+      if(k==='project'){const all=projects(),st=p=>pjM(p).st,act=all.filter(p=>st(p)!=='done'&&st(p)!=='soon'),lp=act.filter(p=>late.some(t=>t.project===p)).length,dn=all.filter(p=>st(p)==='done').length;return [vi?`${act.length} dự án đang chạy · ${lp} có việc trễ`:`${act.length} active · ${lp} with late tasks`,vi?`${dn} đã xong · ${all.length} tổng`:`${dn} done · ${all.length} total`]}
+      return null};
+    box.id='gdp';box.hidden=true;
     /* v1.3.20: phones get no tip at all (not in the page), not just a hidden one */
     {const ph=matchMedia('(max-width:760px)'),put=()=>ph.matches?box.remove():document.body.append(box);put();ph.addEventListener('change',put)}
     box.innerHTML='<div class="gdc"></div><button type="button" id="gdt" aria-label="Tip"><svg width="30" height="96" viewBox="0 0 30 96"><path/><text transform="translate(11 48) rotate(90)" text-anchor="middle">TIP</text></svg></button>';
@@ -3208,14 +3218,18 @@ setTimeout(go,1800)})();
       col.innerHTML=`<div class="gdx"><b>${g[0]}</b><p>${g[1]}</p>${g[2].map((x,j)=>`<label><input type="checkbox" data-t="${cur}.${j}"${done.includes(cur+'.'+j)?' checked':''}><span>${x}</span></label>`).join('')}</div><div class="gdx gdk">• Tab - Next<br>• Esc / Shift+Tab - Previous</div>`};
     box.onchange=e=>{const c=e.target,t=c.dataset.t;done=done.filter(x=>x!==t);if(c.checked)done.push(t);ls.set('ctd_tips',JSON.stringify(done));c.blur()};
     /* caption sits right under the highlighted choice (follows it while it moves) */
-    const place=()=>{requestAnimationFrame(place);if(!HUB.isOn())return;const on=$('#hub .on');if(!on){cap.style.visibility='hidden';return}
-      let y=innerHeight*.213-cap.offsetHeight/2,x=innerWidth/2;
+    const place=()=>{requestAnimationFrame(place);if(!HUB.isOn())return;const on=$('#hub .on');if(!on){cap.style.visibility=inf.style.visibility='hidden';return}
+      let y=innerHeight*.213-cap.offsetHeight/2,x=innerWidth/2,iy=null;
       if(on.classList.contains('pie')){const r=[...document.querySelectorAll('#hub .pie .sh')].map(e=>(e.querySelector('path,polygon')||e).getBoundingClientRect());
-        y=Math.max(...r.map(q=>q.bottom))+14;x=(Math.min(...r.map(q=>q.left))+Math.max(...r.map(q=>q.right)))/2}
-      const m=cap.offsetWidth/2+8;cap.style.visibility='';cap.style.transform=`translate(${Math.min(innerWidth-m,Math.max(m,x))-cap.offsetWidth/2}px,${Math.min(innerHeight-cap.offsetHeight-8,y)}px)`};
-    document.body.appendChild(cap);place();
+        y=Math.max(...r.map(q=>q.bottom))+14;iy=Math.min(...r.map(q=>q.top))-14-inf.offsetHeight;x=(Math.min(...r.map(q=>q.left))+Math.max(...r.map(q=>q.right)))/2}
+      const m=cap.offsetWidth/2+8;cap.style.visibility='';cap.style.transform=`translate(${Math.min(innerWidth-m,Math.max(m,x))-cap.offsetWidth/2}px,${Math.min(innerHeight-cap.offsetHeight-8,y)}px)`;
+      /* mirror: same distance on the other side of the selected choice */
+      if(iy===null){const q=on.getBoundingClientRect();iy=q.top+q.bottom-y-inf.offsetHeight}
+      const mi=inf.offsetWidth/2+8;inf.style.visibility=inf.textContent?'':'hidden';inf.style.transform=`translate(${Math.min(innerWidth-mi,Math.max(mi,x))-inf.offsetWidth/2}px,${Math.max(8,Math.min(innerHeight-inf.offsetHeight-8,iy))}px)`};
+    document.body.append(cap,inf);place();
     setInterval(()=>{const hub=HUB.isOn(),k=!window.__ldEnd||hub?'':quick?'quick':md==='today'||md==='routine'?md:curMd();
-      if(hub){const g=G[ui.lang==='vi'?'vi':'en'][K[HUB.at()]],t=g?g[1]:'';if(cap.textContent!==t)cap.textContent=t}
+      if(hub){const g=G[ui.lang==='vi'?'vi':'en'][K[HUB.at()]],t=g?g[1]:'';if(cap.textContent!==t)cap.textContent=t;
+        const v=stats(K[HUB.at()]),h=v?v.join('\n'):'';if(inf.textContent!==h)inf.textContent=h}
       shape();const key=k+ui.lang;if(key===key0)return;key0=key;cur=k;paint();
       /* the card slides in with the page (Next = from the right) */
       const n=K.indexOf(k);if(n<0)return;if(last>=0&&n!==last&&!matchMedia('(prefers-reduced-motion: reduce)').matches)col.firstElementChild.animate([{transform:`translateX(${n>last?48:-48}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});last=n},200)}
