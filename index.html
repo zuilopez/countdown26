@@ -1192,7 +1192,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.29',VDATE='04.12.2026';
+  const VERSION='v1.3.30',VDATE='04.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2558,8 +2558,8 @@ setTimeout(go,1800)})();
   function pjEdit(p,cur){const l=L(),vi=ui.lang==='vi',m=p==='+'?{}:pjM(p),tyO=[['','—']].concat(typeList().map(x=>[x,l.types[x]||x]));
     return `<span class="rrow edr" data-edrow><input class="rni" data-edn value="${p==='+'?'':esc(p)}" maxlength="100" placeholder="${l.project}" aria-label="${l.project}">${edL(l.type)}${edSel('ty',tyO,p==='+'?cur:pjTy(p),l.type)}${edL(vi?'Kiểu':'Kind')}${edSel('k',pjKD(),m.kind||'due','kind')}${edL(vi?'Trạng thái':'Status')}${edSel('s',pjSS(),p==='+'?'soon':pjStat(p),'status')}${edL(vi?'Ngày kết thúc / review':'End / review date')}<input type="date" data-edd value="${esc(m.d||'')}" title="${vi?'Ngày kết thúc / review':'End / review date'}" aria-label="${vi?'Ngày kết thúc / review':'End / review date'}">${edEnds()}${p==='+'?'':edDelB()}${edL(vi?'Các đợt':'Phases','edlph')}<textarea class="rni edph" data-edph rows="3" placeholder="${vi?'Mỗi dòng một đợt: Tên | bắt đầu | kết thúc (YYYY-MM-DD)':'One phase per line: Name | start | end (YYYY-MM-DD)'}" aria-label="${vi?'Các đợt':'Phases'}"${(m.kind||'due')==='ph'?'':' hidden'}>${esc(phTxt(m))}</textarea></span>`}
   /* "kind · end/review date · status"; late = deadline project past its date with work left */
-  function pjInfo(p,np){const vi=ui.lang==='vi',q=pjSt(p),m=pjM(p),sx=pjStat(p),k=m.kind||'';
-    return {late:!!(k==='due'&&m.d&&m.d<iso(day0())&&sx==='proc'&&q.left>0),html:[k&&!(np&&k==='ph')?pjKD().find(x=>x[0]===k)[1]+(k==='ph'&&(m.ph||[]).length?' '+m.ph.length:''):'',m.d?(k==='rep'||sx==='maint'?'review ':'')+dm2(m.d):(k==='due'&&sx==='proc'?`<b class="lt">${vi?'thiếu ngày':'no date'}</b>`:''),sx!=='proc'?pjSS().find(x=>x[0]===sx)[1]:''].filter(Boolean).join(' · ')}}
+  function pjInfo(p){const vi=ui.lang==='vi',q=pjSt(p),m=pjM(p),sx=pjStat(p),k=m.kind||'';
+    return {late:!!(k==='due'&&m.d&&m.d<iso(day0())&&sx==='proc'&&q.left>0),html:[k?pjKD().find(x=>x[0]===k)[1]+(k==='ph'&&(m.ph||[]).length?' '+m.ph.length:''):'',m.d?(k==='rep'||sx==='maint'?'review ':'')+dm2(m.d):(k==='due'&&sx==='proc'?`<b class="lt">${vi?'thiếu ngày':'no date'}</b>`:''),sx!=='proc'?pjSS().find(x=>x[0]===sx)[1]:''].filter(Boolean).join(' · ')}}
   /* v1.3.4: a phase in the Project column only opens / closes its group in the Timeline (phX) */
   const pjPhRows=(p,ks,act)=>phList(p).filter(x=>!ks||ks.includes(p+'\u0001'+x.n)).map(x=>{const r=phSt(p,x.n),ps=x.s||x.e?{s:x.s||x.e,e:x.e||x.s}:null;
     if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}"><span>${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}</span>${ps?`<span>${dm2(ps.e)}</span>`:''}</button>${pgBar(r.pc,ps)}</span>`}
@@ -2573,7 +2573,7 @@ setTimeout(go,1800)})();
   /* v0.90: the Filter's project block (Kanban › Filter › Dự án), drawn by this one function in both modes: ⇅ order, + Project, Type separators,
      thẻ lọc + bar + info + ✎, phase rows; ✎ edits in place. at = chip attribute: 'data-pj' (Kanban: filter) or 'data-pjs' (Project mode: open the project) */
   const pjSep=(t,f,a)=>`<span class="pjsep${f?' f':''}"${a||''}>${esc(t)}</span>`;
-  function pjRow(p,at,on){const l=L(),q=pjSt(p),inf=pjInfo(p,at==='data-pjs'),sx=pjStat(p);
+  function pjRow(p,at,on){const l=L(),q=pjSt(p),inf=pjInfo(p),sx=pjStat(p);
     const g=at==='data-pjs';return `<span class="${g?'pjg':'pjk'}"><span class="rrow${sx==='done'?' dn':''}">${stBtn('pj',1,`${p} · ${q.dn}/${q.tot} · ${q.pc}%`,'var(--pu)',`${at}="${esc(p)}" aria-pressed="${!!on}"`,`;--pg:${q.pc}%`)}${pgBar(q.pc,pjSpan(p))}${inf.html?`<small class="pjm${inf.late?' lt':''}">${inf.html}</small>`:''}<button type="button" class="rn" data-ed="${esc('pj:'+p)}" title="${l.rename}" aria-label="${l.rename}">✎</button></span>${g?`<span class="phs">${pjPhRows(p,undefined,g)}</span>`:pjPhRows(p,undefined,g)}</span>`}
   function pjBlock(ps,at,on){const l=L(),vi=ui.lang==='vi',cur=qf.startsWith('ty:')?qf.slice(3):'',pri=(ORD.pj||'pri')==='pri';
     if(pri&&cur)ps=ps.slice().sort((a,b)=>(pjTy(b)===cur)-(pjTy(a)===cur));
