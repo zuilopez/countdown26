@@ -163,6 +163,7 @@ Live on Vercel: https://ctd-luiz.vercel.app (project `countdown`).
 - **v1.3.2** — Quick: vào Quick không còn thấy bảng Kanban zoom-in rồi mới mờ (class `qkw` ẩn `#work` + `#fx4` ngay từ lúc dựng, chặn animation `zin`)
 - **v1.3.9** — Bỏ dấu trước tên dự án (P và Filter).
 - **v1.3.10** — bảng tip theo mục kiểu kính, hiện sẵn, trượt theo trang; ô tick nhớ tip; phím tắt ở ô riêng; tai TIP hình thang màu theme để thu/mở; chú thích Hub nằm dưới lựa chọn.
+- **v1.3.25** — Hub Kanban: số việc trên tổng, bỏ %; điện thoại bỏ hộp DEMO.
 - **v1.3.24** — Hub: thông số theo mode (Today việc hôm nay/trễ, Kanban từng cột, Routine tên việc, Project ưu tiên; Quick bỏ); ô tip hẹp một nửa, ghim góc dưới trái, thu sẵn, bấm mới mở, rung giảm một nửa.
 - **v1.3.23** — Hub: thêm thông số sơ bộ của mode đang chọn (đối xứng với chú thích); SPN: ngoặc móc ra 1 lần cho 5 lần ngoặc tròn; DNA: mũi tên nén một lần rồi nhả, nhanh hơn.
 - **v1.3.22** — điện thoại: ngày và giờ cuối trang cùng một dòng, canh đều hai bên.

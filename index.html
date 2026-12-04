@@ -531,7 +531,7 @@ body.gating #work{visibility:hidden}
 #gate[hidden]{display:none}
 #demoB{position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:95;display:flex;gap:8px;align-items:center;white-space:nowrap;padding:2px 10px;border:1px solid var(--th);border-radius:10px;background:color-mix(in srgb,var(--pbase) 92%,transparent);color:var(--tx);font:11px/1.4 var(--sans);pointer-events:none}#demoB b{color:var(--th);letter-spacing:.1em}#demoB a{display:none;color:var(--th);pointer-events:auto}body:not(.gout) #demoB{display:none}
 
-@media (max-width:760px){#demoB{top:auto;bottom:6px;width:calc(100vw - 20px);box-sizing:border-box;flex-wrap:wrap;justify-content:center;white-space:normal;text-align:center}#demoB a{display:inline}}#gate a{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid var(--th);border-radius:12px;color:var(--tx);text-decoration:none;font:600 12px var(--mono);letter-spacing:.06em;background:color-mix(in srgb,var(--th) 12%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--th) 35%,transparent)}
+@media (max-width:760px){#demoB{display:none!important;top:auto;bottom:6px;width:calc(100vw - 20px);box-sizing:border-box;flex-wrap:wrap;justify-content:center;white-space:normal;text-align:center}#demoB a{display:inline}}#gate a{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid var(--th);border-radius:12px;color:var(--tx);text-decoration:none;font:600 12px var(--mono);letter-spacing:.06em;background:color-mix(in srgb,var(--th) 12%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--th) 35%,transparent)}
 #gate a:hover,#gate a:focus-visible{background:color-mix(in srgb,var(--th) 24%,transparent)}#gate svg{width:16px;height:16px}
 #gAv{position:fixed;top:14px;right:16px;z-index:46;display:flex;flex-direction:row-reverse;align-items:center;gap:0;border:0;background:transparent;padding:2px;cursor:pointer;color:var(--mut);font:500 10px var(--mono);letter-spacing:.04em;transition:opacity .45s ease}
 #gAv[hidden]{display:none}#gAv em{font-style:normal;max-width:0;opacity:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:0;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s ease,margin .35s cubic-bezier(.2,.8,.2,1)}
@@ -1182,7 +1182,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.24',VDATE='04.12.2026';
+  const VERSION='v1.3.25',VDATE='04.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3177,7 +3177,7 @@ setTimeout(go,1800)})();
       const cut=v=>v.length>26?v.slice(0,25)+'…':v,byDue=(x,y)=>due(x)-due(y);
       if(k==='today'){const f=tod.slice().sort(byDue)[0]||late.slice().sort(byDue)[0];return [vi?`${tod.length} việc cần làm hôm nay · ${late.length} đã trễ`:`${tod.length} to do today · ${late.length} overdue`].concat(f?[(vi?'Gấp nhất: ':'First: ')+cut(f.title)]:[])}
       if(k==='kanban'){const lv=L().lv,all=tasks.filter(t=>!arch(t)&&!waiting(t)),dn=all.filter(t=>lk(t)==='D').length;
-        return ['P1','P2','P3','P4'].map(c=>{const a=now.filter(t=>lk(t)===c),n=a.filter(isLate).length;return `${lv[c][0].split(' · ').pop()} ${a.length} · ${vi?'trễ':'late'} ${a.length?Math.round(n/a.length*100):0}%`}).concat(`${lv.D[0]} ${dn} · ${all.length?Math.round(dn/all.length*100):0}% ${vi?'tổng':'of all'}`)}
+        return ['P1','P2','P3','P4'].map(c=>{const a=now.filter(t=>lk(t)===c),n=a.filter(isLate).length;return `${lv[c][0].split(' · ').pop()} ${a.length}/${all.length}${n?` · ${n} ${vi?'trễ':'late'}`:''}`}).concat(`${lv.D[0]} ${dn}/${all.length}`)}
       if(k==='routine'){const r=open.filter(t=>PER(t.repeat)>0).sort(byDue),d=r.filter(t=>!waiting(t)&&due(t)<end),l=d.length?d:r;
         if(!l.length)return [vi?'Chưa có việc lặp':'No routine tasks'];
         return [d.length?(vi?`${d.length} việc lặp cần làm`:`${d.length} routine to do`):(vi?'Sắp tới':'Coming up')].concat(l.slice(0,3).map(t=>cut(t.title)),l.length>3?[`+${l.length-3}`]:[])}
