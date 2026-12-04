@@ -1088,7 +1088,14 @@ body.nvon #nvb{display:flex}
 #gdp[hidden],body.hub #gdp,body:not(.hub) #hubD,body:not(.hub) #hubI{display:none}
 /* v1.3.26: no swipe hint on phones */
 @media (max-width:760px){#hubG{display:none}}
-#hubI{white-space:pre;font-size:12px;line-height:1.6;opacity:.7}
+#hubI{width:220px;white-space:normal}#hubI{opacity:1;font:11px/1.35 var(--mono)}
+#hubI .hc{display:flex;flex-direction:column;gap:2px}#hubI .hr{display:flex;justify-content:center;gap:8px}
+#hubI .stat{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:2px 5px;border:0;font:11px/1.35 var(--mono)}
+#hubI .stat[data-pj]{background:linear-gradient(90deg,var(--sc) var(--pg,0%),color-mix(in srgb,var(--sc) 18%,transparent) var(--pg,0%)) left bottom/100% 2px no-repeat}
+#hubI .hr .stat,#hubI .stat[style*="--pg:0%"]{background:none}
+#hubI .stat .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hubI .stat svg{display:block;flex:none;width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.9;opacity:1;visibility:visible}
+#hubI .pjsep{margin:5px 0 3px;font-size:8px;color:var(--tx)}
 #gdp b{font-size:15px}#gdp p{margin:4px 0 8px;color:var(--mut)}#gdp label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}#gdp input{margin:3px 0 0;accent-color:var(--th)}#gdp input:checked+span{color:var(--mut)}
 /* v1.3.7: one project per line. P = columns (name | phases with date + bar); Filter keeps its look, only the line break */
 .pjk{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
@@ -1184,7 +1191,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.26',VDATE='04.12.2026';
+  const VERSION='v1.3.27',VDATE='04.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3176,17 +3183,18 @@ setTimeout(go,1800)})();
     /* v1.3.23: short figures of the selected mode, mirrored from the caption through the selected choice */
     const stats=k=>{const vi=ui.lang==='vi',open=tasks.filter(t=>lk(t)!=='D'&&!arch(t)),now=open.filter(t=>!waiting(t)),late=now.filter(isLate),end=day0().getTime()+864e5,wk=end+6*864e5,
         due=t=>t.deadline?dueMs(t):Infinity,tod=now.filter(t=>!isLate(t)&&due(t)<end);
-      const cut=v=>v.length>26?v.slice(0,25)+'…':v,byDue=(x,y)=>due(x)-due(y);
-      if(k==='today'){const f=tod.slice().sort(byDue)[0]||late.slice().sort(byDue)[0];return [vi?`${tod.length} việc cần làm hôm nay · ${late.length} đã trễ`:`${tod.length} to do today · ${late.length} overdue`].concat(f?[(vi?'Gấp nhất: ':'First: ')+cut(f.title)]:[])}
-      if(k==='kanban'){const lv=L().lv,all=tasks.filter(t=>!arch(t)&&!waiting(t)),dn=all.filter(t=>lk(t)==='D').length;
-        return ['P1','P2','P3','P4'].map(c=>{const a=now.filter(t=>lk(t)===c),n=a.filter(isLate).length;return `${lv[c][0].split(' · ').pop()} ${a.length}/${all.length}${n?` · ${n} ${vi?'trễ':'late'}`:''}`}).concat(`${lv.D[0]} ${dn}/${all.length}`)}
+      const byDue=(x,y)=>due(x)-due(y),I={late:'<path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v4M12 17v.5"/>',tod:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/>',open:'<circle cx="12" cy="12" r="8"/>',pj:'<path d="m12 4 9 5-9 5-9-5 9-5Z"/><path d="m3 14 9 5 9-5"/>',rep:'<path d="M5 10a7 7 0 0 1 12-3l2 2M19 4v5h-5M19 14a7 7 0 0 1-12 3l-2-2M5 20v-5h5"/>'},
+        S=(i,t,c,pg)=>`<span class="stat" data-pj style="--sc:${c};--pg:${pg||0}%"><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg><span class="tx">${esc(t)}</span></span>`,
+        H=t=>`<div class="pjsep">${t}</div>`,col=a=>`<div class="hc">${a.join('')}</div>`,row=a=>`<div class="hr">${a.join('')}</div>`;
+      if(k==='today'){const f=tod.slice().sort(byDue)[0]||late.slice().sort(byDue)[0];return H(vi?'Hôm nay':'Today')+row([S('tod',vi?`${tod.length} cần làm`:`${tod.length} to do`,'var(--rem)'),S('late',vi?`${late.length} đã trễ`:`${late.length} overdue`,'var(--p1)')])+(f?H(vi?'Gấp nhất':'First')+row([S('open',f.title,'var(--tx)')]):'')}
+      if(k==='kanban'){const lv=L().lv,all=tasks.filter(t=>!arch(t)&&!waiting(t)),C={P1:'var(--p1)',P2:'var(--rem)',P3:'var(--pu)',P4:'var(--mut)'};
+        return H(vi?'Theo cột':'By column')+col(['P1','P2','P3','P4'].map(c=>{const a=now.filter(t=>lk(t)===c),n=a.filter(isLate).length;return S(c==='P1'?'late':'open',`${lv[c][0].split(' · ').pop()} ${a.length}/${all.length}${n?` · ${n} ${vi?'trễ':'late'}`:''}`,C[c],all.length?Math.round(a.length/all.length*100):0)}))}
       if(k==='routine'){const r=open.filter(t=>PER(t.repeat)>0).sort(byDue),d=r.filter(t=>!waiting(t)&&due(t)<end),l=d.length?d:r;
-        if(!l.length)return [vi?'Chưa có việc lặp':'No routine tasks'];
-        return [d.length?(vi?`${d.length} việc lặp cần làm`:`${d.length} routine to do`):(vi?'Sắp tới':'Coming up')].concat(l.slice(0,3).map(t=>cut(t.title)),l.length>3?[`+${l.length-3}`]:[])}
-      if(k==='project'){const a=projects().filter(p=>pjM(p).st!=='done'&&pjM(p).st!=='soon').map(p=>{const pc=pjSt(p).pc;return {p,pc,lt:behind(pc,pjSpan(p))||late.some(t=>t.project===p)}}),
-          near=a.filter(x=>!x.lt&&x.pc>=50&&x.pc<100).sort((x,y)=>y.pc-x.pc).slice(0,2),lt=a.filter(x=>x.lt).sort((x,y)=>y.pc-x.pc).slice(0,3),row=x=>`${cut(x.p)} ${x.pc}%`,
-          out=(near.length?[vi?'Sắp về đích':'Almost there',...near.map(row)]:[]).concat(lt.length?[vi?'Đang trễ':'Behind',...lt.map(row)]:[]);
-        return out.length?out:[vi?'Không có dự án cần ưu tiên':'Nothing urgent']}
+        if(!l.length)return H(vi?'Chưa có việc lặp':'No routine tasks');
+        return H(d.length?(vi?'Việc lặp cần làm':'Routine to do'):(vi?'Sắp tới':'Coming up'))+col(l.slice(0,3).map(t=>S('rep',t.title,'var(--rem)')))+(l.length>3?H('+'+(l.length-3)):'')}
+      if(k==='project'){/* 3 projects that matter: close to done first, then behind, then the furthest along */
+        const a=projects().filter(p=>pjM(p).st!=='done'&&pjM(p).st!=='soon').map(p=>{const pc=pjSt(p).pc,lt=behind(pc,pjSpan(p))||late.some(t=>t.project===p);return {p,pc,lt,g:!lt&&pc>=50&&pc<100?0:lt?1:2}}).sort((x,y)=>x.g-y.g||y.pc-x.pc).slice(0,3);
+        return H(a.length?(vi?'Tỉ lệ về đích':'Progress'):(vi?'Chưa có dự án':'No projects'))+col(a.map(x=>S('pj',`${x.p} · ${x.pc}%`,x.lt?'var(--p1)':'var(--ok)',x.pc)))}
       return null};
     box.id='gdp';box.hidden=true;
     /* v1.3.20: phones get no tip at all (not in the page), not just a hidden one */
@@ -3238,7 +3246,7 @@ setTimeout(go,1800)})();
     document.body.append(cap,inf);place();
     setInterval(()=>{const hub=HUB.isOn(),k=!window.__ldEnd||hub?'':quick?'quick':md==='today'||md==='routine'?md:curMd();
       if(hub){const g=G[ui.lang==='vi'?'vi':'en'][K[HUB.at()]],t=g?g[1]:'';if(cap.textContent!==t)cap.textContent=t;
-        const v=stats(K[HUB.at()]),h=v?v.join('\n'):'';if(inf.textContent!==h)inf.textContent=h}
+        const h=stats(K[HUB.at()])||'';if(inf._h!==h)inf.innerHTML=inf._h=h}
       shape();const key=k+ui.lang;if(key===key0)return;key0=key;setShut(true);cur=k;paint();
       /* the card slides in with the page (Next = from the right) */
       const n=K.indexOf(k);if(n<0)return;if(last>=0&&n!==last&&!matchMedia('(prefers-reduced-motion: reduce)').matches)col.firstElementChild.animate([{transform:`translateX(${n>last?48:-48}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});last=n},200)}
