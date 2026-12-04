@@ -1086,6 +1086,8 @@ body.nvon #nvb{display:flex}
 #gdp .gdx{box-sizing:border-box;overflow-wrap:anywhere;padding:10px;border:0;border-radius:var(--ocr,12px);background:color-mix(in srgb,var(--pbase) calc(var(--mo)*45%),transparent);-webkit-backdrop-filter:blur(var(--mb)) saturate(var(--ms));backdrop-filter:blur(var(--mb)) saturate(var(--ms))}
 #gdp .gdk{padding:8px 10px;color:var(--mut);font-size:11px}
 #gdp[hidden],body.hub #gdp,body:not(.hub) #hubD,body:not(.hub) #hubI{display:none}
+/* v1.3.26: no swipe hint on phones */
+@media (max-width:760px){#hubG{display:none}}
 #hubI{white-space:pre;font-size:12px;line-height:1.6;opacity:.7}
 #gdp b{font-size:15px}#gdp p{margin:4px 0 8px;color:var(--mut)}#gdp label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}#gdp input{margin:3px 0 0;accent-color:var(--th)}#gdp input:checked+span{color:var(--mut)}
 /* v1.3.7: one project per line. P = columns (name | phases with date + bar); Filter keeps its look, only the line break */
@@ -1182,7 +1184,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.25',VDATE='04.12.2026';
+  const VERSION='v1.3.26',VDATE='04.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
