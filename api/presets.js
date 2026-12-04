@@ -2,7 +2,9 @@
 // Env: NOTION_TOKEN, CTD_PASSWORD (same as /api/dwork). Optional CTD_PRESETS_SOURCE.
 // GET            → { presets: [{ id, name, data, def, edited }] }
 // POST   {name, data, def?}       → create
-// PATCH  {id, name?, data?, def?} → update (def:true clears the flag on the others)
+// PATCH  {id, name?, data?, def?, base?} → update (def:true clears the flag on the others)
+// The "Meta" row (all project settings) is never created twice, and its data is replaced only when `base`
+// matches what is stored; otherwise 409 with the stored row, so a stale device cannot wipe it.
 // DELETE {id}                     → move to Notion trash
 const DS = process.env.CTD_PRESETS_SOURCE || 'c3295a25-b5aa-455c-9877-a6bdecc672ce';
 const NV = '2025-09-03';
@@ -60,6 +62,18 @@ function props(b) {
   return p;
 }
 
+const META_NAME = 'Meta';
+const META_EMPTY = { pj: {}, tg: {}, ty: null, pt: {}, lo: null, sz: {} };
+const stable = v => Array.isArray(v) ? '[' + v.map(stable).join(',') + ']'
+  : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
+  : JSON.stringify(v);
+// same content, whatever the key order or the omitted empty parts
+const metaSig = s => {
+  try { const m = JSON.parse(s); return stable(Object.keys(META_EMPTY).map(k => m[k] || META_EMPTY[k])); }
+  catch (e) { return null; }
+};
+const conflict = (res, cur) => res.status(409).json({ error: 'conflict', message: 'Dữ liệu dự án trên Notion đã đổi. Tải lại trang rồi làm lại.', preset: cur });
+
 async function list() {
   let rows = [], cursor;
   do {
@@ -99,6 +113,10 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       const p = props(Object.assign({ name: 'Preset' }, b));
       if (!p['Data']) throw bad('Thiếu dữ liệu preset.');
+      if (String(b.name || '').trim() === META_NAME) {
+        const cur = (await list()).find(r => r.name === META_NAME);
+        if (cur) return conflict(res, cur);
+      }
       const pg = await notion('/pages', 'POST', { parent: { type: 'data_source_id', data_source_id: DS }, properties: p });
       if (b.def) await clearDefault(pg.id);
       return res.status(200).json({ preset: row(pg) });
@@ -106,9 +124,13 @@ module.exports = async (req, res) => {
 
     if (req.method === 'PATCH') {
       if (!b.id) throw bad('Thiếu id.');
-      const fields = Object.assign({}, b); delete fields.id;
+      const fields = Object.assign({}, b); delete fields.id; delete fields.base;
       const p = props(fields);
       if (!Object.keys(p).length) throw bad('Không có gì để cập nhật.');
+      if (p['Data']) {
+        const cur = row(await notion('/pages/' + b.id, 'GET'));
+        if (cur.name === META_NAME && (typeof b.base !== 'string' || metaSig(b.base) !== metaSig(cur.data))) return conflict(res, cur);
+      }
       const pg = await notion('/pages/' + b.id, 'PATCH', { properties: p });
       if (b.def) await clearDefault(b.id);
       return res.status(200).json({ preset: row(pg) });

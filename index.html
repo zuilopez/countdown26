@@ -1192,7 +1192,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.28',VDATE='04.12.2026';
+  const VERSION='v1.3.29',VDATE='04.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -1990,7 +1990,8 @@ setTimeout(go,1800)})();
     const local=PR.filter(p=>!p.id);
     papi('GET').then(j=>{
       const lr=j.presets.find(r=>r.name===LN),L0=lv(),mr=j.presets.find(r=>r.name===MN);
-      if(mr){if(META.dirty){META.id=mr.id;metaPush()}else{try{const m=JSON.parse(mr.data);META={pj:m.pj||{},tg:m.tg||{},ty:m.ty||null,pt:m.pt||{},lo:m.lo||null,sz:m.sz||{},id:mr.id};ls.set(MK,JSON.stringify(META));render()}catch(e){}}}else if(META.dirty)metaPush();
+      try{let lost=false;if(mr)lost=metaAdopt(mr);else{delete META.id;META.base=MS({});metaKeep()}metaReady=true;render();metaPush();
+        if(lost)toast(ui.lang==='vi'?'Đã lấy dữ liệu dự án từ Notion; thay đổi chưa lưu trên máy này bị bỏ':'Loaded project settings from Notion; unsaved changes on this device were dropped')}catch(e){}
       PR=j.presets.filter(r=>r.name!==LN&&r.name!==MN).map(r=>{try{return {id:r.id,n:r.name,s:JSON.parse(r.data),def:r.def}}catch(e){return null}}).filter(Boolean);
       if(lr){lvSet({id:lr.id});
         if(L0.dirty)livePush();
@@ -2084,7 +2085,7 @@ setTimeout(go,1800)})();
   }
   function papi(method,body){
     return fetch('/api/presets',{method,headers:{'x-ctd-pass':pass,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
-      .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||('Error '+r.status));return j});
+      .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.message||('Error '+r.status)),{preset:r.status===409?j.preset:null});return j});
   }
   /*API-END*/
   let lastSig='';
@@ -2156,8 +2157,28 @@ setTimeout(go,1800)})();
   let META=(()=>{try{return Object.assign({pj:{},tg:{},ty:null,pt:{}},JSON.parse(ls.get(MK)||'{}'))}catch(e){return {pj:{},tg:{},ty:null,pt:{}}}})(),metaT=0,edK='',delK='';
   let ORD=(()=>{try{return JSON.parse(ls.get(ORK)||'{}')||{}}catch(e){return {}}})();
   const metaSave=()=>{if(window.__gOut){const s=lget();s.meta=META;delete s.demo;lput(s);return}META.dirty=1;ls.set(MK,JSON.stringify(META));clearTimeout(metaT);metaT=setTimeout(metaPush,900)};
-  function metaPush(){if(!pass||window.__gOut)return;const d=JSON.stringify({pj:META.pj,tg:META.tg,ty:META.ty,pt:META.pt||{},lo:META.lo||null,sz:META.sz||{}});
-    (META.id?papi('PATCH',{id:META.id,data:d}):papi('POST',{name:MN,data:d})).then(j=>{META.id=j.preset.id;META.dirty=0;ls.set(MK,JSON.stringify(META))}).catch(e=>toast(L().fail(e.message)))}
+  /* v1.3.29: every project setting lives in one "Meta" row. A device writes nothing before it has read that row (metaReady), and writes only over the version it last saw (META.base); if the row changed, it takes the newer one and puts only its own changes back on top */
+  let metaReady=false,metaBusy=false,metaTry=0;
+  const MF=m=>({pj:m.pj||{},tg:m.tg||{},ty:m.ty||null,pt:m.pt||{},lo:m.lo||null,sz:m.sz||{}}),MS=m=>JSON.stringify(MF(m)),metaKeep=()=>ls.set(MK,JSON.stringify(META));
+  function metaMerge(base,mine,out){const J=JSON.stringify,keys=(a,b)=>[...new Set(Object.keys(a).concat(Object.keys(b)))];
+    ['pj','tg','pt','sz'].forEach(k=>keys(base[k],mine[k]).forEach(x=>{const b=base[k][x],m=mine[k][x];if(J(b)===J(m))return;
+      if(m===undefined)delete out[k][x];
+      else if(k==='pj'&&out.pj[x]){const o=out.pj[x],was=b||{};keys(was,m).forEach(f=>{if(J(was[f])!==J(m[f])){if(m[f]===undefined)delete o[f];else o[f]=m[f]}})}
+      else out[k][x]=m}));
+    ['ty','lo'].forEach(k=>{if(J(base[k])!==J(mine[k]))out[k]=mine[k]})}
+  /* take the row r from Notion; returns true when unsaved changes of unknown age had to be dropped (a copy stays in ctd_meta_v1_lost) */
+  function metaAdopt(r){const d=MF(JSON.parse(r.data)),dirty=!!META.dirty,base=META.base?MF(JSON.parse(META.base)):null,mine=MF(META);
+    if(dirty&&!base)ls.set(MK+'_lost',JSON.stringify(mine));
+    META=Object.assign(JSON.parse(JSON.stringify(d)),{id:r.id,base:JSON.stringify(d)});
+    if(dirty&&base){metaMerge(base,mine,META);META.dirty=MS(META)===META.base?0:1}
+    metaKeep();return dirty&&!base}
+  function metaPush(){if(!pass||window.__gOut||!metaReady||!META.dirty)return;
+    if(metaBusy){clearTimeout(metaT);metaT=setTimeout(metaPush,600);return}
+    metaBusy=true;const d=MS(META);
+    (META.id?papi('PATCH',{id:META.id,data:d,base:META.base}):papi('POST',{name:MN,data:d}))
+      .then(j=>{META.id=j.preset.id;META.base=d;META.dirty=MS(META)===d?0:1;metaTry=0;metaKeep();if(META.dirty)metaT=setTimeout(metaPush,600)})
+      .catch(e=>{if(e.preset&&++metaTry<4){metaAdopt(e.preset);render();if(META.dirty)metaT=setTimeout(metaPush,600)}else toast(L().fail(e.message))})
+      .finally(()=>{metaBusy=false})}
   const pjM=p=>META.pj[p]||{};
   /* v0.78 phases (kind 'ph'): one line per phase, "name | start | end" (dates YYYY-MM-DD, optional) */
   const phParse=v=>String(v||'').split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(a=>a[0]).map(a=>{const o={n:a[0].slice(0,60)},d=/^\d{4}-\d{2}-\d{2}$/;if(d.test(a[1]||''))o.s=a[1];if(d.test(a[2]||''))o.e=a[2];return o});
@@ -2611,7 +2632,7 @@ setTimeout(go,1800)})();
     const st=['#000 0'];o.forEach(([a,z])=>{if(a<14)a=0;st.push('#000 '+a.toFixed(1)+'px','transparent '+a.toFixed(1)+'px','transparent '+z.toFixed(1)+'px','#000 '+z.toFixed(1)+'px')});
     const m='linear-gradient(to bottom,'+st.join(',')+')';b.style.webkitMaskImage=b.style.maskImage=m})}
   /* a re-render (sync, pasted link, thumbnail loaded...) must not close or reset a note being typed on a card */
-  function autoArch(){if(!window.__ctdReady||!tasks.length)return;const ps=[...new Set(tasks.map(t=>t.project).filter(Boolean))].filter(p=>!pjM(p).st&&tasks.filter(t=>t.project===p).every(t=>lk(t)==='D'));
+  function autoArch(){if(!window.__ctdReady||!tasks.length||!window.__gOut&&!metaReady)return;const ps=[...new Set(tasks.map(t=>t.project).filter(Boolean))].filter(p=>!pjM(p).st&&tasks.filter(t=>t.project===p).every(t=>lk(t)==='D'));
     if(!ps.length)return;ps.forEach(p=>{META.pj[p]=Object.assign({},META.pj[p]||{},{st:'done'})});metaSave();const vi=ui.lang==='vi';toast((vi?'Đã chuyển vào Archive: ':'Moved to Archive: ')+ps.join(', '))}
   function render(){autoArch();const f=document.activeElement&&document.activeElement.id==='sq'?document.activeElement:null,fs=f?[f.selectionStart,f.selectionEnd]:null;const x=document.activeElement&&document.activeElement.matches&&document.activeElement.matches('[data-nte]')?document.activeElement:null,keep=x?{v:x.value,a:x.selectionStart,b:x.selectionEnd,id:x.dataset.nte}:null;if(x)x._d=1;render0();
     if(fs){const y=$('#sq');if(y&&y!==document.activeElement){y.focus({preventScroll:true});y.setSelectionRange(fs[0],fs[1])}}
