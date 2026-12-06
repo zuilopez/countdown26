@@ -1014,7 +1014,6 @@ body.hub.hubin #hub{transform:none}body.hub.hubb:not(.hubin) #hub{transform:scal
 body.hub #hd,body.hub #gAv,body.hub #lyN,body.hub #rtop,body.hub .side>#top,body.hub .side>.bar,body.hub .rcol,body.hub #fx4,body.hub #focus,body.hub #fcB{opacity:0!important;pointer-events:none!important}
 body.hub .fgrp{z-index:30}body[data-ly="2"].hub .fgrp{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto}
 body[data-ly="2"].hub #fgtop{display:grid;position:fixed;top:12px;bottom:auto;left:0;right:0;margin:0 auto;padding:0;z-index:30;pointer-events:none;align-items:baseline;animation:fgtIn 1.3s cubic-bezier(.2,.8,.2,1) .5s both}
-body.hub.hubj .fgrp .fbox{width:100%!important}
 body.hub.hubm .fgrp,body.hub.hubm #fgtop{display:none!important}
 body.hub #fx .rgs{opacity:calc(var(--ri,.7)*.25)}body.hub #fx .rgs:not(.hrgs),#fx .hrgs{display:none}body.hub #fx .hrgs{display:block}
 /* v0.96: coming back to the select menu keeps the page background as it is (no dim, no new random) */
@@ -1192,7 +1191,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.30',VDATE='04.12.2026';
+  const VERSION='v1.3.31',VDATE='06.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -3132,11 +3131,11 @@ setTimeout(go,1800)})();
       if(on)return;if(focusOn){setFocus(false);setTimeout(()=>open(back),700);return}
       if(isOpen()&&!pinned)closeP();on=true;ly=pickLy();if(ly==='bloom'){BL.bgap=rnd(0,35);if(BL.bgap<10){BL.bcv=rnd(0,25);BL.bco=rnd(0,25)}else{BL.bcv=0;BL.bco=0}}else if(ly!=='arc')rollWh();pos=NAV.idx();
       if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-      const b=document.body;b.classList.toggle('hubm',mob());b.classList.toggle('hubj',ly==='arc'&&AC.ft==='both');b.classList.toggle('hubb',!!back);b.classList.add('hub');fgTopSync();hint();if(!back)bgRandom();
+      const b=document.body;b.classList.toggle('hubm',mob());b.classList.toggle('hubb',!!back);b.classList.add('hub');fgTopSync();hint();if(!back)bgRandom();
       requestAnimationFrame(()=>{b.classList.add('hubin');build();hub.focus({preventScroll:true})});
     }
     function close(){if(!on)return;on=false;cancelAnimationFrame(raf);raf=0;const b=document.body;b.classList.remove('hubin');
-      clearTimeout(hT);hT=setTimeout(()=>{if(on)return;b.classList.remove('hub','hubm','hubj','hubb');HL.innerHTML='';requestAnimationFrame(()=>{fitHero();placeDuo()})},330)}
+      clearTimeout(hT);hT=setTimeout(()=>{if(on)return;b.classList.remove('hub','hubm','hubb');HL.innerHTML='';requestAnimationFrame(()=>{fitHero();placeDuo()})},330)}
     /* Today = the day's tasks, Quick = New task form, Kanban, Routine = Kanban with only repeating tasks, Project; the choice goes into the Back / Next history */
     function pick(){const k=N[cur()].toLowerCase();NAV.go(k)}
     document.addEventListener('keydown',e=>{if(!on)return;
@@ -3145,7 +3144,7 @@ setTimeout(go,1800)})();
       const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopImmediatePropagation();go(pos+d);focusSel()}},true);
     /* mouse side buttons: Back = previous mode, Forward = next mode (they would otherwise navigate the browser history) */
     ['mousedown','mouseup','auxclick'].forEach(t=>addEventListener(t,e=>{if(!on||(e.button!==3&&e.button!==4))return;e.preventDefault();e.stopImmediatePropagation();if(t==='mouseup'){const d=e.button===3?-1:1;go(pos+d);focusSel();bgStep(d)}},true));
-    let rz;addEventListener('resize',()=>{if(!on)return;clearTimeout(rz);rz=setTimeout(()=>{const b=document.body;b.classList.toggle('hubm',mob());if(mob()&&ly!=='wheelv'){ly='wheelv';rollWh()}b.classList.toggle('hubj',ly==='arc'&&AC.ft==='both');build()},150)});
+    let rz;addEventListener('resize',()=>{if(!on)return;clearTimeout(rz);rz=setTimeout(()=>{const b=document.body;b.classList.toggle('hubm',mob());if(mob()&&ly!=='wheelv'){ly='wheelv';rollWh()}build()},150)});
     return {open,close,isOn:()=>on,at:()=>cur()};
   })();
   /* v0.96: Back / Next history, like a browser: Loading > select menu (sm) > mode > sub-mode (Focus, New task form). Tab = Next, Shift+Tab = Back */
