@@ -294,3 +294,4 @@ v0.19 — Footer text, Done and Timeline form a dock pinned to the bottom of the
 - **v1.3.30** — P: hiện lại chữ "Đợt" + số phase cạnh tên dự án chia phase (tiếng Anh: "Phases"), bỏ từ v1.3.5.
 - **v1.3.31** — Hub Arc: footer về như các layout khác (bỏ rule `.hubj .fbox{width:100%}` kéo hộp chữ footer full ngang, mất căn lề/độ rộng đã chỉnh).
 - **v1.3.32** — Ô Project trong thẻ sửa và form thêm việc có thêm mục "thêm mới" (như ô Type). Tên trùng khác hoa/thường dùng lại project cũ; bỏ dấu phẩy (Notion không nhận).
+- **v1.3.33** — Today: thẻ ghim nằm khối "Đang ghim" trên cùng; thẻ trùng deadline kéo đổi chỗ được (lưu trên máy này, `ctd_tdord_v1`; không ghi Notion).

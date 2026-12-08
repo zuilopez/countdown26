@@ -339,7 +339,7 @@ body.mica .pnl,body.mica .card,body.mica .bar .btn:not(.pri){background:color-mi
 .lft{margin-top:auto}
 .empty{font-size:12px;color:var(--mut);text-align:center;padding:14px 4px}
 .lane.over{outline:1px dashed color-mix(in srgb,var(--th) 70%,transparent);outline-offset:-4px}
-.card.dbefore{box-shadow:0 -3px 0 0 var(--th)}
+.card.dbefore{box-shadow:0 -3px 0 0 var(--th)}.card.dafter{box-shadow:0 3px 0 0 var(--th)}
 .list.dend::after{content:"";height:3px;border-radius:2px;background:var(--th)}
 /* board: P1–P4 in a 2×2 cross (no frames — two axes meet in the middle at a dot shaped by OCR), Done full width below */
 .board{display:flex;flex-direction:column;gap:18px}
@@ -1191,7 +1191,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.32',VDATE='08.12.2026';
+  const VERSION='v1.3.33',VDATE='08.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2412,11 +2412,16 @@ setTimeout(go,1800)})();
   const by=k=>shown().filter(t=>lk(t)===k).sort(ordF(k));
   const ordHtml=k=>{if(k==='D')return '';const st=(ui.lord||{})[k]||{by:'dl',dir:1},vi=ui.lang==='vi';return `<span class="ord"><button type="button" class="ordk" data-ordk="${k}" title="${vi?'Sắp xếp theo':'Sort by'}"${szOn()?'':' disabled'}>${st.by==='sz'&&szOn()?'SML':(vi?'hạn':'deadline')}</button><button type="button" class="ordd${st.dir<0?' up':''}" data-ordd="${k}" aria-label="${vi?'Đảo chiều':'Reverse order'}" title="${vi?'Đảo chiều':'Reverse order'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 13l6 6 6-6"/></svg></button></span>`};
   /* v0.96: Today = the tasks due today plus the overdue ones, nothing else (cards work as everywhere: pending, reschedule, delete) */
-  function viewToday(){const vi=ui.lang==='vi',end=day0().getTime()+864e5,A=tasks.filter(t=>lk(t)!=='D'&&!waiting(t)&&!arch(t)&&t.deadline&&dueMs(t)<end).sort((a,b)=>dueMs(a)-dueMs(b)),late=A.filter(isLate),tod=A.filter(t=>!isLate(t)),sec=(c,n,l)=>l.length?`<h3 class="${c}">${n} · ${l.length}</h3>${l.map(t=>card(t,false)).join('')}`:'';
+  /* v1.3.33 Today: pinned cards form the top block; inside a block cards follow the deadline, and cards sharing one deadline can be dragged (order kept on this device, like pins) */
+  const TOK='ctd_tdord_v1';let tdDrag='';
+  const tdOrd=()=>{try{const a=JSON.parse(ls.get(TOK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+  const tdList=()=>{const end=day0().getTime()+864e5,o=tdOrd(),ix=t=>{const i=o.indexOf(t.id);return i<0?1e9:i};return tasks.filter(t=>lk(t)!=='D'&&!waiting(t)&&!arch(t)&&t.deadline&&dueMs(t)<end).sort((a,b)=>dueMs(a)-dueMs(b)||ix(a)-ix(b))};
+  const tdGrp=t=>(slotIds().includes(t.id)?'p':isLate(t)?'o':'t')+':'+dueMs(t);
+  function viewToday(){const vi=ui.lang==='vi',A=tdList(),pin=A.filter(t=>slotIds().includes(t.id)),rest=A.filter(t=>!slotIds().includes(t.id)),late=rest.filter(isLate),tod=rest.filter(t=>!isLate(t)),tc=t=>card(t,A.some(x=>x!==t&&tdGrp(x)===tdGrp(t))),sec=(c,n,l)=>l.length?`<h3 class="${c}">${n} · ${l.length}</h3>${l.map(tc).join('')}`:'';
     /* v0.98s: today first, overdue after; overdue cards stay dimmed with the overdue colour as a frame on each card (Luiz picked 'c'; demo switch removed) */
     const ov='a',
-      lsec=late.length?`<div class="tdov ${ov}"><h3 class="late">${vi?'Quá hạn':'Overdue'} · ${late.length}</h3>${late.map(t=>`<div class="tdo">${card(t,false)}</div>`).join('')}</div>`:'';
-    return `<div class="tdv">${A.length?sec('',vi?'Hôm nay':'Today',tod)+lsec:`<div class="tdn0">${vi?'Hôm nay không có việc nào đến hạn':'Nothing due today'}</div>`}</div>`}
+      lsec=late.length?`<div class="tdov ${ov}"><h3 class="late">${vi?'Quá hạn':'Overdue'} · ${late.length}</h3>${late.map(t=>`<div class="tdo">${tc(t)}</div>`).join('')}</div>`:'';
+    return `<div class="tdv">${A.length?sec('',vi?'Đang ghim':'Pinned',pin)+sec('',vi?'Hôm nay':'Today',tod)+lsec:`<div class="tdn0">${vi?'Hôm nay không có việc nào đến hạn':'Nothing due today'}</div>`}</div>`}
   /* v0.98 Routine: every repeating task in three groups (today + overdue / this week / later); the ones whose next round has not started yet are dimmed */
   function viewRoutine(){const vi=ui.lang==='vi',t0=day0().getTime(),wk=t0+7*864e5,end=t0+864e5,
       A=tasks.filter(t=>PER(t.repeat)>0&&lk(t)!=='D'&&!arch(t)),ms=t=>t.deadline?dueMs(t):Infinity,
@@ -2938,6 +2943,15 @@ setTimeout(go,1800)})();
     if(d.tog){e.preventDefault();ui.closed[d.tog]=!ui.closed[d.tog];save();render()}else if('tlt' in d){e.preventDefault();e.target.click()}});
   zone.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.id);c.classList.add('drag')});
   zone.addEventListener('dragend',e=>{e.target.closest('.card')?.classList.remove('drag');clearMark()});
+  /* v1.3.33 Today: drop only onto a card of the same group (same block, same deadline) */
+  const tdOver=e=>{const c=tdDrag&&e.target.closest&&e.target.closest('.tdv .card'),a=c&&tasks.find(x=>x.id===tdDrag),b=c&&tasks.find(x=>x.id===c.dataset.id);if(!a||!b||a===b||tdGrp(a)!==tdGrp(b))return null;const r=c.getBoundingClientRect();return {c,a,b,after:e.clientY>r.top+r.height/2}};
+  const tdClear=()=>$$('.tdv .card').forEach(x=>x.classList.remove('dbefore','dafter'));
+  zone.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.tdv .card');tdDrag=c&&curMd()==='today'?c.dataset.id:''});
+  zone.addEventListener('dragover',e=>{if(!tdDrag)return;tdClear();const h=tdOver(e);if(!h)return;e.preventDefault();h.c.classList.add(h.after?'dafter':'dbefore')});
+  zone.addEventListener('drop',e=>{if(!tdDrag)return;const h=tdOver(e);tdClear();tdDrag='';if(!h)return;e.preventDefault();
+    const g=tdList().filter(t=>tdGrp(t)===tdGrp(h.a)).map(t=>t.id).filter(x=>x!==h.a.id);g.splice(g.indexOf(h.b.id)+(h.after?1:0),0,h.a.id);
+    ls.set(TOK,JSON.stringify(tdOrd().filter(x=>!g.includes(x)&&tasks.some(t=>t.id===x)).concat(g)));render()});
+  zone.addEventListener('dragend',()=>{if(tdDrag){tdDrag='';tdClear()}});
   /* drag & drop: the drop position inside a lane is the task's priority; orders are rewritten 10, 20, 30… */
   const clearMark=()=>{$$('.lane.over').forEach(x=>x.classList.remove('over'));$$('.card.dbefore').forEach(x=>x.classList.remove('dbefore'));$$('.list.dend').forEach(x=>x.classList.remove('dend'))};
   function dropTarget(l,y){const cs=[...l.querySelectorAll('.list>.card:not(.drag)')];return cs.find(c=>{const r=c.getBoundingClientRect();return y<r.top+r.height/2})||null}
