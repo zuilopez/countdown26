@@ -1191,7 +1191,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.31',VDATE='06.12.2026';
+  const VERSION='v1.3.32',VDATE='08.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2310,7 +2310,7 @@ setTimeout(go,1800)})();
     return `<article class="card" data-id="${t.id}" style="--lc:${COL[lk(t)]}"><form class="edit" data-save="${t.id}">
       <input name="title" value="${esc(t.title)}" aria-label="${l.title}" required>
       <div class="g">
-        <label>${l.project}${pick('project',projects(),t.project,null,l.project,1)}${phSel(t.project,phOf(t))}<input name="tags" data-tgw${t.project||(t.tags||[]).length?'':' class="tgh"'} value="${esc((t.tags||[]).join(', '))}" placeholder="${l.tags}" aria-label="${l.tags}" autocomplete="off"><div class="tgs" data-tgs>${tgsHtml(t.project,t.tags)}</div></label>
+        <label>${l.project}${pick('project',projects(),t.project,null,l.project)}${phSel(t.project,phOf(t))}<input name="tags" data-tgw${t.project||(t.tags||[]).length?'':' class="tgh"'} value="${esc((t.tags||[]).join(', '))}" placeholder="${l.tags}" aria-label="${l.tags}" autocomplete="off"><div class="tgs" data-tgs>${tgsHtml(t.project,t.tags)}</div></label>
         <label>${l.type}${pick('type',typeList(),t.type,x=>l.types[x]||x,l.type)}</label>
         <div class="w3 dr"><div class="lb"><span>${l.start}</span><span class="stl"><button type="button" class="stb${t.start?' on':''}" data-stb title="${l.start}" aria-label="${l.start}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><em class="stv">${t.start?esc(t.start.slice(5,10).split('-').reverse().join('/')+'/'+t.start.slice(0,4)):'—'}</em></button><input class="sti" name="start" type="date" value="${dv(t.start)}" tabindex="-1" aria-label="${l.start}"></span></div><div class="lb"><span>${l.repeat}</span>${repPick(t.repeat)}</div></div>
         <div class="w3 lb">${l.deadline}${dlq(t.deadline||'')}</div>
@@ -2511,7 +2511,7 @@ setTimeout(go,1800)})();
     return ex.map(x=>chip(x,1)).concat(a.map(x=>chip(x,1)),b.map(x=>chip(x,0))).join('')};
   const tgRefresh=f=>{const box=f&&f.querySelector('[data-tgs]');if(!box||!f.tags)return;const h=tgsHtml(pv(f,'project'),tgParse(f.tags.value));if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}};
   const allTags=()=>mord([...new Set(tasks.flatMap(x=>x.tags||[]))].sort(),'tg:');
-  const pv=(f,n)=>f[n].value==='__new'?f[n+'_new'].value.trim():f[n].value;
+  const pv=(f,n)=>{if(f[n].value!=='__new')return f[n].value;const v=f[n+'_new'].value.trim();if(n!=='project')return v;const c=v.replace(/\s*,\s*/g,' ').trim();return projects().find(x=>x.toLowerCase()===c.toLowerCase())||c};
   /* deadline: Today · Tomorrow · clock (date + time picker); click a lit button again to clear */
   const CLK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
   function dlLabel(v){if(!v)return '';const d=pd(v);return `${d.getDate()}/${d.getMonth()+1}${hasT(v)?' '+v.slice(11,16):''}`}
@@ -2525,7 +2525,7 @@ setTimeout(go,1800)})();
       <input name="title" placeholder="${l.newTask}" aria-label="${l.title}" required>
       <textarea name="note" class="anote" rows="1" placeholder="${l.note}" aria-label="${l.note}"></textarea>
       <input type="hidden" name="thumb" value=""><div class="atb" data-abx>${attBoxIn('')}</div>
-      <div class="stp s1"><div><div class="pjc">${pick('type',typeList(),'',x=>l.types[x]||x,l.type,0,q?l.type:'')}${pick('project',projects().filter(p=>pjStat(p)!=='done'),'',null,l.project,1,q?l.project:'')}${q?`<span class="pick"><select name="lv" aria-label="${ui.lang==='vi'?'Mức':'Level'}"><option value="">${ui.lang==='vi'?'Mức':'Level'}</option>${['P1','P2','P3','P4'].map(x=>`<option value="${x}">${x}</option>`).join('')}</select></span>`:''}${phSel('','')}<input name="tags" data-tgw class="tgh" placeholder="${l.tags}" autocomplete="off"><div class="tgs" data-tgs>${tgsHtml('',[])}</div></div></div></div>
+      <div class="stp s1"><div><div class="pjc">${pick('type',typeList(),'',x=>l.types[x]||x,l.type,0,q?l.type:'')}${pick('project',projects().filter(p=>pjStat(p)!=='done'),'',null,l.project,0,q?l.project:'')}${q?`<span class="pick"><select name="lv" aria-label="${ui.lang==='vi'?'Mức':'Level'}"><option value="">${ui.lang==='vi'?'Mức':'Level'}</option>${['P1','P2','P3','P4'].map(x=>`<option value="${x}">${x}</option>`).join('')}</select></span>`:''}${phSel('','')}<input name="tags" data-tgw class="tgh" placeholder="${l.tags}" autocomplete="off"><div class="tgs" data-tgs>${tgsHtml('',[])}</div></div></div></div>
       <div class="stp s2"><div><span class="dlq"><input type="hidden" name="deadline" value=""><button type="button" class="qd" data-dq="0" aria-pressed="false">${l.qToday}</button><button type="button" class="qd" data-dq="1" aria-pressed="false">${l.qTmr}</button><button type="button" class="qd" data-cu aria-pressed="false" aria-label="${l.deadline}">${CLK}<span></span></button></span></div></div>
       <div class="stp s3"><div><span class="acust"><input type="date" data-adate aria-label="${l.deadline}"><button type="button" class="tmb" data-atb title="HH:MM">${CLK}<span>--:--</span></button><input type="time" data-atime aria-label="time" hidden></span></div></div>
       <div class="stp s4"><div><div class="rsz rpt-row"><label class="rpl">${l.repeat}</label>${repPick('')}${szOn()?szPick('',null):''}</div>${repOpts('')}<button class="btn pri" type="submit">${l.addBtn}</button></div></div></form>`;
@@ -2540,7 +2540,7 @@ setTimeout(go,1800)})();
   const repVal=f=>!f.repon.checked?'Một lần':f.repeat.value==='custom'?`Mỗi ${Math.min(365,Math.max(1,+f.repn.value||1))} ngày`:f.repeat.value;
   /* v0.85a: in the new-task form, picking a Type keeps only that Type's projects in the Project list (empty Type = all) */
   document.addEventListener('change',e=>{const x=e.target,f=x&&x.form;if(!f||f.id!=='addf'||x.name!=='type'||!f.project)return;const ty=x.value==='__new'?'':x.value,ps=projects().filter(p=>pjStat(p)!=='done'&&(!ty||pjTy(p)===ty)),cur=f.project.value;
-    f.project.innerHTML=`<option value="">—</option>`+ps.map(p=>`<option value="${esc(p)}"${p===cur?' selected':''}>${esc(p)}</option>`).join('');if(!ps.includes(cur)){f.project.value='';f.project.dispatchEvent(new Event('change',{bubbles:true}))}});
+    f.project.innerHTML=`<option value="">—</option>`+ps.map(p=>`<option value="${esc(p)}"${p===cur?' selected':''}>${esc(p)}</option>`).join('')+`<option value="__new">${L().addNew}</option>`;if(cur==='__new')f.project.value=cur;else if(!ps.includes(cur)){f.project.value='';f.project.dispatchEvent(new Event('change',{bubbles:true}))}});
   document.addEventListener('change',e=>{const x=e.target;if(x&&x.name==='project'&&x.form&&x.form.type){const ty=pjM(x.value).ty;if(ty&&[...x.form.type.options].some(o=>o.value===ty))x.form.type.value=ty}});
   let renaming='';
   const pjSt=p=>{const a=tasks.filter(t=>t.project===p&&!waiting(t)),dn=a.filter(t=>lk(t)==='D').length,op=a.filter(t=>lk(t)!=='D');return {tot:a.length,dn,late:op.filter(isLate).length,tod:op.filter(QF.tod).length,left:op.length,pc:a.length?Math.round(dn/a.length*100):0}};
