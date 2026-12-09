@@ -987,7 +987,7 @@ body[data-md="project"] #top,body[data-md="today"] #top,body[data-md="routine"] 
 .phx,.pjm.phf{border:0;background:none;padding:0;cursor:pointer;font:10px var(--mono);color:var(--mut)}.phx{width:12px;flex:none;text-align:center}.pjm.phf{text-align:left}.pjm.phf:hover,.phx:hover{color:var(--tx)}.pjm.phf[aria-pressed=true]{color:var(--tx);text-decoration:underline;text-underline-offset:3px}.pjm.phf.lt{color:var(--p1)}.rrow.pht{padding-left:30px;opacity:.85}.rrow.pht.dn{opacity:.5}.tlm{display:inline-block;position:relative;width:64px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--mut) 25%,transparent);flex:none;margin:0 2px}.tlm b{position:absolute;top:0;height:100%;border-radius:2px;background:var(--pu)}.tlm b.ok{background:var(--ok)}.tlm b.lt{background:var(--p1)}.tlm u{position:absolute;top:-3px;width:1px;height:10px;background:var(--tx);opacity:.7}
 .pjg{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;max-width:100%}
 /* v0.98w: project name 12px (v1.3.6), meta back to 10px (x2 was too big) */.pjblk .stat[data-pjs]{font-size:12px}
-.pjblk .pjsep[data-pjc]{cursor:pointer;user-select:none}.pjblk .pjsep[data-pjc]::after{content:" ▾"}.pjblk .pjsep[data-pjc][aria-expanded=false]::after{content:" ▸"}
+.pjblk .pjsep[data-pjty]{cursor:pointer;user-select:none}.pjblk .pjsep[data-pjty]:hover,.pjblk .pjsep[data-pjty][aria-pressed=true]{color:var(--th)}.pjblk .pjsep[data-pjty][aria-pressed=true]::after{content:' ●'}.pjblk .pjsep[data-pjc]{cursor:pointer;user-select:none}.pjblk .pjsep[data-pjc]::after{content:" ▾"}.pjblk .pjsep[data-pjc][aria-expanded=false]::after{content:" ▸"}
 @media (max-width:760px){
 .pjv{padding:0 4px}
 .pjtl .tlw{max-height:none;overflow:visible}.pjtl .tlg{min-width:0}.pjtl .th0,.pjtl .tlbg,.pjtl .tt,.pjtl .tlc{display:none!important}
@@ -1191,7 +1191,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.33',VDATE='08.12.2026';
+  const VERSION='v1.3.34',VDATE='09.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2356,7 +2356,7 @@ setTimeout(go,1800)})();
   const arch=t=>!archOk&&!!t.project&&t.project!==filter&&(META.pj[t.project]||{}).st==='done';
   const vis=t=>sqOn()?hit(t):!waiting(t)&&!arch(t);
   /* v0.83: Project | Kanban. md = the mode switched to on this visit ('' → the default chosen in CUSTOM, kept per device) */
-  let md='',pjSel=null;const phX=new Set();
+  let md='',pjSel=null,pjTyS='';const phX=new Set();
   const curMd=()=>md||(ui.dm==='project'?'project':'kanban');
   const qfOk=t=>vis(t)&&(!qf||(qf.startsWith('ty:')?lk(t)!=='D'&&(t.type||'')===qf.slice(3):qf.startsWith('tg:')?lk(t)!=='D'&&(t.tags||[]).includes(qf.slice(3)):QF[qf](t)));
   /* '\u0000' = tasks without a project, listed last. The Filter's project choice and this list are the same selection */
@@ -2378,7 +2378,7 @@ setTimeout(go,1800)})();
     const nm=p=>p===NOPJ?(vi?'Việc lẻ':'Loose tasks'):p,tyNm=g=>g?(l.types[g]||g):(vi?'Chưa có loại':'No type');
     const stat=p=>{if(p!==NOPJ)return pjSt(p);const a=tasks.filter(t=>!t.project&&!waiting(t)),op=a.filter(t=>lk(t)!=='D'),dn=a.length-op.length;return {tot:a.length,dn,late:op.filter(isLate).length,tod:op.filter(QF.tod).length,left:op.length,pc:a.length?Math.round(dn/a.length*100):0}};
     /* v0.90: the list IS the Filter's project block (pjBlock, as in Kanban); then "Chưa có dự án" and Archive (folded unless opened) */
-    const ep=edK.startsWith('pj:')?edK.slice(3):'',cur=qf.startsWith('ty:')?qf.slice(3):'',on=p=>p===sel;
+    const ep=edK.startsWith('pj:')?edK.slice(3):'',cur=qf.startsWith('ty:')?qf.slice(3):'',on=p=>!pjTyS&&p===sel;
     const arc=names.filter(p=>p!==NOPJ&&pjStat(p)==='done');
     let list=pjBlock(names.filter(p=>p!==NOPJ&&pjStat(p)!=='done'),'data-pjs',on);
     if(names.includes(NOPJ)){const r=stat(NOPJ);list+=pjSep(vi?'Chưa có dự án':'No project')+`<span class="rrow">${stBtn('pj',1,`${nm(NOPJ)} · ${r.dn}/${r.tot} · ${r.pc}%`,'var(--pu)',`data-pjs="${esc(NOPJ)}" aria-pressed="${on(NOPJ)}"`,`;--pg:${r.pc}%`)}${pgBar(r.pc,null)}</span>`}
@@ -2403,7 +2403,13 @@ setTimeout(go,1800)})();
       const top=no?'':[tyNm(pjTy(sel)),kd,sx&&sx!=='proc'?(pjSS().find(x=>x[0]===sx)||[])[1]:''].filter(Boolean).join(' · ');
       hd=`<div class="pjhd">${top?`<span class="pjty">${esc(top)}</span>`:''}<b>${esc(nm(sel))}</b><div class="stats pjst">${sts}</div></div>`}
     /* v0.90: block on top in the Filter drawer's own wrapper (.fbd.open › .fbi) so it looks exactly like Kanban; the open project underneath */
-    return `<div class="pjv"><h3 class="pjovh">Overview</h3><nav class="fbd open pjblk" aria-label="Project"><div class="fbi"><div class="tgrow opn">${list}</div></div></nav><div class="pjmain">${viewTl({head:hd,p:sel,rows:open.concat(dn),hot})}</div></div>`}finally{archOk=false}}
+    /* v1.3.34: a Type chosen in the list → its projects and all their tasks, project by project */
+    let tv=null;if(pjTyS){const ps=names.filter(q=>q!==NOPJ&&pjTy(q)===pjTyS&&pjStat(q)!=='done'),op=[],dd=[];
+      ps.forEach(q=>{const x=of(q);op.push(...x.filter(t=>lk(t)!=='D').sort((u,v)=>hot(u)-hot(v)||RANK[lk(u)]-RANK[lk(v)]||cmp(u,v)));dd.push(...x.filter(t=>lk(t)==='D').sort((u,v)=>String(v.deadline||'').localeCompare(String(u.deadline||''))))});
+      const lt=op.filter(isLate).length,td=op.filter(QF.tod).length,N=op.length+dd.length,P=N?Math.round(dd.length/N*100):0,
+        sp=(k,n,txt,c)=>`<span class="stat${n?'':' zero'}" style="--sc:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${QIC[k]}</svg><span class="tx">${txt}</span></span>`;
+      tv={rows:op.concat(dd),hd:`<div class="pjhd"><span class="pjty">${vi?'Loại':'Type'} · ${ps.length} ${vi?'dự án':ps.length===1?'project':'projects'}: ${esc(ps.join(', '))}</span><b>${esc(tyNm(pjTyS))}</b><div class="stats pjst">${sp('late',lt,l.late(lt),'var(--p1)')}${sp('tod',td,vi?td+' hôm nay':td+' today','var(--rem)')}${sp('done',dd.length,`${dd.length}/${N} ${vi?'xong':'done'} · ${P}%`,'var(--ok)')}</div></div>`}}
+    return `<div class="pjv"><h3 class="pjovh">Overview</h3><nav class="fbd open pjblk" aria-label="Project"><div class="fbi"><div class="tgrow opn">${list}</div></div></nav><div class="pjmain">${tv?viewTl({head:tv.hd,p:undefined,rows:tv.rows,hot}):viewTl({head:hd,p:sel,rows:open.concat(dn),hot})}</div></div>`}finally{archOk=false}}
   const shown=()=>tasks.filter(t=>vis(t)&&(!filter||t.project===filter)&&(!qf||(qf.startsWith('ty:')?lk(t)!=='D'&&(t.type||'')===qf.slice(3):qf.startsWith('tg:')?lk(t)!=='D'&&(t.tags||[]).includes(qf.slice(3)):QF[qf](t))));
   /* per-board order (P1-P4): by deadline or by size, direction flips with the arrow; untouched boards keep the manual / default order */
   const ordF=k=>{const st=(ui.lord||{})[k];if(!st)return cmpO;const dir=st.dir<0?-1:1,dl=t=>{const n=left(t.deadline);return n===null?null:n};
@@ -2582,7 +2588,7 @@ setTimeout(go,1800)})();
   function pjBlock(ps,at,on){const l=L(),vi=ui.lang==='vi',cur=qf.startsWith('ty:')?qf.slice(3):'',pri=(ORD.pj||'pri')==='pri';
     if(pri&&cur)ps=ps.slice().sort((a,b)=>(pjTy(b)===cur)-(pjTy(a)===cur));
     let last,o=`<span class="tools">${ordLab('pj')}<button type="button" class="ordb" data-ed="pj:+">+ ${l.project}</button></span>`+(edK==='pj:+'?pjEdit('+',cur):'');
-    ps.forEach(p=>{const g=pjTy(p);if(pri&&g!==last)o+=pjSep(g?(l.types[g]||g):(vi?'Chưa phân loại':'No type'),last===undefined);last=g;o+=edK==='pj:'+p?pjEdit(p,cur):pjRow(p,at,on(p))});return o}
+    ps.forEach(p=>{const g=pjTy(p);if(pri&&g!==last)o+=pjSep(g?(l.types[g]||g):(vi?'Chưa phân loại':'No type'),last===undefined,at==='data-pjs'&&g?` data-pjty="${esc(g)}" role="button" tabindex="0" aria-pressed="${pjTyS===g}" title="${vi?'Xem các dự án và việc của loại này':'Show this type\'s projects and tasks'}"`:'');last=g;o+=edK==='pj:'+p?pjEdit(p,cur):pjRow(p,at,on(p))});return o}
   function bar(){
     const l=L(),pmd=curMd()==='project',open=tasks.filter(t=>lk(t)!=='D'&&!waiting(t));
     const late=open.filter(isLate).length,tod=open.filter(QF.tod).length,wk=open.filter(QF.wk).length;
@@ -2691,7 +2697,7 @@ setTimeout(go,1800)})();
   /* v0.90: double-click a project's thẻ lọc in the Kanban Filter = open that project in Project mode. The single click (filter) waits 280 ms for a
      second click; a slower double-click, whose 2nd click comes after the block closed, is caught before it reaches whatever is under the pointer now */
   let pjClk=null,pjGoT=0;
-  function pjGo(p){if(pjClk)clearTimeout(pjClk.tm);pjClk=null;pjGoT=Date.now();md='project';NAV.push('project');pjSel=p;if(filter)filter=p;openG='';adding=false;addLv='';editing=null;edK='';delK='';relayout();pjShow()}
+  function pjGo(p){if(pjClk)clearTimeout(pjClk.tm);pjClk=null;pjGoT=Date.now();md='project';NAV.push('project');pjTyS='';pjSel=p;if(filter)filter=p;openG='';adding=false;addLv='';editing=null;edK='';delK='';relayout();pjShow()}
   document.addEventListener('click',e=>{if(!pjClk||!pjClk.done||e.detail<2||Date.now()-pjClk.t>650||curMd()==='project')return;e.preventDefault();e.stopPropagation();pjGo(pjClk.p)},true);
   document.addEventListener('dblclick',e=>{if(Date.now()-pjGoT<500){e.preventDefault();e.stopPropagation()}},true);
   /* search box at the top of the Project list (same search as the Filter); keeps focus across re-renders, waits for IME composition */
@@ -2702,9 +2708,12 @@ setTimeout(go,1800)})();
   document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.key.toLowerCase()!=='f')return;const a=document.activeElement||{};if(/^(TEXTAREA|SELECT)$/.test(a.tagName)||a.tagName==='INPUT'&&!/^(sq|sqp)$/.test(a.id))return;
     if(focusOn)setFocus(false);e.preventDefault();const go=()=>{const q=curMd()==='project'?null:$('#sq');if(q){q.focus();q.select()}};
     if(curMd()!=='project'){const g=$('#fgl');if(g&&!fOpen){g.click();setTimeout(go,60);return}}go()});
+  const tyTog=b=>{pjTyS=pjTyS===b.dataset.pjty?'':b.dataset.pjty;editing=null;render();if(pjTyS)pjShow()};
+  $('#view').addEventListener('click',e=>{const b=curMd()==='project'&&e.target.closest&&e.target.closest('.pjblk [data-pjty]');if(b)tyTog(b)});
+  $('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest&&e.target.closest('.pjblk [data-pjty]');if(!b)return;e.preventDefault();tyTog(b)});
   $('#view').addEventListener('click',e=>{const h=curMd()==='project'&&e.target.closest&&e.target.closest('.pjblk [data-pjc]');if(!h)return;pjFoldT(h.dataset.pjc);render()});
   $('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const h=e.target.closest&&e.target.closest('.pjblk [data-pjc]');if(!h)return;e.preventDefault();pjFoldT(h.dataset.pjc);render()});
-  $('#view').addEventListener('click',e=>{if(curMd()!=='project'||edClick(e))return;const q=e.target.closest('.pjhd [data-qf]');if(q){qf=qf===q.dataset.qf?'':q.dataset.qf;render();return}const px=e.target.closest('[data-phx]');if(px){const k=px.dataset.phx,p=decodeURIComponent(k).split('\u0001')[0],other=!!px.closest('.pjblk')&&(filter||pjSel)!==p&&!px.closest('.pjg').querySelector('[data-pjs][aria-pressed=true]');if(other){phX.add(k);pjSel=p;if(filter)filter=p}else phX.has(k)?phX.delete(k):phX.add(k);render();return}const b=e.target.closest('[data-pjs]');if(!b)return;pjSel=b.dataset.pjs==='\ufffd'?NOPJ:b.dataset.pjs;if(filter)filter=pjSel===NOPJ?'':pjSel;editing=null;if(edK.startsWith('pj:')){edK='';delK=''}render();pjShow()});
+  $('#view').addEventListener('click',e=>{if(curMd()!=='project'||edClick(e))return;const q=e.target.closest('.pjhd [data-qf]');if(q){qf=qf===q.dataset.qf?'':q.dataset.qf;render();return}const px=e.target.closest('[data-phx]');if(px){const k=px.dataset.phx,p=decodeURIComponent(k).split('\u0001')[0],other=!!px.closest('.pjblk')&&(filter||pjSel)!==p&&!px.closest('.pjg').querySelector('[data-pjs][aria-pressed=true]');if(other){phX.add(k);pjTyS='';pjSel=p;if(filter)filter=p}else phX.has(k)?phX.delete(k):phX.add(k);render();return}const b=e.target.closest('[data-pjs]');if(!b)return;pjTyS='';pjSel=b.dataset.pjs==='\ufffd'?NOPJ:b.dataset.pjs;if(filter)filter=pjSel===NOPJ?'':pjSel;editing=null;if(edK.startsWith('pj:')){edK='';delK=''}render();pjShow()});
   $('#colsel').addEventListener('click',e=>{const b=e.target.closest('[data-cols]');if(!b||+b.dataset.cols===ui.cols)return;const nc=+b.dataset.cols,dn=$('#donew'),tw=$('#tlw');if(innerWidth<=760||matchMedia('(prefers-reduced-motion: reduce)').matches){ui.cols=nc;relayout();return}dn.classList.remove('inL');tw.classList.remove('inR');dn.classList.add('fo');tw.classList.add('fo');setTimeout(()=>{ui.cols=nc;relayout();dn.classList.remove('fo');tw.classList.remove('fo');if(nc>=4){void dn.offsetWidth;dn.classList.add('inL');tw.classList.add('inR');setTimeout(()=>{dn.classList.remove('inL');tw.classList.remove('inR')},600)}},230)});
   {const sp=$('#dsp'),rc=$('#rcol');let on=false;
    sp.addEventListener('pointerdown',e=>{on=true;sp.classList.add('drag');sp.setPointerCapture(e.pointerId);e.preventDefault()});
