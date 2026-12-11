@@ -1191,7 +1191,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.34',VDATE='09.12.2026';
+  const VERSION='v1.3.35',VDATE='11.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2202,7 +2202,14 @@ setTimeout(go,1800)})();
     if(a==='later')rvSkip.add(p);else if(a==='done')m.st='done';else if(a==='maint'){m.st='maint';m.d=addD(t0,30)}else if(a==='ext'){const v=b.querySelector('[data-rvd]').value;if(!v||v<=t0){toast(ui.lang==='vi'?'Chọn ngày sau hôm nay':'Pick a date after today');return}m.d=v}
     if(a!=='later')metaSave();b.dataset.p='';render()});
   const pgBar=(pc,sp)=>{/* one line only = today: drawn just on the bar whose dates contain today (a shared boundary day belongs to the phase that ends) */const td=iso(day0()),pa=sp&&td>sp.s&&td<=sp.e?pace(sp.s,sp.e):null;return `<i class="pgb${behind(pc,sp)?' lt':''}"><b style="width:${pc}%"></b>${pa!==null?`<u style="left:${pa}%"></u>`:''}</i>`};
-  const phSel=(p,cur)=>{const a=phList(p),vi=ui.lang==='vi';return `<select name="phase" data-phs aria-label="${vi?'Đợt':'Phase'}"${a.length?'':' hidden'}><option value="">${vi?'— đợt —':'— phase —'}</option>${a.map(x=>`<option value="${esc(x.n)}"${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}</select>`};
+  /* v1.3.35: the phase box shows for every project that is set (not Recurring); "+ add" makes a phase on the spot and turns the project into a phase project (old kind kept in k0) */
+  const phShow=p=>!!p&&(pjM(p).kind||'')!=='rep';
+  const phSel=(p,cur)=>{const a=phList(p),vi=ui.lang==='vi';return `<select name="phase" data-phs aria-label="${vi?'Đợt':'Phase'}"${phShow(p)?'':' hidden'}><option value="">${vi?'— đợt —':'— phase —'}</option>${a.map(x=>`<option value="${esc(x.n)}"${x.n===cur?' selected':''}>${esc(x.n)}</option>`).join('')}<option value="__new">${L().addNew}</option></select><input name="phase_new" maxlength="60" placeholder="${vi?'Tên đợt':'Phase name'}" aria-label="${vi?'Tên đợt':'Phase name'}" hidden>`};
+  function phVal(f,p){if(!f.phase||f.phase.hidden||!p)return '';const v=f.phase.value;if(v!=='__new')return v;const n=(f.phase_new?f.phase_new.value:'').replace(/[|\n]/g,' ').trim().slice(0,60);if(!n)return '';
+    const m=META.pj[p]||(META.pj[p]={ty:pjTy(p),st:pjStat(p),d:''}),ex=(m.ph||[]).find(x=>x.n.toLowerCase()===n.toLowerCase());if(ex)return ex.n;
+    if(m.kind!=='ph'){m.k0=m.kind||'';m.kind='ph'}m.ph=(m.ph||[]).concat([{n}]);
+    if(META.lo){let i=-1;META.lo.forEach((y,j)=>{if(y.split('\u0001')[0]===p)i=j});if(i>=0)META.lo.splice(i+1,0,p+'\u0001'+n)}
+    metaSave();return n}
   const pjTy=p=>{const m=pjM(p);if(m.ty)return m.ty;const c={};tasks.forEach(t=>{if(t.project===p&&t.type)c[t.type]=(c[t.type]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''};
   const pjStat=p=>pjM(p).st||(tasks.some(t=>t.project===p)?'proc':'soon');
   const tgGrp=x=>META.tg[x]!==undefined?META.tg[x]:(TGD[x]||'');
@@ -2773,7 +2780,7 @@ setTimeout(go,1800)})();
     if(f.id==='addf'){
       const d={title:f.title.value.trim(),project:(pv(f,'project')&&touch('pj:'+pv(f,'project')),pv(f,'project')),type:tyOf(f),deadline:f.deadline.value||'',tags:tgParse(f.tags.value),note:f.note.value.trim()};const man=f.szm?f.szm.value:'';if(man)d.size=man;if(f.repon.checked)d.repeat=repVal(f);{const u=thArr(f.thumb.value).join(' ');if(u)d.thumb=u}
       if(!d.title||!f.querySelector('.s4.on'))return;d.level=LV[f.lv&&f.lv.value?f.lv.value:(ui.ly===2&&addLv)?addLv:suggest(d)];
-      const btn=f.querySelector('[type=submit]');btn.disabled=true;const phv=f.phase&&!f.phase.hidden?f.phase.value:'';
+      const btn=f.querySelector('[type=submit]');btn.disabled=true;const phv=phVal(f,d.project);
       api('POST',d).then(j=>{tasks.push(j.task);if(phv)setPh(j.task.id,phv);if(man)setSz(j.task.id,man);btn.disabled=false;render();$('#addf [name=title]')?.focus();toast(L().savedN)})
         .catch(er=>{btn.disabled=false;toast(L().fail(er.message))});
       return;
@@ -2782,15 +2789,16 @@ setTimeout(go,1800)})();
       const t=tasks.find(x=>x.id===f.dataset.save);if(!t)return;
       const rv=repVal(f);
       const d={title:f.title.value.trim(),project:(touch('pj:'+pv(f,'project')),pv(f,'project')),type:tyOf(f),start:f.start.value||'',deadline:f.deadline.value||'',tags:tgParse(f.tags.value),repeat:rv,note:f.note.value.trim(),thumb:thArr(f.thumb.value).join(' '),subs:subS(sbSync(f))};if(f.szm){setSz(t.id,f.szm.value);if(f.szm.value)d.size=f.szm.value}
-      setPh(t.id,f.phase&&!f.phase.hidden?f.phase.value:'');editing=null;confirmDel=null;const o=Object.assign({},d);delete o.prevLevel;delete o.currentRepeat;patch(t,d,o).then(()=>toast(L().savedN));
+      setPh(t.id,phVal(f,d.project));editing=null;confirmDel=null;const o=Object.assign({},d);delete o.prevLevel;delete o.currentRepeat;patch(t,d,o).then(()=>toast(L().savedN));
     }
   });
   const aSet=f=>{const dt=f.querySelector('[data-adate]').value,tm=f.querySelector('[data-atime]').value;f.deadline.value=dt?dt+(tm?'T'+tm:''):'';const sp=f.querySelector('[data-cu] span');if(sp)sp.textContent=dt?dlLabel(f.deadline.value):'';f.querySelectorAll('.dlq .qd')[0].setAttribute('aria-pressed','false');f.querySelectorAll('.dlq .qd')[1].setAttribute('aria-pressed','false')};
   zone.addEventListener('change',e=>{const f=e.target.form;if(f&&f.id==='addf'&&(e.target.matches('[data-adate],[data-atime]'))){aSet(f);addSteps(f)}});
   zone.addEventListener('input',e=>{const f=e.target.form;if(f&&f.id==='addf'&&e.target.matches('[data-adate],[data-atime]')){aSet(f);addSteps(f)}});
   zone.addEventListener('change',e=>{const d=e.target.dataset,f=e.target.form;if(!f)return;if(d.mv)move(d.mv,e.target.value);
+    if('phs' in d&&f.phase_new){f.phase_new.hidden=e.target.value!=='__new';if(!f.phase_new.hidden)f.phase_new.focus()}
     if('pick' in d){const i=f[e.target.name+'_new'];i.hidden=e.target.value!=='__new';if(!i.hidden)i.focus()}
-    if(e.target.name==='project'&&f.phase){const a=phList(e.target.value),vi=ui.lang==='vi';f.phase.innerHTML=`<option value="">${vi?'— đợt —':'— phase —'}</option>`+a.map(x=>`<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('');f.phase.hidden=!a.length}
+    if(e.target.name==='project'&&f.phase){const a=phList(e.target.value),vi=ui.lang==='vi';f.phase.innerHTML=`<option value="">${vi?'— đợt —':'— phase —'}</option>`+a.map(x=>`<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('')+`<option value="__new">${L().addNew}</option>`;f.phase.hidden=!phShow(e.target.value);if(f.phase_new){f.phase_new.hidden=true;f.phase_new.value=''}}
     if(e.target.name==='repon'){f.repeat.disabled=!e.target.checked;if(f.repn)f.repn.disabled=!e.target.checked;const on=e.target.checked,sl=f.repeat,ro=f.querySelector('.rpo');sl.hidden=!on;if(ro)ro.hidden=!(on&&sl.value==='custom')}
     if(e.target.name==='repeat'&&f.repn){f.querySelector('.rpo').hidden=e.target.value!=='custom'}});
   ['click','change','input'].forEach(ev=>zone.addEventListener(ev,e=>{const tf=e.target.closest&&e.target.closest('form.add,form.edit');if(tf)setTimeout(()=>{const w=tf.querySelector('[data-tgw]'),i=tf.querySelector('[name=tags]');if(w&&tf.project)w.classList.toggle('tgh',!pv(tf,'project')&&!(i&&i.value.trim()));tgRefresh(tf)},0)}));

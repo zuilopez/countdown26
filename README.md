@@ -296,3 +296,4 @@ v0.19 — Footer text, Done and Timeline form a dock pinned to the bottom of the
 - **v1.3.32** — Ô Project trong thẻ sửa và form thêm việc có thêm mục "thêm mới" (như ô Type). Tên trùng khác hoa/thường dùng lại project cũ; bỏ dấu phẩy (Notion không nhận).
 - **v1.3.33** — Today: thẻ ghim nằm khối "Đang ghim" trên cùng; thẻ trùng deadline kéo đổi chỗ được (lưu trên máy này, `ctd_tdord_v1`; không ghi Notion).
 - **v1.3.34** — Project: bấm tên Type trong danh sách → phần dưới hiện các dự án của Type đó và mọi việc của chúng (`pjTyS`, `data-pjty`); bấm lại hoặc chọn một dự án để về như cũ.
+- **v1.3.35** — Thẻ (sửa + thêm việc): ô Đợt (Phase) luôn hiện khi đã chọn dự án (trừ kiểu Recurring) kèm "Thêm mới…" tạo đợt ngay tại chỗ (dự án tự chuyển sang kiểu có đợt, kiểu cũ giữ ở `k0`); đổi dự án thì đợt cũ bỏ (`phVal`, `phShow`).
