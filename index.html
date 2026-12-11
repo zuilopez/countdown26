@@ -421,6 +421,8 @@ body.mica .pnl,body.mica .card,body.mica .bar .btn:not(.pri){background:color-mi
 .card{position:relative}
 /* size mark: tab aligned with the checkbox, 1/2/3/4 lines run down the left edge */
 .card.late{filter:brightness(.6) saturate(.5)}
+.card.lw{box-shadow:inset 4px 0 0 var(--lw)}.lwt{font:700 10px var(--mono);color:var(--lw);margin-left:8px;white-space:nowrap}
+#lwf{position:fixed;left:50%;top:38px;transform:translateX(-50%);z-index:80;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:min(94vw,760px);padding:10px 14px;background:var(--bg);color:var(--tx);border:1px solid #9B5DE5;border-radius:var(--ocr,12px);font:12px var(--mono);box-shadow:0 0 0 1px #9B5DE5,0 6px 30px rgba(155,93,229,.35)}#lwf b{color:#9B5DE5;text-transform:uppercase;letter-spacing:.06em}#lwf span{color:var(--mut)}#lwf em{color:var(--tx);font-style:normal}#lwf .rvx{display:flex;gap:4px;align-items:center}#lwf button,#lwf input{font:12px var(--mono);background:var(--inp);color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 25%,transparent);border-radius:5px;padding:3px 8px;cursor:pointer}#lwf button:hover{border-color:#9B5DE5}
 .card.late:hover{filter:brightness(.85) saturate(.8)}
 .tr .t{flex:1;min-width:0}
 .ck{border-radius:min(calc(var(--ocr,12px)*.5),7px)}
@@ -818,6 +820,7 @@ body[data-ly="2"] .ph:hover .lxb,body[data-ly="2"] .lxb:focus-visible,body.lxon 
 .lxb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 body.lxon .quad .lane.lxh{display:none}body.lxon .quad{grid-template-columns:minmax(0,1fr)!important}body.lxon .quad .lane .list{max-height:none!important}
 
+.tpa{position:relative;z-index:3;margin-bottom:22px;display:flex;flex-direction:column;align-items:center;gap:6px}.tpb{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:0;background:transparent;color:var(--th);font:600 12px var(--mono);cursor:pointer;opacity:.75;transition:opacity .2s}.tpb:hover,.tpb[aria-pressed=true]{opacity:1;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--th) 70%,transparent))}.tpb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:transform .2s}.tpb[aria-pressed=true] svg{transform:rotate(45deg)}.tpf{width:100%;max-width:640px}
 .fgl{display:block;position:relative;width:100%;height:24px;padding:0;margin:0;border:0;background:transparent;cursor:pointer;color:var(--th)}
 .fgl::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--th) 22%,var(--th) 78%,transparent);box-shadow:0 0 10px 1px color-mix(in srgb,var(--th) 50%,transparent)}
 .fgl::after{content:"";position:absolute;left:0;right:0;top:1px;height:var(--fgh,12px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);background:radial-gradient(ellipse 50% 100% at 50% 0,color-mix(in srgb,var(--th) var(--fgi,30%),transparent),transparent);pointer-events:none}
@@ -1099,7 +1102,7 @@ body.nvon #nvb{display:flex}
 #gdp b{font-size:15px}#gdp p{margin:4px 0 8px;color:var(--mut)}#gdp label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}#gdp input{margin:3px 0 0;accent-color:var(--th)}#gdp input:checked+span{color:var(--mut)}
 /* v1.3.7: one project per line. P = columns (name | phases with date + bar); Filter keeps its look, only the line break */
 .pjk{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
-.pjblk .pjg{flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:14px;width:min(1240px,100%);margin:0 auto;padding:5px 0}
+.pjblk .pjg{flex:0 0 100%;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:14px;width:100%;margin:0 auto;padding:5px 0}
 .pjblk .pjg>.rrow{flex:0 0 440px;justify-content:flex-start}
 .pjblk .pjg>.phs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px 14px}
 .pjblk .phs .rrow.phr{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:230px;padding:0;opacity:1}
@@ -1109,9 +1112,10 @@ body.nvon #nvb{display:flex}
 /* Project view (centred): name above the phases; one bar segment per phase */
 .pjblk .pjg{flex-direction:column;align-items:center;gap:5px;padding:8px 0}
 .pjblk .pjg>.rrow{flex:none;max-width:100%}
-.pjblk .pjg>.phs{flex:none;flex-wrap:nowrap;justify-content:center;gap:28px;max-width:100%}.pjblk .pjg>.phs:empty{display:none}
+.pjblk .pjg>.phs{flex:none;flex-wrap:wrap;justify-content:center;gap:8px 28px;width:100%;max-width:100%}.pjblk .pjg>.phs:empty{display:none}
 .pjblk .pjg:has(>.phs>.phr)>.rrow>.pgb{display:none}
-.pjblk .phs .rrow.phr{flex:0 1 230px;min-width:0}
+.pjblk .phs .rrow.phr{flex:1 1 200px;min-width:150px;max-width:320px}.pjblk .phs .pjm.phf>span:first-child,.pjblk .phs small.pjm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pjblk .phs small.pjm{display:block}.pjblk .phs .pjm.phf>span:last-child{flex:none;white-space:nowrap}
+.pjs{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 10px}.pjs input{width:min(360px,80%);font:12px var(--mono);background:var(--inp);color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 22%,transparent);border-radius:6px;padding:5px 9px}.pjs input:focus{outline:0;border-color:var(--th)}.pjs span{font:11px var(--mono);color:var(--mut)}
 /* v1.3.9: no dash mark before project names */.stat[data-pjs]>svg,.stat[data-pj]>svg{display:none}
 .card [data-rt]{cursor:pointer}
 .suball{display:inline-flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--mut);cursor:pointer;white-space:nowrap}.suball input{margin:0;accent-color:var(--th)}
@@ -1191,7 +1195,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.35',VDATE='11.12.2026';
+  const VERSION='v1.3.36',VDATE='11.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2201,6 +2205,29 @@ setTimeout(go,1800)})();
   document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#rvw [data-rv]');if(!x)return;const b=$('#rvw'),p=b.dataset.p.split('|')[0],m=META.pj[p];if(!m)return;const a=x.dataset.rv,t0=iso(day0());
     if(a==='later')rvSkip.add(p);else if(a==='done')m.st='done';else if(a==='maint'){m.st='maint';m.d=addD(t0,30)}else if(a==='ext'){const v=b.querySelector('[data-rvd]').value;if(!v||v<=t0){toast(ui.lang==='vi'?'Chọn ngày sau hôm nay':'Pick a date after today');return}m.d=v}
     if(a!=='later')metaSave();b.dataset.p='';render()});
+  /* v1.3.36 late warning: 1 day yellow, 2 orange, 3-6 red, 7+ purple = final warning (settle: cancel or move the date). Only cards with a Deadline; Done never warns */
+  const LWC=['','#F2C230','#F28C28','#E5484D','#9B5DE5'];
+  const lateD=t=>{if(!t.deadline||lk(t)==='D')return 0;const n=left(t.deadline);return n!==null&&n<0?-n:0};
+  const lateLv=t=>{const d=lateD(t);return d>=7?4:d>=3?3:d>0?d:0};
+  const lwSkip=new Set();
+  function lwAsk(){const vi=ui.lang==='vi',t0=iso(day0());let b=$('#lwf');
+    const off=!window.__ctdReady||quick||curMd()==='routine'||editing||(!pass&&!window.__gOut)||(!window.__gOut&&!metaReady);
+    const cs=off?[]:tasks.filter(t=>lateD(t)>=7&&!waiting(t)&&!lwSkip.has('c:'+t.id)).map(t=>({k:'c:'+t.id,n:t.title,d:lateD(t),pj:t.project||''}));
+    const ps=off?[]:Object.keys(META.pj).filter(p=>{const m=META.pj[p];return m.kind==='due'&&m.d&&m.st!=='done'&&m.st!=='maint'&&diffD(m.d,t0)>=7&&!lwSkip.has('p:'+p)}).map(p=>({k:'p:'+p,n:p,d:diffD(META.pj[p].d,t0),pj:'',isP:1}));
+    const it=ps.concat(cs)[0];
+    if(!it){if(b)b.remove();return}
+    if(!b){b=document.createElement('div');b.id='lwf';document.body.appendChild(b)}
+    const sig=it.k+'|'+it.d+'|'+ps.length+'|'+cs.length;if(b.dataset.s===sig)return;b.dataset.s=sig;b.dataset.k=it.k;
+    b.innerHTML=`<b>${vi?'Cảnh báo cuối':'Final warning'}</b><span>${it.isP?(vi?'dự án ':'project '):''}<em>${esc(it.n)}</em>${it.pj?' · '+esc(it.pj):''} — ${vi?'trễ '+it.d+' ngày':it.d+' days late'}${ps.length+cs.length>1?' · +'+(ps.length+cs.length-1):''}</span><button type="button" data-lw="cancel">${vi?'Huỷ':'Cancel'}</button><span class="rvx"><input type="date" data-lwd value="${addD(t0,3)}" aria-label="${vi?'Hạn mới':'New date'}"><button type="button" data-lw="move">${vi?'Dời hạn':'Move date'}</button></span><button type="button" data-lw="later">${vi?'Để sau':'Later'}</button>`}
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#lwf [data-lw]');if(!x)return;const b=$('#lwf'),k=b.dataset.k,a=x.dataset.lw,t0=iso(day0()),vi=ui.lang==='vi',id=k.slice(2);
+    if(a==='later'){lwSkip.add(k);b.dataset.s='';lwAsk();return}
+    const nv=b.querySelector('[data-lwd]').value;
+    if(a==='move'&&(!nv||nv<=t0)){toast(vi?'Chọn ngày sau hôm nay':'Pick a date after today');return}
+    b.dataset.s='';
+    if(k[0]==='p'){const m=META.pj[id];if(!m)return;if(a==='cancel')m.st='done';else m.d=nv;metaSave();render();toast(a==='cancel'?(vi?'Đã chuyển dự án vào Archive: ':'Project archived: ')+id:(vi?'Đã dời hạn dự án: ':'Project date moved: ')+id);return}
+    const t=tasks.find(y=>y.id===id);if(!t)return;
+    if(a==='move'){patch(t,{deadline:nv},{deadline:nv}).then(()=>toast(vi?'Đã dời hạn':'Date moved'));return}
+    const nt=(t.note?t.note+'\n':'')+(vi?'Đã huỷ ':'Cancelled ')+t0;patch(t,{note:nt},{note:nt}).then(()=>move(t.id,LV.D)).then(()=>toast(vi?'Đã huỷ thẻ (chuyển vào Xong, không xoá)':'Card cancelled (moved to Done, not deleted)'))});
   const pgBar=(pc,sp)=>{/* one line only = today: drawn just on the bar whose dates contain today (a shared boundary day belongs to the phase that ends) */const td=iso(day0()),pa=sp&&td>sp.s&&td<=sp.e?pace(sp.s,sp.e):null;return `<i class="pgb${behind(pc,sp)?' lt':''}"><b style="width:${pc}%"></b>${pa!==null?`<u style="left:${pa}%"></u>`:''}</i>`};
   /* v1.3.35: the phase box shows for every project that is set (not Recurring); "+ add" makes a phase on the spot and turns the project into a phase project (old kind kept in k0) */
   const phShow=p=>!!p&&(pjM(p).kind||'')!=='rep';
@@ -2292,11 +2319,11 @@ setTimeout(go,1800)})();
     const tags=`${t.project?`<span class="chip pj" data-rt="project" data-rv="${esc(t.project)}" title="click = filter · 2× = rename">${esc(t.project)}</span>`:''}${t.type?`<span class="chip ty" data-rt="type" data-rv="${esc(t.type)}" title="click = filter · 2× = rename">${esc(l.types[t.type]||t.type)}</span>`:''}${(t.tags||[]).map(g=>`<span class="chip tg${qf==='tg:'+g?' on':''}">${esc(g)}</span>`).join('')}${rep}${(()=>{const r=rstat(t);return r&&r.n?`<span class="chip rh" title="history">${r.n}×${r.span>1?' · '+r.span+'d':''}</span>`:''})()}`;
     const dueB=t.deadline?(!done?latePick(t):due(t)):(!done?latePick(t):'');
     const sugB=showSug?`<button type="button" class="chip sug" data-sug="${t.id}" title="${l.sugT}">${l.sug(s)}</button>`:'';
-    return `<article class="card${done?' done':''}${isLate(t)?' late':''}" ${drag?'draggable="true"':''} data-id="${t.id}" ${szOn()?`data-sz="${effSize(t)}" title="SML bar ${effSize(t)}${szMan(t)?'':' · '+(ui.lang==='vi'?'tự động':'auto')}" `:''}style="--lc:${COL[k]}">
+    const lw=done?0:lateLv(t);return `<article class="card${done?' done':''}${isLate(t)?' late':''}${lw?' lw lw'+lw:''}" ${drag?'draggable="true"':''} data-id="${t.id}" ${szOn()?`data-sz="${effSize(t)}" title="SML bar ${effSize(t)}${szMan(t)?'':' · '+(ui.lang==='vi'?'tự động':'auto')}" `:''}style="--lc:${COL[k]}${lw?';--lw:'+LWC[lw]:''}">
       ${ims.length?`<img class="th" src="${esc(dispU(ims[0]))}" data-alt="${esc(ims.slice(1).map(dispU).join(' '))}" alt="" loading="lazy" draggable="false" onerror="ctdCv(this)">`:''}
       <div class="tr"><button type="button" class="ck" data-done="${t.id}" aria-pressed="${done}" title="${done?l.undone:l.markDone}" aria-label="${done?l.undone:l.markDone}">${CHK}</button>
         <div class="t">${esc(t.title)}</div>${done?'':`<button type="button" class="ed pinf${slotIds().includes(t.id)?' on':''}" data-focus="${t.id}" title="${l.fcs}" aria-label="${l.fcs}" aria-pressed="${slotIds().includes(t.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(40 12 12)"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.89A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g></svg></button>`}<span class="trr">${rem}${dueB}</span></div>
-      ${(t.deadline&&!done)||sugB?`<div class="cdr">${t.deadline&&!done?`<span class="ccd" data-cd="${esc(t.deadline)}" data-cdm="card">${cdHtml(t.deadline,'card')}</span>`:'<span></span>'}${sugB}</div>`:''}
+      ${(t.deadline&&!done)||sugB?`<div class="cdr">${t.deadline&&!done?`<span class="ccd" data-cd="${esc(t.deadline)}" data-cdm="card">${cdHtml(t.deadline,'card')}</span>${lw?`<span class="lwt">${ui.lang==='vi'?'Trễ '+lateD(t)+' ngày':lateD(t)+'d late'}</span>`:''}`:'<span></span>'}${sugB}</div>`:''}
       ${noteEd===t.id?`<textarea class="nte" data-nte="${t.id}" rows="2" draggable="false" placeholder="${l.note}" aria-label="${l.note}">${esc(t.note)}</textarea>`:t.note?`<div class="note${noteOpen.has(t.id)?' open':''}" data-note="${t.id}" title="Click to expand">${linkify(t.note)}</div>`:''}
       ${attOpen.has(t.id)?`<div class="atp atb" data-abx>${attBoxIn(t.thumb)}</div>`:''}
       ${(t.subs||t.moves>0)?(()=>{const mv=t.moves||0,mvl=mv>0?`<div class="mvl">${ui.lang==='vi'?'Dời hạn '+mv+' lần':'Deadline moved '+mv+'×'}</div>`:'',a=subP(t.subs).map((x,i)=>Object.assign(x,{i})),op=a.filter(x=>!x.d),dn=a.filter(x=>x.d).sort((x,y)=>(x.at||'~').localeCompare(y.at||'~')),o=logShut.has(t.id)===subsShut,row=x=>`<div class="sb${x.d?' dn':''}"><input type="checkbox" data-sub="${x.i}"${x.d?' checked':''}><span class="sbt" title="Double-click to edit">${esc(x.t)}</span>${x.d&&x.at?`<time>${subAt(x.at)}</time>`:''}</div>`;return `<div class="subs${o?' lg':''}">${op.map(row).join('')}${a.length||mv>0?`${dn.length?`<div class="sblg">${dn.map(row).join('')}</div>`:''}${mvl}<button type="button" class="clg" data-clg="${t.id}" aria-expanded="${o}" title="Log" aria-label="Log"><span>${a.length?dn.length+'/'+a.length:'↻'+mv}</span><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`:''}</div>`})():''}
@@ -2344,7 +2371,7 @@ setTimeout(go,1800)})();
     const mv=ds.reduce((a,t)=>a+(t.moves||0),0);return n||mv?`<span class="dst" title="${vi?'Xong đúng hạn / có hạn · số lần dời deadline':'Finished on time / with deadline · deadline moves'}">${vi?'đúng hạn':'on time'} <b>${ok}</b>/${n}${mv?' · '+(vi?'dời '+mv+' lần':'moved '+mv+'×'):''}</span>`:''}
   function lane(k,list,col){
     const [name,rule]=L().lv[k],nD=k==='D'?doneRows().length:list.length,shut=!!ui.closed[k]&&!(k==='D'&&qf==='done')&&!(sqOn()&&nD),
-      addOn=ui.ly===2&&adding&&addLv===k,addH=k==='D'?'':`<div class="lad">${addOn?addForm():''}<button type="button" class="ladb" data-ladd="${k}" aria-pressed="${addOn}" aria-label="${L().add}" title="${L().add}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+      addH='';
     return `<section class="pnl lane${shut?' shut':''}${col?' col':''}${k!=='D'&&k!=='P4'?' act':''}" data-l="${LV[k]}" style="--lc:${COL[k]}"><div class="ph" data-tog="${k}" role="button" tabindex="0" aria-expanded="${!shut}">
         <div class="pl"><b style="color:${COL[k]}">${(()=>{const i=name.indexOf(' · ');return i<0?esc(name):`<span class="px">${esc(name.slice(0,i))} ·&nbsp;</span>${esc(name.slice(i+3))}`})()}</b></div>${ui.ly===2&&k!=='D'?`<button type="button" class="lxb" data-lx="${k}" title="${lx===k?'Collapse':'Expand'}" aria-label="${lx===k?'Collapse':'Expand'}"><svg viewBox="0 0 24 24">${lx===k?'<path d="M4 4l6 6M10 10V5M10 10H5M20 4l-6 6M14 10V5M14 10h5M4 20l6-6M10 14v5M10 14H5M20 20l-6-6M14 14v5M14 14h5"/>':'<path d="M10 10L4 4M4 4h5M4 4v5M14 10l6-6M20 4h-5M20 4v5M10 14l-6 6M4 20h5M4 20v-5M14 14l6 6M20 20h-5M20 20v-5"/>'}</svg></button>`:''}<span class="rw">${ordHtml(k)}<i class="rule">${rule}</i></span><span class="sn">${nD}</span></div>
       <div class="lbd"><div class="lin"><div class="list">${k==='D'?doneList():list.length?list.map(t=>card(t,true)).join(''):`<div class="empty">${L().drop}</div>`}</div>${addH}<div class="lft">${k!=='D'?ratio(k):doneStat()}<span class="cnt">${nD}</span></div></div></div></section>`;
@@ -2353,7 +2380,7 @@ setTimeout(go,1800)})();
   const QF={rep:t=>lk(t)!=='D'&&!!PER(t.repeat),szS:t=>lk(t)!=='D'&&szOn()&&effSize(t)==='S',szM:t=>lk(t)!=='D'&&szOn()&&effSize(t)==='M',szL:t=>lk(t)!=='D'&&szOn()&&effSize(t)==='L',late:isLate,tod:t=>lk(t)!=='D'&&!!t.deadline&&t.deadline.slice(0,10)===iso(day0()),wk:t=>lk(t)!=='D'&&!!t.deadline&&!isLate(t)&&left(t.deadline)!==null&&left(t.deadline)<=7,rem:t=>lk(t)!=='D'&&left(t.remind)!==null&&left(t.remind)<=0,open:t=>lk(t)!=='D',act:t=>lk(t)==='P1'||lk(t)==='P2',done:t=>lk(t)==='D'};
   let qf='';
   /* v0.85 search: every word must appear in name / project / type / tags / note / subtasks; accents ignored. This visit only */
-  let sq='';
+  let sq='',pq='';
   const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
   const sqOn=()=>curMd()!=='project'&&!!sq.trim();
   const hit=t=>{if(!sqOn())return true;const ty=t.type?(L().types[t.type]||t.type)+' '+t.type:'',h=fold([t.title,t.project,ty,(t.tags||[]).join(' '),t.note,subP(t.subs).map(x=>x.t).join(' ')].join(' \n '));return fold(sq).split(/\s+/).filter(Boolean).every(w=>h.includes(w))};
@@ -2381,6 +2408,8 @@ setTimeout(go,1800)})();
     let names=ordBy(projects(),'pj');if(tasks.some(t=>!t.project&&vis(t)))names.push(NOPJ);
     const of=p=>tasks.filter(t=>(p===NOPJ?!t.project:t.project===p)&&qfOk(t));
     if(qf||sqOn())names=names.filter(p=>of(p).length);
+    const pqs=fold(pq).split(/\s+/).filter(Boolean),nmAll=names.length;
+    if(pqs.length)names=names.filter(p=>{const h=fold((p===NOPJ?(vi?'Việc lẻ':'Loose tasks'):p)+' '+pjTy(p));return pqs.every(w=>h.includes(w))});
     const sel=filter&&(!sqOn()||names.includes(filter))?filter:(names.includes(pjSel)?pjSel:names.find(p=>of(p).some(t=>lk(t)!=='D'))||names[0]);
     const nm=p=>p===NOPJ?(vi?'Việc lẻ':'Loose tasks'):p,tyNm=g=>g?(l.types[g]||g):(vi?'Chưa có loại':'No type');
     const stat=p=>{if(p!==NOPJ)return pjSt(p);const a=tasks.filter(t=>!t.project&&!waiting(t)),op=a.filter(t=>lk(t)!=='D'),dn=a.length-op.length;return {tot:a.length,dn,late:op.filter(isLate).length,tod:op.filter(QF.tod).length,left:op.length,pc:a.length?Math.round(dn/a.length*100):0}};
@@ -2416,7 +2445,7 @@ setTimeout(go,1800)})();
       const lt=op.filter(isLate).length,td=op.filter(QF.tod).length,N=op.length+dd.length,P=N?Math.round(dd.length/N*100):0,
         sp=(k,n,txt,c)=>`<span class="stat${n?'':' zero'}" style="--sc:${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${QIC[k]}</svg><span class="tx">${txt}</span></span>`;
       tv={rows:op.concat(dd),hd:`<div class="pjhd"><span class="pjty">${vi?'Loại':'Type'} · ${ps.length} ${vi?'dự án':ps.length===1?'project':'projects'}: ${esc(ps.join(', '))}</span><b>${esc(tyNm(pjTyS))}</b><div class="stats pjst">${sp('late',lt,l.late(lt),'var(--p1)')}${sp('tod',td,vi?td+' hôm nay':td+' today','var(--rem)')}${sp('done',dd.length,`${dd.length}/${N} ${vi?'xong':'done'} · ${P}%`,'var(--ok)')}</div></div>`}}
-    return `<div class="pjv"><h3 class="pjovh">Overview</h3><nav class="fbd open pjblk" aria-label="Project"><div class="fbi"><div class="tgrow opn">${list}</div></div></nav><div class="pjmain">${tv?viewTl({head:tv.hd,p:undefined,rows:tv.rows,hot}):viewTl({head:hd,p:sel,rows:open.concat(dn),hot})}</div></div>`}finally{archOk=false}}
+    return `<div class="pjv"><h3 class="pjovh">Overview</h3><div class="pjs"><input id="sqp" type="search" value="${esc(pq)}" placeholder="${vi?'Tìm dự án':'Search projects'}" aria-label="${vi?'Tìm dự án':'Search projects'}" title="${vi?'Chỉ tìm dự án (tên, loại) · không cần dấu · Esc để xoá':'Projects only (name, type) · Esc clears'}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search">${pqs.length?`<span>${names.length}/${nmAll}</span>`:''}</div><nav class="fbd open pjblk" aria-label="Project"><div class="fbi"><div class="tgrow opn">${list}</div></div></nav><div class="pjmain">${tv?viewTl({head:tv.hd,p:undefined,rows:tv.rows,hot}):viewTl({head:hd,p:sel,rows:open.concat(dn),hot})}</div></div>`}finally{archOk=false}}
   const shown=()=>tasks.filter(t=>vis(t)&&(!filter||t.project===filter)&&(!qf||(qf.startsWith('ty:')?lk(t)!=='D'&&(t.type||'')===qf.slice(3):qf.startsWith('tg:')?lk(t)!=='D'&&(t.tags||[]).includes(qf.slice(3)):QF[qf](t))));
   /* per-board order (P1-P4): by deadline or by size, direction flips with the arrow; untouched boards keep the manual / default order */
   const ordF=k=>{const st=(ui.lord||{})[k];if(!st)return cmpO;const dir=st.dir<0?-1:1,dl=t=>{const n=left(t.deadline);return n===null?null:n};
@@ -2579,8 +2608,8 @@ setTimeout(go,1800)})();
     return {late:!!(k==='due'&&m.d&&m.d<iso(day0())&&sx==='proc'&&q.left>0),html:[k?pjKD().find(x=>x[0]===k)[1]+(k==='ph'&&(m.ph||[]).length?' '+m.ph.length:''):'',m.d?(k==='rep'||sx==='maint'?'review ':'')+dm2(m.d):(k==='due'&&sx==='proc'?`<b class="lt">${vi?'thiếu ngày':'no date'}</b>`:''),sx!=='proc'?pjSS().find(x=>x[0]===sx)[1]:''].filter(Boolean).join(' · ')}}
   /* v1.3.4: a phase in the Project column only opens / closes its group in the Timeline (phX) */
   const pjPhRows=(p,ks,act)=>phList(p).filter(x=>!ks||ks.includes(p+'\u0001'+x.n)).map(x=>{const r=phSt(p,x.n),ps=x.s||x.e?{s:x.s||x.e,e:x.e||x.s}:null;
-    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}"><span>${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}</span>${ps?`<span>${dm2(ps.e)}</span>`:''}</button>${pgBar(r.pc,ps)}</span>`}
-    return `<span class="rrow phr"${ks?` draggable="true" data-pjd="${encodeURIComponent(p+'\u0001'+x.n)}" data-pjk="${encodeURIComponent(p+'\u0001'+x.n)}" title="${ui.lang==='vi'?'Kéo để đổi thứ tự':'Drag to reorder'}"`:''}>${pgBar(r.pc,ps)}<small class="pjm${behind(r.pc,ps)?' lt':''}">${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</small></span>`}).join('');
+    if(act){const k=encodeURIComponent(p+'\u0001'+x.n),op=phX.has(k);return `<span class="rrow phr"><button type="button" class="pjm phf${behind(r.pc,ps)?' lt':''}" data-phx="${k}" aria-expanded="${op}" title="${esc(x.n)}"><span>${op?'▾':'▸'} ${esc(x.n)} · ${r.dn}/${r.tot}</span>${ps?`<span>${dm2(ps.e)}</span>`:''}</button>${pgBar(r.pc,ps)}</span>`}
+    return `<span class="rrow phr"${ks?` draggable="true" data-pjd="${encodeURIComponent(p+'\u0001'+x.n)}" data-pjk="${encodeURIComponent(p+'\u0001'+x.n)}" title="${ui.lang==='vi'?'Kéo để đổi thứ tự':'Drag to reorder'}"`:''}>${pgBar(r.pc,ps)}<small class="pjm${behind(r.pc,ps)?' lt':''}" title="${esc(x.n)}">${esc(x.n)} · ${r.dn}/${r.tot}${ps?' · '+dm2(ps.s)+'–'+dm2(ps.e):''}</small></span>`}).join('');
   const ordLab=k=>`<button type="button" class="ordb" data-ord="${k}" title="${ui.lang==='vi'?'Đổi cách sắp xếp':'Change order'}">⇅ ${({pri:ui.lang==='vi'?'Ưu tiên':'Priority',az:'A–Z',za:'Z–A',man:ui.lang==='vi'?'Tự xếp':'Manual'})[ordM(k)]}</button>`;
   const QIC={tod:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',wk:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14h8"/>',late:'<path d="M12 3.5l9 16H3z"/><path d="M12 10v4.2M12 17.2v.1"/>',
       open:'<circle cx="12" cy="12" r="7.5"/>',act:'<path d="M12 3.5l8.5 4.6-8.5 4.6-8.5-4.6z"/><path d="M3.5 12.6l8.5 4.6 8.5-4.6"/>',done:'<circle cx="12" cy="12" r="8"/><path d="M8.4 12.3l2.5 2.4 4.8-5.2"/>',
@@ -2628,7 +2657,7 @@ setTimeout(go,1800)})();
       <datalist id="projList">${pr.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`;
   }
   /* Layout II: glow line (click = open the filter cluster) */
-  function barL2(){const l=L();return `<button type="button" class="fgl" id="fgl" aria-expanded="${fOpen}" aria-controls="fbd"><span>${esc(l.flt)}</span></button><div class="fbd${fOpen?' open':''}" id="fbd"${fOpen?'':' inert'}><div class="fbi">${bar()}</div></div>`}
+  function barL2(){const l=L(),top=!['today','routine','project'].includes(curMd())&&!quick;return (top?`<div class="tpa"><button type="button" class="tpb" id="b-addtop" data-addtop aria-pressed="${!!adding}" aria-label="${l.add}" title="${l.add}"><span>${adding?'× '+l.close:l.add}</span></button></div>`:'')+`<button type="button" class="fgl" id="fgl" aria-expanded="${fOpen}" aria-controls="fbd"><span>${esc(l.flt)}</span></button><div class="fbd${fOpen?' open':''}" id="fbd"${fOpen?'':' inert'}><div class="fbi">${bar()}</div></div>`}
   let revealed=false;
   async function revealTags(){
     revealed=true;const els=$$('#bar .stat');els.forEach(e=>e.classList.add('pre'));
@@ -2672,7 +2701,7 @@ setTimeout(go,1800)})();
     if(err&&!tasks.length&&!window.__gOut){b.innerHTML='';$('#hero').innerHTML='';$('#tlw').innerHTML='';$('#donew').innerHTML='';v.innerHTML=`<div class="msg">${esc(err)}</div>`;return}
     if(!tasks.length&&!window.__gOut){b.innerHTML='';$('#hero').innerHTML='';$('#tlw').innerHTML='';$('#donew').innerHTML='';v.innerHTML=`<div class="msg">${l.loading}</div>`;return}
     $('#hero').innerHTML=heroHtml();$('#heroL').innerHTML=ui.ly===2?heroSide(1):'';$('#heroR').innerHTML=ui.ly===2?heroSide(2):'';$('#top').classList.toggle('nohero',!$('#hero').innerHTML);document.body.dataset.cm=ui.cm==='pod'?'pod':'main';applyHl();b.innerHTML=(ui.ly===2||innerWidth<=760)?barL2():bar()+(adding?addForm():'');
-    views();applyLx();fitHero();fitL2();placeDuo();requestAnimationFrame(szGaps);if(!revealed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)revealTags();reviewAsk();
+    views();applyLx();fitHero();fitL2();placeDuo();requestAnimationFrame(szGaps);if(!revealed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)revealTags();reviewAsk();lwAsk();
   }
 
   /* ---------- layout I / II, 2 or 4 columns, Done | Timeline splitter (v0.44) ---------- */
@@ -2698,7 +2727,7 @@ setTimeout(go,1800)})();
   $('#lyN').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b||+b.dataset.ly===ui.ly)return;ui.ly=+b.dataset.ly;relayout()});
   document.addEventListener('click',e=>{
     const g=e.target.closest&&e.target.closest('#fgl');if(g){fOpen=!fOpen;g.setAttribute('aria-expanded',String(fOpen));const b=$('#fbd');if(b){b.classList.toggle('open',fOpen);if(fOpen)b.removeAttribute('inert');else b.setAttribute('inert','')}return}
-    const a=e.target.closest&&e.target.closest('[data-ladd]');if(a){const k=a.dataset.ladd;if(adding&&addLv===k){adding=false;addLv=''}else{adding=true;addLv=k}render();if(adding){const i=$('#addf [name=title]');if(i)i.focus()}}});
+    const a=e.target.closest&&e.target.closest('[data-addtop]');if(a){if(adding){adding=false;addLv=''}else{adding=true;addLv=''}render();if(adding){const i=$('#addf [name=title]');if(i)i.focus()}}});
   /* v0.90: opening a project in Project mode brings its report into view when it starts low on the screen (phone: under the project block) */
   const pjShow=()=>requestAnimationFrame(()=>{const m=$('#view .pjmain');if(!m)return;const r=m.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.55)m.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
   /* v0.90: double-click a project's thẻ lọc in the Kanban Filter = open that project in Project mode. The single click (filter) waits 280 ms for a
@@ -2708,7 +2737,7 @@ setTimeout(go,1800)})();
   document.addEventListener('click',e=>{if(!pjClk||!pjClk.done||e.detail<2||Date.now()-pjClk.t>650||curMd()==='project')return;e.preventDefault();e.stopPropagation();pjGo(pjClk.p)},true);
   document.addEventListener('dblclick',e=>{if(Date.now()-pjGoT<500){e.preventDefault();e.stopPropagation()}},true);
   /* search box at the top of the Project list (same search as the Filter); keeps focus across re-renders, waits for IME composition */
-  const sqp=e=>{const i=e.target;if(i.id!=='sqp'||e.isComposing)return;const c=i.selectionStart;sqRun(i.value);const b=$('#sq');if(b)b.value=i.value;const n=$('#sqp');if(n&&n!==document.activeElement){n.focus();try{n.setSelectionRange(c,c)}catch(x){}}};
+  const sqp=e=>{const i=e.target;if(i.id!=='sqp'||e.isComposing)return;const c=i.selectionStart;if(curMd()==='project'){pq=i.value;views();applyLx();fitL2();placeDuo()}else{sqRun(i.value);const b=$('#sq');if(b)b.value=i.value}const n=$('#sqp');if(n&&n!==document.activeElement){n.focus();try{n.setSelectionRange(c,c)}catch(x){}}};
   $('#view').addEventListener('input',sqp);$('#view').addEventListener('compositionend',sqp);
   $('#view').addEventListener('keydown',e=>{if(e.target.id!=='sqp'||e.key!=='Escape')return;e.preventDefault();e.stopPropagation();e.target.value='';sqp(e)});
   /* v0.85a: Ctrl/⌘+F = jump to the task search (opens the Filter drawer in Kanban); the browser's find stays on Ctrl+F inside a text box */
@@ -3154,7 +3183,7 @@ setTimeout(go,1800)})();
     function bgRandom(){const was=x=>x.n+'|'+x.st+'|'+x.rot,o=was(B);do{B.n=pk(sd());B.st=pk(STARS);B.rot=pk([0,180])}while(was(B)===o);bg()}
     g('hubR').onclick=e=>{e.stopPropagation();bgRandom()};
     let fT=0;function flash(i){const gd=g('hubG'),c=gd.children;clearTimeout(fT);gd.classList.add('on');[...c].forEach((x,j)=>x.classList.toggle('hit',j===i));fT=setTimeout(()=>{gd.classList.remove('on');[...c].forEach(x=>x.classList.remove('hit'))},450)}
-    function hint(){const [a,b]=g('hubG').querySelectorAll('span'),t=matchMedia('(pointer:coarse)').matches,vi=ui.lang==='vi';
+    function hint(){const [a,b]=g('hubG').querySelectorAll('span'),t=matchMedia('(pointer:coarse)').matches,vi=ui.lang==='vi';hub.title=vi?'Phím tắt: T Today · Q Quick · K Kanban · R Routine · P Project':'Shortcuts: T Today · Q Quick · K Kanban · R Routine · P Project';
       a.textContent=t?(vi?'Vuốt lên: độ sao':'Swipe up: star'):(vi?'Cuộn lên: số cạnh':'Scroll up: sides');b.textContent=t?(vi?'Vuốt xuống: số cạnh':'Swipe down: sides'):(vi?'Cuộn xuống: độ sao':'Scroll down: star')}
     /* layout per open: phones = Wheel as a straight vertical list; web = Bloom / Arc / Wheel at random, never the same twice in a row */
     function pickLy(){if(mob())return 'wheelv';const L3=['bloom','arc','wheel','wheelv'].filter(x=>x!==ls.get('ctd_hub_ly')),v=pk(L3);ls.set('ctd_hub_ly',v);return v}
@@ -3172,6 +3201,8 @@ setTimeout(go,1800)})();
     document.addEventListener('keydown',e=>{if(!on)return;
       if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();NAV.push(md==='today'||md==='routine'?md:curMd());return}
       if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();pick();return}
+      /* v1.3.36: first letter jumps straight into the mode (T Today · Q Quick · K Kanban · R Routine · P Project) */
+      {const hk={t:'today',q:'quick',k:'kanban',r:'routine',p:'project'}[String(e.key).toLowerCase()];if(hk&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();NAV.go(hk);return}}
       const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();e.stopImmediatePropagation();go(pos+d);focusSel()}},true);
     /* mouse side buttons: Back = previous mode, Forward = next mode (they would otherwise navigate the browser history) */
     ['mousedown','mouseup','auxclick'].forEach(t=>addEventListener(t,e=>{if(!on||(e.button!==3&&e.button!==4))return;e.preventDefault();e.stopImmediatePropagation();if(t==='mouseup'){const d=e.button===3?-1:1;go(pos+d);focusSel();bgStep(d)}},true));
