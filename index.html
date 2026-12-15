@@ -1201,7 +1201,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.38',VDATE='15.12.2026';
+  const VERSION='v1.3.39',VDATE='15.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2694,9 +2694,9 @@ setTimeout(go,1800)})();
   /* v1.3.38: the Quick form (also opened from K "+ New task") shows Type and Project as Filter-style buttons; the hidden selects keep the logic */
   function qpSync(f){const box=f&&f.querySelector('.qpl');if(!box)return;const mk=n=>[...f[n].options].filter(o=>o.value&&o.value!=='__new').map(o=>`<button type="button" class="stat qpb" data-qp="${n}" data-v="${esc(o.value)}" aria-pressed="${f[n].value===o.value}">${esc(n==='type'?(L().types[o.value]||o.textContent):o.textContent)}</button>`).join('');
     const h=`<div class="qpr">${mk('type')}</div><div class="qpr">${mk('project')}<button type="button" class="stat qpb" data-qpn aria-label="${L().addNew}" title="${L().addNew}">+</button></div>`;if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}}
-  /* deadline hint: median days from creation to deadline of finished tasks - by Type first, then by Project when it has enough; tasks moved 2+ times and repeating tasks are ignored */
+  /* deadline hint: median days from creation to deadline of finished tasks - by Type first, then by Project when it has enough; tasks moved more than 3 times and repeating tasks are ignored */
   function dlSug(ty,pj){const days=a=>a.map(t=>Math.round((Date.parse(t.deadline.slice(0,10))-Date.parse(t.created.slice(0,10)))/864e5)).filter(n=>n>=0&&n<=365).sort((x,y)=>x-y);
-    const ok=t=>lk(t)==='D'&&t.deadline&&t.created&&!(t.moves>=2)&&!(t.repeat&&t.repeat!=='Một lần');const pk=(a)=>{const d=days(a);return d.length>=5?{n:Math.max(1,d[Math.floor((d.length-1)/2)]),c:d.length}:null};
+    const ok=t=>lk(t)==='D'&&t.deadline&&t.created&&!(t.moves>3)&&!(t.repeat&&t.repeat!=='Một lần');const pk=(a)=>{const d=days(a);return d.length>=5?{n:Math.max(1,d[Math.floor((d.length-1)/2)]),c:d.length}:null};
     const A=tasks.filter(ok);return (pj&&pk(A.filter(t=>t.project===pj)))?Object.assign(pk(A.filter(t=>t.project===pj)),{w:pj}):(ty&&pk(A.filter(t=>t.type===ty))?Object.assign(pk(A.filter(t=>t.type===ty)),{w:ty}):null)}
   function qsgSync(f){const b=f&&f.querySelector('.qsg');if(!b)return;const g=dlSug(pv(f,'type'),pv(f,'project')),vi=ui.lang==='vi';
     b.innerHTML=g?`<button type="button" class="stat qpb" data-qsg="${g.n}" title="${g.c} ${vi?'việc':'tasks'} ${esc(g.w)}">${vi?'Gợi ý hạn':'Suggest'}: +${g.n} ${vi?'ngày':'d'}</button>`:''}
@@ -2929,7 +2929,12 @@ setTimeout(go,1800)})();
   function tpSet(v){let hh=9,mm=0;const m=/^(\d{1,2}):(\d{2})/.exec(v||'');if(m){hh=+m[1];mm=+m[2]}
     const pm=hh>=12,h=(hh%12||12)-1,cs=tpCols(),ms=tpMins(mm);cs[1].innerHTML=`<i class="tpad"></i>${ms.map((v,i)=>`<b data-i="${i}">${v}</b>`).join('')}<i class="tpad"></i>`;[h,ms.indexOf(String(mm).padStart(2,'0')),pm?1:0].forEach((i,k)=>{cs[k].scrollTop=i*TH;tpMark(cs[k])})}
   function tpGet(){const cs=tpCols(),h=tpIdx(cs[0]),m=tpIdx(cs[1]),pm=tpIdx(cs[2]);return String(((h+1)%12)+(pm?12:0)).padStart(2,'0')+':'+cs[1].querySelectorAll('b')[m].textContent}
-  function openTime(inp,anchor){tpIn=inp;tpBtn=anchor;TP.querySelector('[data-tclr]').textContent=L().tpClr;TP.hidden=false;tpT0=performance.now();tpOrig=inp.value||'';tpDirty=false;
+  /* v1.3.39: on phones / touch screens the time field uses the OS picker (same result: label updated, edit saved, empty = cleared, cancel = no change) */
+  function openTimeOS(inp,anchor){tpIn=inp;tpBtn=anchor;tpOrig=inp.value||'';tpDirty=false;const r=anchor.getBoundingClientRect(),n=document.createElement('input');n.type='time';n.step=900;n.value=inp.value||'';n.setAttribute('aria-label','time');
+    n.style.cssText='position:fixed;left:'+Math.max(0,r.left)+'px;top:'+Math.max(0,r.top)+'px;width:2px;height:2px;opacity:.01;border:0;padding:0';document.body.appendChild(n);
+    const end=()=>{n.remove();if(tpIn===inp){tpIn=null;tpBtn=null}};n.addEventListener('change',()=>{if(tpIn===inp)tpApply(n.value);n.remove()});n.addEventListener('blur',()=>setTimeout(end,400));
+    try{n.showPicker()}catch(e){n.focus();n.click()}}
+  function openTime(inp,anchor){if(matchMedia('(pointer:coarse)').matches||innerWidth<=760)return openTimeOS(inp,anchor);tpIn=inp;tpBtn=anchor;TP.querySelector('[data-tclr]').textContent=L().tpClr;TP.hidden=false;tpT0=performance.now();tpOrig=inp.value||'';tpDirty=false;
     const r=anchor.getBoundingClientRect(),w=TP.offsetWidth,h=TP.offsetHeight;TP.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';TP.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px';tpSet(inp.value)}
   function tpSpan(v){const sp=tpBtn&&tpBtn.querySelector&&(tpBtn.classList.contains('tmb')||tpBtn.classList.contains('lpc'))?tpBtn.querySelector('span'):null;if(sp)sp.textContent=v||'--:--'}
   function tpLive(){if(!tpIn)return;const v=tpGet();if(v===tpIn.value&&!tpDirty)return;tpDirty=true;tpIn.value=v;tpSpan(v);if(tpIn._quick)return;['input','change'].forEach(ev=>tpIn.dispatchEvent(new Event(ev,{bubbles:true})))}
