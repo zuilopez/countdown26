@@ -1008,6 +1008,11 @@ body.hub #hub{display:block}body.hub.hubin #hub{opacity:1}
 #qkb{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.38);backdrop-filter:blur(3px);animation:qkbin .25s ease}@keyframes qkbin{from{opacity:0}to{opacity:1}}.qkbx{position:relative;width:min(460px,94vw);max-height:86vh;overflow:auto;scrollbar-width:thin}.qkbx .lane{width:100%;background:var(--bg)!important;opacity:1!important}body:has(#qkb) #qk{visibility:hidden}.qkbc{position:sticky;top:0;float:right;z-index:3;margin:6px 6px 0 0;width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--tx);font:20px/26px var(--mono);cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--tx) 25%,transparent)}.qkbc:hover{color:var(--th)}.card.qnew{outline:2px solid var(--th);outline-offset:2px;animation:qnew 1s ease 2}@keyframes qnew{50%{box-shadow:0 0 18px var(--th)}}
 #qk{position:fixed;left:50%;top:50%;width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:28;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:var(--th) transparent}
 body.qkon #qk{opacity:1;transform:translate(-50%,-50%)}
+.chip.warnc{background:color-mix(in srgb,var(--p2) 16%,transparent);color:var(--p2);border:0;cursor:pointer;font:inherit}.chip.warnc:hover{background:color-mix(in srgb,var(--p2) 28%,transparent)}
+/* v1.3.38 Quick form: centred, Type/Project as Filter-style buttons */
+#qk form.add,#qk .stp,#qk .stp>div{text-align:center}#qk [name=title],#qk .anote{text-align:center}#qk .qpl{display:flex;flex-direction:column;align-items:center;gap:4px}#qk .qpr,#qk .qsg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px}#qk .qsg{margin-top:6px;grid-column:1/-1;justify-self:center;width:100%}#qk .rsz,#qk .rpt-row{justify-content:center}#qk form.add .stp.s1 .pjc{display:flex!important;flex-direction:column;align-items:center;gap:6px}#qk .atb,#qk .atb *{text-align:center;justify-content:center}#qk .acust{justify-content:center}
+.qpb{cursor:pointer;color:var(--mut);--sc:var(--th);text-align:center!important}.qpb:hover{color:var(--tx)}.qpb[aria-pressed=true]{color:var(--tx);background:color-mix(in srgb,var(--th) 24%,transparent)}
+.qkx{position:absolute;right:6px;top:4px;z-index:2;background:none;border:0;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}.qkx:hover{color:var(--tx)}
 #qk form.add{grid-template-columns:1fr;width:100%}#qk .stp{grid-template-rows:1fr;opacity:1}#qk .stp.s3:not(.on){grid-template-rows:0fr;opacity:0}
 #qk .stp.s1 .pjc{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#qk .pjc .pick{min-width:0}#qk .pjc>:not(.pick){grid-column:1/-1}#qk select{scrollbar-width:thin;scrollbar-color:var(--th) transparent}
 body.qkon #work{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}body.qkon #fx4,body.qkw #fx4{opacity:0!important}body.qkw #work{opacity:0!important;visibility:hidden;animation:none!important;pointer-events:none}body.mica #qk form.add,body.mica #gdp .gdx{background:color-mix(in srgb,var(--pbase) calc(var(--mo)*45%),transparent);-webkit-backdrop-filter:blur(var(--mb)) saturate(var(--ms));backdrop-filter:blur(var(--mb)) saturate(var(--ms))}body:not(.qkon) #work{transition:opacity .4s ease,filter .4s ease}
@@ -1196,7 +1201,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.37',VDATE='14.12.2026';
+  const VERSION='v1.3.38',VDATE='15.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -1355,7 +1360,7 @@ setTimeout(go,1800)})();
   let ui=Object.assign(clone(DEF),(()=>{try{return JSON.parse(ls.get(UK)||'{}')}catch(e){return {}}})());if(ui.gridStyle==='four'||ui.gridStyle==='duo'){ui.sdOn=true;ui.gridStyle='dots'}ui.sdOn=true;delete ui.gStr;if(ui.ringC===ui.th)ui.ringC=null;if(ui.scanC===ui.th)ui.scanC=null;if(ui.sdS==null)ui.sdS=ui.dotS||6;if(ui.ringC==='#22d3ee')ui.ringC=null;if(ui.scanC==='#22d3ee')ui.scanC=null;delete ui.d4x;delete ui.d4y;if(ui.d4n==null)ui.d4n=0;if(ui.d4m===false){ui.gMV=false}delete ui.d4m;if(ui.modeAuto==null)ui.modeAuto=true;if(ui.fxv!==62){ui.scanSw=true;ui.ringC=null;ui.ringCu=false;ui.fxv=62}if(ui.lyv!==65){ui.ly=2;ui.lyv=65}if(ui.ldT!==1&&ui.ldT!==2.5&&ui.ldT!==5)ui.ldT=2.5;if(ui.ldv!==87){ui.ldT=1;ui.ldv=87}delete ui.tdFx;for(const [k,d] of [['ldE','blur,cipher,reel'],['ldP','reel,blur,cipher']]){const v=String(ui[k]||'').split(',').filter(x=>x==='reel'||x==='blur'||x==='cipher');ui[k]=v.length?['reel','blur','cipher'].filter(x=>v.includes(x)).join(','):d}if(ui.fgv!==63){ui.fbGs=12;ui.fbGi=ui.fbGi==null?30:ui.fbGi;ui.fgv=63} /* v0.59b: wave rings on by default (switch lives in the FX panel) */
   let PR=[];try{PR=JSON.parse(ls.get(PRK)||'[]')}catch(e){}
   const freshUi=ls.get(UK)==null;let prSynced=false;
-  let pass=ls.get(PK)||'',tasks=[],logs=[],err='',loading=false,pinned=false,editing=null,confirmDel=null,adding=false,addLv='',fOpen=false,filter='',secs=['layout'],pmenu=null,quick=false;
+  let pass=ls.get(PK)||'',tasks=[],logs=[],err='',loading=false,pinned=false,editing=null,confirmDel=null,adding=false,addLv='',fOpen=false,filter='',secs=['layout'],pmenu=null,quick=false,kpop=false;
   if(!ui.closed||typeof ui.closed!=='object')ui.closed=clone(DEF.closed);
   /* Timeline and Done always start folded so the footer is visible; they unfold downward when clicked */
   ui.tlOpen=true;ui.closed.D=false;
@@ -2317,7 +2322,8 @@ setTimeout(go,1800)})();
     const canRep=isLate(t)&&!done&&PER(t.repeat)>0,hasRep=!!t.repeat&&t.repeat!=='Một lần',lbl=hasRep?repLab(t.repeat)+(r!==null&&!done?' · '+dm(t.remind):''):'';
     const rem=hasRep?(canRep?`<button type="button" class="chip rem warn rpb" data-rep="${t.id}" title="${l.repResetT}">↻ ${esc(lbl)}</button>`:''):(r!==null&&!done?`<span class="chip rem">↻ ${dm(t.remind)}</span>`:'');
     const rep='',ims=thArr(t.thumb).filter(imgU),nA=thArr(t.thumb).length;
-    const tags=`${t.project?`<span class="chip pj" data-rt="project" data-rv="${esc(t.project)}" title="click = filter · 2× = rename">${esc(t.project)}</span>`:''}${t.type?`<span class="chip ty" data-rt="type" data-rv="${esc(t.type)}" title="click = filter · 2× = rename">${esc(l.types[t.type]||t.type)}</span>`:''}${(t.tags||[]).map(g=>`<span class="chip tg${qf==='tg:'+g?' on':''}">${esc(g)}</span>`).join('')}${rep}${(()=>{const r=rstat(t);return r&&r.n?`<span class="chip rh" title="history">${r.n}×${r.span>1?' · '+r.span+'d':''}</span>`:''})()}`;
+    const miss=!done&&(!t.project||!t.type)?`<button type="button" class="chip warnc" data-edit="${t.id}" title="${ui.lang==='vi'?'Bấm để gán':'Click to assign'}">⚠ ${ui.lang==='vi'?(!t.project&&!t.type?'Chưa phân loại':!t.project?'Thiếu dự án':'Thiếu Type'):(!t.project&&!t.type?'Unsorted':!t.project?'No project':'No type')}</button>`:'';
+    const tags=`${miss}${t.project?`<span class="chip pj" data-rt="project" data-rv="${esc(t.project)}" title="click = filter · 2× = rename">${esc(t.project)}</span>`:''}${t.type?`<span class="chip ty" data-rt="type" data-rv="${esc(t.type)}" title="click = filter · 2× = rename">${esc(l.types[t.type]||t.type)}</span>`:''}${(t.tags||[]).map(g=>`<span class="chip tg${qf==='tg:'+g?' on':''}">${esc(g)}</span>`).join('')}${rep}${(()=>{const r=rstat(t);return r&&r.n?`<span class="chip rh" title="history">${r.n}×${r.span>1?' · '+r.span+'d':''}</span>`:''})()}`;
     const dueB=t.deadline?(!done?latePick(t):due(t)):(!done?latePick(t):'');
     const sugB=showSug?`<button type="button" class="chip sug" data-sug="${t.id}" title="${l.sugT}">${l.sug(s)}</button>`:'';
     const lw=done?0:lateLv(t);return `<article class="card${done?' done':''}${isLate(t)?' late':''}${lw?' lw lw'+lw:''}" ${drag?'draggable="true"':''} data-id="${t.id}" ${szOn()?`data-sz="${effSize(t)}" title="SML bar ${effSize(t)}${szMan(t)?'':' · '+(ui.lang==='vi'?'tự động':'auto')}" `:''}style="--lc:${COL[k]}${lw?';--lw:'+LWC[lw]:''}">
@@ -2685,14 +2691,24 @@ setTimeout(go,1800)})();
     if(fs){const y=$('#sq');if(y&&y!==document.activeElement){y.focus({preventScroll:true});y.setSelectionRange(fs[0],fs[1])}}
     if(x&&x.isConnected)x._d=0;if(keep){const y=document.querySelector('[data-nte]');if(y&&y.dataset.nte===keep.id){y.value=keep.v;y.setSelectionRange(keep.a,keep.b);y.focus()}}}
   /* the part under the Filter (also redrawn alone while typing in the search box, so the box keeps focus and Vietnamese input) */
+  /* v1.3.38: the Quick form (also opened from K "+ New task") shows Type and Project as Filter-style buttons; the hidden selects keep the logic */
+  function qpSync(f){const box=f&&f.querySelector('.qpl');if(!box)return;const mk=n=>[...f[n].options].filter(o=>o.value&&o.value!=='__new').map(o=>`<button type="button" class="stat qpb" data-qp="${n}" data-v="${esc(o.value)}" aria-pressed="${f[n].value===o.value}">${esc(n==='type'?(L().types[o.value]||o.textContent):o.textContent)}</button>`).join('');
+    const h=`<div class="qpr">${mk('type')}</div><div class="qpr">${mk('project')}<button type="button" class="stat qpb" data-qpn aria-label="${L().addNew}" title="${L().addNew}">+</button></div>`;if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}}
+  /* deadline hint: median days from creation to deadline of finished tasks - by Type first, then by Project when it has enough; tasks moved 2+ times and repeating tasks are ignored */
+  function dlSug(ty,pj){const days=a=>a.map(t=>Math.round((Date.parse(t.deadline.slice(0,10))-Date.parse(t.created.slice(0,10)))/864e5)).filter(n=>n>=0&&n<=365).sort((x,y)=>x-y);
+    const ok=t=>lk(t)==='D'&&t.deadline&&t.created&&!(t.moves>=2)&&!(t.repeat&&t.repeat!=='Một lần');const pk=(a)=>{const d=days(a);return d.length>=5?{n:Math.max(1,d[Math.floor((d.length-1)/2)]),c:d.length}:null};
+    const A=tasks.filter(ok);return (pj&&pk(A.filter(t=>t.project===pj)))?Object.assign(pk(A.filter(t=>t.project===pj)),{w:pj}):(ty&&pk(A.filter(t=>t.type===ty))?Object.assign(pk(A.filter(t=>t.type===ty)),{w:ty}):null)}
+  function qsgSync(f){const b=f&&f.querySelector('.qsg');if(!b)return;const g=dlSug(pv(f,'type'),pv(f,'project')),vi=ui.lang==='vi';
+    b.innerHTML=g?`<button type="button" class="stat qpb" data-qsg="${g.n}" title="${g.c} ${vi?'việc':'tasks'} ${esc(g.w)}">${vi?'Gợi ý hạn':'Suggest'}: +${g.n} ${vi?'ngày':'d'}</button>`:''}
+  function qpInit(f){if(!f)return;const pj=f.querySelector('.pjc');if(!pj)return;pj.insertAdjacentHTML('afterbegin','<div class="qpl"></div>');['type','project'].forEach(n=>{const k=f[n]&&f[n].closest('.pick');if(k)k.style.display='none'});const dq=f.querySelector('.dlq');if(dq)dq.insertAdjacentHTML('afterend','<div class="qsg"></div>');qpSync(f);qsgSync(f)}
   /* v0.98 Quick: the real New Task form, centred on the screen (430px), every step open, the page behind fades; Mức picks P1-P4 (empty = automatic) */
-  function qkSync(){let q=$('#qk');if(!quick||!adding){if(q)q.remove();document.body.classList.remove('qkon','qkw');return}
-    if(!q){q=document.createElement('div');q.id='qk';document.body.appendChild(q);q.innerHTML=addForm(true);addSteps($('#addf'));requestAnimationFrame(()=>{document.body.classList.add('qkon');const i=$('#addf [name=title]');if(i)i.focus()})}}
+  function qkSync(){let q=$('#qk');if(!(quick||kpop)||!adding){if(q)q.remove();document.body.classList.remove('qkon','qkw');return}
+    if(!q){q=document.createElement('div');q.id='qk';document.body.appendChild(q);q.innerHTML=addForm(true);addSteps($('#addf'));qpInit($('#addf'));if(kpop)q.insertAdjacentHTML('afterbegin','<button type="button" class="qkx" data-kpx aria-label="Close" title="Esc">×</button>');requestAnimationFrame(()=>{document.body.classList.add('qkon');const i=$('#addf [name=title]');if(i)i.focus()})}}
   function views(){const v=$('#view');
     const fq=document.activeElement&&document.activeElement.id==='sqp'?document.activeElement.selectionStart:-1;
     if(curMd()==='today'){$('#donew').innerHTML='';$('#tlw').innerHTML='';v.innerHTML=viewToday()}else if(curMd()==='routine'){$('#donew').innerHTML='';$('#tlw').innerHTML='';v.innerHTML=viewRoutine()}else if(curMd()==='project'){$('#donew').innerHTML='';$('#tlw').innerHTML='';v.innerHTML=viewProject();const n=$('#sqp');if(fq>=0&&n){n.focus();try{n.setSelectionRange(fq,fq)}catch(x){}}}else{v.innerHTML=viewBoard();$('#donew').innerHTML=lane('D',by('D'),false);$('#tlw').innerHTML=viewTl()}
     /* v0.83: "+ New task" in the Filter drawer (Layout II / phone) opens the form above the view; in Project mode the open project is preselected */
-    qkSync();if((ui.ly===2||innerWidth<=760)&&adding&&!addLv&&!quick&&curMd()!=='project'){v.insertAdjacentHTML('afterbegin',`<div class="addtop">${addForm()}</div>`);const on=v.querySelector('.pji.on'),f=$('#addf');if(on&&on.dataset.pjs!==NOPJ&&f){f.project.value=on.dataset.pjs;f.project.dispatchEvent(new Event('change',{bubbles:true}))}}
+    qkSync();if((ui.ly===2||innerWidth<=760)&&adding&&!addLv&&!quick&&!kpop&&curMd()!=='project'){v.insertAdjacentHTML('afterbegin',`<div class="addtop">${addForm()}</div>`);const on=v.querySelector('.pji.on'),f=$('#addf');if(on&&on.dataset.pjs!==NOPJ&&f){f.project.value=on.dataset.pjs;f.project.dispatchEvent(new Event('change',{bubbles:true}))}}
   }
   const sqCount=()=>{if(!sqOn())return '';const n=tasks.filter(t=>hit(t)&&(!filter||curMd()==='project'||t.project===filter)&&(!qf||qfOk(t))).length;return n+(ui.lang==='vi'?' việc':n===1?' task':' tasks')};
   function sqRun(v){sq=v;views();const c=$('#sqn');if(c)c.textContent=sqCount();applyLx();fitL2();placeDuo();requestAnimationFrame(szGaps)}
@@ -2701,7 +2717,7 @@ setTimeout(go,1800)})();
     if(!pass&&!window.__gOut){b.innerHTML='';$('#hero').innerHTML='';$('#tlw').innerHTML='';$('#donew').innerHTML='';v.innerHTML=`<div class="msg"><form class="login" id="lf"><label for="pw">${l.pass}</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn pri" type="submit">${l.unlock}</button></form>${err?`<div style="margin-top:8px;color:var(--p1);font-size:13px">${esc(err)}</div>`:''}</div>`;return}
     if(err&&!tasks.length&&!window.__gOut){b.innerHTML='';$('#hero').innerHTML='';$('#tlw').innerHTML='';$('#donew').innerHTML='';v.innerHTML=`<div class="msg">${esc(err)}</div>`;return}
     if(!tasks.length&&!window.__gOut){b.innerHTML='';$('#hero').innerHTML='';$('#tlw').innerHTML='';$('#donew').innerHTML='';v.innerHTML=`<div class="msg">${l.loading}</div>`;return}
-    $('#hero').innerHTML=heroHtml();$('#heroL').innerHTML=ui.ly===2?heroSide(1):'';$('#heroR').innerHTML=ui.ly===2?heroSide(2):'';$('#top').classList.toggle('nohero',!$('#hero').innerHTML);document.body.dataset.cm=ui.cm==='pod'?'pod':'main';applyHl();b.innerHTML=(ui.ly===2||innerWidth<=760)?barL2():bar()+(adding?addForm():'');
+    $('#hero').innerHTML=heroHtml();$('#heroL').innerHTML=ui.ly===2?heroSide(1):'';$('#heroR').innerHTML=ui.ly===2?heroSide(2):'';$('#top').classList.toggle('nohero',!$('#hero').innerHTML);document.body.dataset.cm=ui.cm==='pod'?'pod':'main';applyHl();b.innerHTML=(ui.ly===2||innerWidth<=760)?barL2():bar()+(adding&&!kpop?addForm():'');
     views();applyLx();fitHero();fitL2();placeDuo();requestAnimationFrame(szGaps);if(!revealed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)revealTags();reviewAsk();lwAsk();
   }
 
@@ -2724,11 +2740,11 @@ setTimeout(go,1800)})();
       ms.forEach((m,i)=>{const sp=(ui.faSp||40)*(ui.faRnd?.5+((i*47)%11)/10:1),per=W+m.w,ph=ui.faSplit?i*per/Math.max(1,ms.length):0,x=((t*sp+ph)%per)-m.w;m.e.style.setProperty('--fax',(x-m.nat).toFixed(1)+'px')})};
     faRaf=requestAnimationFrame(loop)}
   setTimeout(faApply,0);
-  const relayout=()=>{adding=false;addLv='';quick=false;save();render();requestAnimationFrame(()=>{fitHero();placeDuo()})};
+  const relayout=()=>{adding=false;addLv='';quick=false;kpop=false;save();render();requestAnimationFrame(()=>{fitHero();placeDuo()})};
   $('#lyN').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b||+b.dataset.ly===ui.ly)return;ui.ly=+b.dataset.ly;relayout()});
   document.addEventListener('click',e=>{
     const g=e.target.closest&&e.target.closest('#fgl');if(g){fOpen=!fOpen;g.setAttribute('aria-expanded',String(fOpen));const b=$('#fbd');if(b){b.classList.toggle('open',fOpen);if(fOpen)b.removeAttribute('inert');else b.setAttribute('inert','')}return}
-    const a=e.target.closest&&e.target.closest('[data-addtop]');if(a){if(adding){adding=false;addLv=''}else{adding=true;addLv=''}render();if(adding){const i=$('#addf [name=title]');if(i)i.focus()}}});
+    const a=e.target.closest&&e.target.closest('[data-addtop]');if(a){if(adding){adding=false;addLv='';kpop=false}else{adding=true;addLv='';kpop=true}render();if(adding){const i=$('#addf [name=title]');if(i)i.focus()}}});
   /* v0.90: opening a project in Project mode brings its report into view when it starts low on the screen (phone: under the project block) */
   const pjShow=()=>requestAnimationFrame(()=>{const m=$('#view .pjmain');if(!m)return;const r=m.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.55)m.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
   /* v0.90: double-click a project's thẻ lọc in the Kanban Filter = open that project in Project mode. The single click (filter) waits 280 ms for a
@@ -2809,8 +2825,8 @@ setTimeout(go,1800)})();
   function qkBoard(t){qkbClose();const k=lk(t),vi=ui.lang==='vi',list=tasks.filter(x=>vis(x)&&lk(x)===k).sort(ordF(k)),o=document.createElement('div');o.id='qkb';
     o.innerHTML=`<div class="qkbx" role="dialog" aria-label="${esc(L().lv[k][0])}"><button type="button" class="qkbc" data-qkbc aria-label="${vi?'Đóng':'Close'}" title="${vi?'Đóng (Esc)':'Close (Esc)'}">×</button>${lane(k,list,false).replace(' shut','')}</div>`;
     document.body.appendChild(o);const c=o.querySelector(`[data-id="${t.id}"]`);if(c){c.classList.add('qnew');c.scrollIntoView({block:'center'})}}
-  document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-qkbc]')||e.target.id==='qkb')qkbClose()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#qkb')){e.preventDefault();e.stopImmediatePropagation();qkbClose()}},true);
+  document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-kpx]')){adding=false;kpop=false;render();return}if(e.target.closest('[data-qkbc]')||e.target.id==='qkb')qkbClose()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kpop&&adding&&!$('#qkb')&&!(typeof TP!=='undefined'&&!TP.hidden)){e.preventDefault();e.stopImmediatePropagation();adding=false;kpop=false;render();return}if(e.key==='Escape'&&$('#qkb')){e.preventDefault();e.stopImmediatePropagation();qkbClose()}},true);
   zone.addEventListener('submit',e=>{
     e.preventDefault();const f=e.target;
     if(f.id==='lf'){pass=$('#pw').value;ls.set(PK,pass);err='';render();load();return}
@@ -2818,7 +2834,7 @@ setTimeout(go,1800)})();
       const d={title:f.title.value.trim(),project:(pv(f,'project')&&touch('pj:'+pv(f,'project')),pv(f,'project')),type:tyOf(f),deadline:f.deadline.value||'',tags:tgParse(f.tags.value),note:f.note.value.trim()};const man=f.szm?f.szm.value:'';if(man)d.size=man;if(f.repon.checked)d.repeat=repVal(f);{const u=thArr(f.thumb.value).join(' ');if(u)d.thumb=u}
       if(!d.title||!f.querySelector('.s4.on'))return;d.level=LV[f.lv&&f.lv.value?f.lv.value:(ui.ly===2&&addLv)?addLv:suggest(d)];
       const btn=f.querySelector('[type=submit]');btn.disabled=true;const phv=phVal(f,d.project);
-      api('POST',d).then(j=>{tasks.push(j.task);if(phv)setPh(j.task.id,phv);if(man)setSz(j.task.id,man);btn.disabled=false;render();if(quick)qkBoard(j.task);else $('#addf [name=title]')?.focus();toast(L().savedN)})
+      api('POST',d).then(j=>{tasks.push(j.task);if(phv)setPh(j.task.id,phv);if(man)setSz(j.task.id,man);btn.disabled=false;if(kpop){adding=false;kpop=false}render();if(quick)qkBoard(j.task);else $('#addf [name=title]')?.focus();toast(L().savedN)})
         .catch(er=>{btn.disabled=false;toast(L().fail(er.message))});
       return;
     }
@@ -2830,7 +2846,7 @@ setTimeout(go,1800)})();
     }
   });
   const aSet=f=>{const dt=f.querySelector('[data-adate]').value,tm=f.querySelector('[data-atime]').value;f.deadline.value=dt?dt+(tm?'T'+tm:''):'';const sp=f.querySelector('[data-cu] span');if(sp)sp.textContent=dt?dlLabel(f.deadline.value):'';f.querySelectorAll('.dlq .qd')[0].setAttribute('aria-pressed','false');f.querySelectorAll('.dlq .qd')[1].setAttribute('aria-pressed','false')};
-  zone.addEventListener('change',e=>{const f=e.target.form;if(f&&f.id==='addf'&&(e.target.matches('[data-adate],[data-atime]'))){aSet(f);addSteps(f)}});
+  zone.addEventListener('change',e=>{const f=e.target.form;if(f&&f.id==='addf'&&(e.target.matches('[data-adate],[data-atime]'))){aSet(f);addSteps(f);if(e.target.matches('[data-adate]')&&e.target.value&&!f.querySelector('[data-atime]').value){const tb=f.querySelector('[data-atb]');if(tb)openTime(f.querySelector('[data-atime]'),tb)}}if(e.target.matches&&e.target.matches('[data-dpd]')&&e.target.value){const pt=e.target.closest('.dpp').querySelector('[data-dpt]');if(pt&&!pt.value)openTime(pt,pt)}});
   zone.addEventListener('input',e=>{const f=e.target.form;if(f&&f.id==='addf'&&e.target.matches('[data-adate],[data-atime]')){aSet(f);addSteps(f)}});
   zone.addEventListener('change',e=>{const d=e.target.dataset,f=e.target.form;if(!f)return;if(d.mv)move(d.mv,e.target.value);
     if('phs' in d&&f.phase_new){f.phase_new.hidden=e.target.value!=='__new';if(!f.phase_new.hidden)f.phase_new.focus()}
@@ -2841,7 +2857,7 @@ setTimeout(go,1800)})();
   ['click','change','input'].forEach(ev=>zone.addEventListener(ev,e=>{const tf=e.target.closest&&e.target.closest('form.add,form.edit');if(tf)setTimeout(()=>{const w=tf.querySelector('[data-tgw]'),i=tf.querySelector('[name=tags]');if(w&&tf.project)w.classList.toggle('tgh',!pv(tf,'project')&&!(i&&i.value.trim()));tgRefresh(tf)},0)}));
   zone.addEventListener('click',e=>{const kb=e.target.closest&&e.target.closest('[data-ordk],[data-ordd]');if(!kb)return;e.stopPropagation();e.preventDefault();const k=kb.dataset.ordk||kb.dataset.ordd;ui.lord=ui.lord||{};const st=Object.assign({by:'dl',dir:1},ui.lord[k]);if(kb.dataset.ordd){st.dir=ui.lord[k]?-st.dir:-1}else{st.by=st.by==='sz'?'dl':'sz'}ui.lord[k]=st;save();render()},true);
   zone.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-tgc]');if(!c)return;const f=c.closest('form');if(!f||!f.tags)return;const cur=tgParse(f.tags.value),x=c.dataset.tgc,i=cur.indexOf(x);if(i>=0)cur.splice(i,1);else cur.push(x);f.tags.value=cur.join(', ');tgRefresh(f)});
-  ['click','change','input'].forEach(ev=>zone.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('#addf');if(f)setTimeout(()=>addSteps(f),0)}));
+  ['click','change','input'].forEach(ev=>zone.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('#addf');if(f)setTimeout(()=>{addSteps(f);if(f.querySelector('.qpl')){qpSync(f);qsgSync(f)}},0)}));
   /* subtasks in the edit card: underlined lines with a checkbox, "+" adds a line, → turns a line into a card of its own; */
   ['click','input','keyup'].forEach(ev=>zone.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('form.edit');if(f&&f.szm&&e.target.closest('[data-sbe]'))setTimeout(()=>{f.szm.options[0].textContent=szAutoL(subS(sbSync(f)))},0)}));
   const sbAdd=(f,after,txt)=>{const box=f.querySelector('[data-sbe]'),tmp=document.createElement('div');tmp.innerHTML=sbRow({t:txt||'',d:false});const r=tmp.firstChild;if(after&&after.nextSibling)after.parentNode.insertBefore(r,after.nextSibling);else box.insertBefore(r,box.querySelector('[data-sbadd]'));r.querySelector('.sbl').focus();return r};
@@ -2937,7 +2953,7 @@ setTimeout(go,1800)})();
     api('POST',d).then(j=>{tasks.push(j.task);if(szMan(t))setSz(j.task.id,szMan(t));editing=j.task.id;confirmDel=null;render();toast(L().dupDone);const i=$('#view .edit [name=title]');if(i){i.focus();i.select()}}).catch(e=>toast(L().fail(e.message)))}
   zone.addEventListener('click',e=>{
     const q=s=>e.target.closest(s);let b;
-    if(b=q('[data-cu]')){const f=b.closest('form');f.dataset.cst=f.dataset.cst==='1'?'0':'1';if(f.dataset.cst==='1'){const v=f.deadline.value;if(v===iso(day0())||v===addD(iso(day0()),1)){f.deadline.value='';dlSync(f)}}b.setAttribute('aria-pressed',f.dataset.cst);addSteps(f);return}
+    if(b=q('[data-cu]')){const f=b.closest('form');f.dataset.cst=f.dataset.cst==='1'?'0':'1';if(f.dataset.cst==='1'){const v=f.deadline.value;if(v===iso(day0())||v===addD(iso(day0()),1)){f.deadline.value='';dlSync(f)}}b.setAttribute('aria-pressed',f.dataset.cst);addSteps(f);if(f.dataset.cst==='1'){const ad=f.querySelector('[data-adate]');if(ad)setTimeout(()=>{try{ad.showPicker()}catch(x){ad.focus()}},0)}return}
     if(b=q('[data-atb]')){openTime(b.closest('.acust').querySelector('[data-atime]'),b);return}
     if(b=q('[data-dpt]')){openTime(b,b);return}
     if(b=q('[data-sub]')){const t=tasks.find(x=>x.id===(q('.card')||{dataset:{}}).dataset.id);if(t){const a=subP(t.subs);a[+b.dataset.sub].d=b.checked;a[+b.dataset.sub].at=b.checked?nowIso():'';patch(t,{subs:subS(a)},{subs:subS(a)})}return}
@@ -2957,8 +2973,11 @@ setTimeout(go,1800)})();
     if(b=q('[data-done]')){const t=tasks.find(x=>x.id===b.dataset.done);if(t)move(t.id,lk(t)==='D'?((t.prevLevel&&t.prevLevel!=='Xong'&&Object.values(LV).includes(t.prevLevel))?t.prevLevel:LV[suggest(t)]):LV.D);return}
     if(b=q('[data-sug]')){const t=tasks.find(x=>x.id===b.dataset.sug);if(t)move(t.id,LV[suggest(t)]);return}
     if(b=q('[data-edit]')){editing=b.dataset.edit;confirmDel=null;render();view.querySelector('.edit [name=title]')?.focus();return}
+    if(b=q('[data-qp]')){const f=b.closest('form'),n=b.dataset.qp,v=b.dataset.v,sl=f[n];sl.value=sl.value===v?'':v;sl.dispatchEvent(new Event('change',{bubbles:true}));qpSync(f);qsgSync(f);return}
+    if(b=q('[data-qpn]')){const f=b.closest('form'),k=f.project.closest('.pick');k.style.display='';f.project.value='__new';f.project.dispatchEvent(new Event('change',{bubbles:true}));qpSync(f);const i=f.querySelector('[name=project_new]');if(i)i.focus();return}
+    if(b=q('[data-qsg]')){const f=b.closest('form'),v=addD(iso(day0()),+b.dataset.qsg);f.deadline.value=v;const ad=f.querySelector('[data-adate]');if(ad){ad.value=v;const at=f.querySelector('[data-atime]');if(at)at.value='';const sp=f.querySelector('.tmb span');if(sp)sp.textContent='--:--'}dlSync(f);return}
     if(b=q('[data-dq]')){const f=b.closest('form'),d=day0();d.setDate(d.getDate()+(+b.dataset.dq));const v=iso(d);f.deadline.value=f.deadline.value===v?'':v;const ad=f.querySelector('[data-adate]');if(ad){ad.value=f.deadline.value.slice(0,10);const at=f.querySelector('[data-atime]');if(at&&!f.deadline.value)at.value='';const sp=f.querySelector('.tmb span');if(sp&&!f.deadline.value)sp.textContent='--:--'}dlSync(f);return}
-    if(b=q('.dlq .qdc')){const p=b.parentNode.querySelector('.dpp');p.hidden=!p.hidden;if(!p.hidden){const f=b.closest('form'),cv=f.deadline.value,pd_=p.querySelector('[data-dpd]'),pt=p.querySelector('[data-dpt]');pd_.value=cv.slice(0,10);pt.value=cv.length>10?cv.slice(11,16):'';pd_.focus()}return}
+    if(b=q('.dlq .qdc')){const p=b.parentNode.querySelector('.dpp');p.hidden=!p.hidden;if(!p.hidden){const f=b.closest('form'),cv=f.deadline.value,pd_=p.querySelector('[data-dpd]'),pt=p.querySelector('[data-dpt]');pd_.value=cv.slice(0,10);pt.value=cv.length>10?cv.slice(11,16):'';try{pd_.showPicker()}catch(x){pd_.focus()}}return}
     if(b=q('[data-dpok]')){const f=b.closest('form'),p=b.closest('.dpp'),dv=p.querySelector('[data-dpd]').value,tv=p.querySelector('[data-dpt]').value;
       const bd=dv||(tv?iso(day0()):'');if(bd)f.deadline.value=tv?bd+'T'+tv:bd;p.hidden=true;dlSync(f);return}
     if(q('[data-cancel]')){editing=null;confirmDel=null;render();return}
@@ -3228,7 +3247,7 @@ setTimeout(go,1800)})();
     function upd(){lab();bB.disabled=i<=0;bN.disabled=i>=h.length-1}
     function applyMode(k){
       if(qf==='rep')qf='';md=k==='today'?'today':k==='project'?'project':k==='routine'?'routine':'kanban';
-      quick=false;adding=false;addLv='';editing=null;edK='';delK='';qkSync();relayout();
+      quick=false;kpop=false;adding=false;addLv='';editing=null;edK='';delK='';qkSync();relayout();
       if(k==='quick'){quick=true;adding=true;document.body.classList.add('qkw');render()}}
     function show(k,first){
       if(k==='sm'){if(quick){quick=false;adding=false;qkSync()}HUB.open(!first);return}
