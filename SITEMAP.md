@@ -1,6 +1,6 @@
 # SITEMAP — countdown26 / CTD (cho Claude đọc trước khi sửa)
 
-Repo `zuilopez/countdown26` → project Vercel `countdown` → https://ctd-luiz.vercel.app. Hiện **v1.3.44 · 15.12.2026**.
+Repo `zuilopez/countdown26` → project Vercel `countdown` → https://ctd-luiz.vercel.app. Hiện **v1.3.45 · 15.12.2026**.
 Nguồn dữ liệu việc: **Notion** (database D-Work); trang chỉ là giao diện đọc/ghi. Cập nhật file này khi đổi cấu trúc hoặc nâng version.
 
 ## File
@@ -34,6 +34,7 @@ Nguồn dữ liệu việc: **Notion** (database D-Work); trang chỉ là giao d
 | 3 mode (v0.83): Daily (màn "Hôm nay") là lớp đầu; sau OK vào Project hoặc Kanban; nút chuyển hai bên nút Focus (`.mdsw`, hiện khi hover; màn cảm ứng hiện sẵn); mặc định chọn trong CUSTOM (`ui.dm`, theo máy, không vào preset); Project = danh sách + tiến độ + thẻ ghép Timeline | `curMd`, `viewProject`, `viewTl(pm)`, `qfOk`, `body[data-md]`, `.pjv` |
 | Đồng hồ lớn, việc gần nhất | `tick`, `fitHero`, `heroHtml`, `nextTask` |
 | Gợi ý mức P1–P4 từ deadline | `function suggest` |
+| Cảnh báo cuối (trễ 7+ ngày) + thẻ Chưa phân loại: một hộp giữa màn hình, nền dim (v1.3.45); chọn Type/Project như form Q rồi bấm Gán; Để sau / Esc = bỏ qua trong phiên | `lwAsk`, `lwUn`, `#lwf`, `.lwb`, `data-lwu` |
 | Thứ tự ưu tiên / sắp xếp | `function rank`, `cmp`, `cmpO` |
 | Đọc/ghi Notion từ trang | `function api`, `load(`, `patch(`, `move(` |
 | Một thẻ, sửa thẻ, thêm việc | `function card`, `editCard`, `addForm` |

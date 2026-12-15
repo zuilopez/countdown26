@@ -422,7 +422,7 @@ body.mica .pnl,body.mica .card,body.mica .bar .btn:not(.pri){background:color-mi
 /* size mark: tab aligned with the checkbox, 1/2/3/4 lines run down the left edge */
 .card.late{filter:brightness(.6) saturate(.5)}
 .card.lw{box-shadow:inset 4px 0 0 var(--lw)}.lwt{font:700 10px var(--mono);color:var(--lw);margin-left:8px;white-space:nowrap}
-#lwf{position:fixed;left:50%;top:38px;transform:translateX(-50%);z-index:80;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;max-width:min(94vw,760px);padding:10px 14px;background:var(--bg);color:var(--tx);border:1px solid #9B5DE5;border-radius:var(--ocr,12px);font:12px var(--mono);box-shadow:0 0 0 1px #9B5DE5,0 6px 30px rgba(155,93,229,.35)}#lwf b{color:#9B5DE5;text-transform:uppercase;letter-spacing:.06em}#lwf span{color:var(--mut)}#lwf em{color:var(--tx);font-style:normal}#lwf .rvx{display:flex;gap:4px;align-items:center}#lwf button,#lwf input{font:12px var(--mono);background:var(--inp);color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 25%,transparent);border-radius:5px;padding:3px 8px;cursor:pointer}#lwf button:hover{border-color:#9B5DE5}
+#lwf{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);animation:qkbin .25s ease}#lwf .lwb{width:min(460px,94vw);max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--pbase);color:var(--tx);border:1px solid #9B5DE5;border-radius:var(--ocr,12px);font:12px var(--mono);text-align:center;box-shadow:0 0 0 1px #9B5DE5,0 6px 30px rgba(155,93,229,.35)}#lwf .lwa,#lwf .lwu{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}#lwf .lwa+.lwu{border-top:1px solid var(--ln2);padding-top:12px}#lwf b{color:#9B5DE5;text-transform:uppercase;letter-spacing:.06em}#lwf .lwu>b{width:100%}#lwf span{color:var(--mut)}#lwf em{color:var(--tx);font-style:normal}#lwf .rvx{display:flex;gap:4px;align-items:center}#lwf .lwc{width:100%;padding:8px 10px;border:1px solid var(--tx);border-radius:calc(var(--ocr,12px)*.5);color:var(--tx);font:600 13px var(--ui)}#lwf .qpr{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;width:100%}#lwf .pjsep{width:100%}#lwf .lwx{display:flex;gap:8px;justify-content:center;width:100%}#lwf button:not(.qpb),#lwf input{font:12px var(--mono);background:var(--inp);color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 25%,transparent);border-radius:5px;padding:3px 8px;cursor:pointer}#lwf button:not(.qpb):hover{border-color:#9B5DE5}#lwf button[disabled]{opacity:.4;cursor:not-allowed}body.lwon #work{filter:none}
 .card.late:hover{filter:brightness(.85) saturate(.8)}
 .tr .t{flex:1;min-width:0}
 .ck{border-radius:min(calc(var(--ocr,12px)*.5),7px)}
@@ -1201,7 +1201,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.44',VDATE='15.12.2026';
+  const VERSION='v1.3.45',VDATE='15.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2216,15 +2216,30 @@ setTimeout(go,1800)})();
   const lateD=t=>{if(!t.deadline||lk(t)==='D')return 0;const n=left(t.deadline);return n!==null&&n<0?-n:0};
   const lateLv=t=>{const d=lateD(t);return d>=7?4:d>=3?3:d>0?d:0};
   const lwSkip=new Set();
+  let lwTy='',lwPj='',lwUid='';
+  const lwUn=()=>tasks.filter(t=>lk(t)!=='D'&&!t.type&&!t.project&&!waiting(t)&&!arch(t)&&!lwSkip.has('u:'+t.id));
   function lwAsk(){const vi=ui.lang==='vi',t0=iso(day0());let b=$('#lwf');
     const off=!window.__ctdReady||quick||curMd()==='routine'||editing||(!pass&&!window.__gOut)||(!window.__gOut&&!metaReady);
     const cs=off?[]:tasks.filter(t=>lateD(t)>=7&&!waiting(t)&&!lwSkip.has('c:'+t.id)).map(t=>({k:'c:'+t.id,n:t.title,d:lateD(t),pj:t.project||''}));
     const ps=off?[]:Object.keys(META.pj).filter(p=>{const m=META.pj[p];return m.kind==='due'&&m.d&&m.st!=='done'&&m.st!=='maint'&&diffD(m.d,t0)>=7&&!lwSkip.has('p:'+p)}).map(p=>({k:'p:'+p,n:p,d:diffD(META.pj[p].d,t0),pj:'',isP:1}));
-    const it=ps.concat(cs)[0];
-    if(!it){if(b)b.remove();return}
-    if(!b){b=document.createElement('div');b.id='lwf';document.body.appendChild(b)}
-    const sig=it.k+'|'+it.d+'|'+ps.length+'|'+cs.length;if(b.dataset.s===sig)return;b.dataset.s=sig;b.dataset.k=it.k;
-    b.innerHTML=`<b>${vi?'Cảnh báo cuối':'Final warning'}</b><span>${it.isP?(vi?'dự án ':'project '):''}<em>${esc(it.n)}</em>${it.pj?' · '+esc(it.pj):''} — ${vi?'trễ '+it.d+' ngày':it.d+' days late'}${ps.length+cs.length>1?' · +'+(ps.length+cs.length-1):''}</span><button type="button" data-lw="cancel">${vi?'Huỷ':'Cancel'}</button><span class="rvx"><input type="date" data-lwd value="${addD(t0,3)}" aria-label="${vi?'Hạn mới':'New date'}"><button type="button" data-lw="move">${vi?'Dời hạn':'Move date'}</button></span><button type="button" data-lw="later">${vi?'Để sau':'Later'}</button>`}
+    const it=ps.concat(cs)[0],un=off?[]:lwUn(),u0=un[0];
+    if(!it&&!u0){if(b)b.remove();return}
+    if(u0&&lwUid!==u0.id){lwUid=u0.id;lwTy='';lwPj=''}
+    if(!b){b=document.createElement('div');b.id='lwf';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');document.body.appendChild(b)}
+    const sig=(it?it.k+'|'+it.d:'')+'|'+ps.length+'|'+cs.length+'|'+(u0?u0.id+'|'+un.length+'|'+lwTy+'|'+lwPj:'');if(b.dataset.s===sig)return;b.dataset.s=sig;b.dataset.k=it?it.k:'';
+    const l=L(),bt=(a,v,txt,on)=>`<button type="button" class="stat qpb${a==='p'?' pj':''}" data-lwu="${a}" data-v="${esc(v)}" style="--sc:${a==='p'?'var(--pu)':'var(--mut)'}" aria-pressed="${on}">${esc(txt)}</button>`;
+    const ah=it?`<div class="lwa"><b>${vi?'Cảnh báo cuối':'Final warning'}</b><span>${it.isP?(vi?'dự án ':'project '):''}<em>${esc(it.n)}</em>${it.pj?' · '+esc(it.pj):''} — ${vi?'trễ '+it.d+' ngày':it.d+' days late'}${ps.length+cs.length>1?' · +'+(ps.length+cs.length-1):''}</span><button type="button" data-lw="cancel">${vi?'Huỷ':'Cancel'}</button><span class="rvx"><input type="date" data-lwd value="${addD(t0,3)}" aria-label="${vi?'Hạn mới':'New date'}"><button type="button" data-lw="move">${vi?'Dời hạn':'Move date'}</button></span><button type="button" data-lw="later">${vi?'Để sau':'Later'}</button></div>`:'';
+    let uh='';if(u0){const grp=[];ordBy(projects().filter(p=>pjStat(p)!=='done'),'pj').forEach(p=>{const g=pjTy(p),x=grp.find(y=>y[0]===g);x?x[1].push(p):grp.push([g,[p]])});
+      const ph=grp.map((g,i)=>pjSep(g[0]?(l.types[g[0]]||g[0]):(vi?'Chưa phân loại':'No type'),i===0)+`<div class="qpr">${g[1].map(p=>bt('p',p,p,lwPj===p)).join('')}</div>`).join('');
+      uh=`<div class="lwu"><b>${vi?'Chưa phân loại':'Unsorted'}${un.length>1?' · +'+(un.length-1):''}</b><div class="lwc">${esc(u0.title)}</div>${pjSep(l.type,0)}<div class="qpr">${typeList().map(v=>bt('t',v,l.types[v]||v,lwTy===v)).join('')}</div>${pjSep(l.project,0)}${ph}<div class="lwx"><button type="button" data-lwu="ok"${lwTy||lwPj?'':' disabled'}>${vi?'Gán':'Assign'}</button><button type="button" data-lwu="later">${vi?'Để sau':'Later'}</button></div></div>`}
+    b.innerHTML=`<div class="lwb">${ah}${uh}</div>`}
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#lwf [data-lwu]');if(!x)return;const a=x.dataset.lwu,v=x.dataset.v,b=$('#lwf'),vi=ui.lang==='vi',t=tasks.find(y=>y.id===lwUid);
+    if(a==='t'){lwTy=lwTy===v?'':v;if(lwPj&&lwTy&&pjTy(lwPj)!==lwTy)lwPj=''}
+    else if(a==='p'){lwPj=lwPj===v?'':v;if(lwPj){const ty=pjTy(lwPj);if(ty)lwTy=ty}}
+    else if(a==='later')lwUn().forEach(y=>lwSkip.add('u:'+y.id));
+    else if(a==='ok'){if(!t||(!lwTy&&!lwPj))return;const body={};if(lwTy)body.type=lwTy;if(lwPj)body.project=lwPj;lwUid='';b.dataset.s='';patch(t,body,body).then(()=>toast(vi?'Đã gán':'Assigned'));return}
+    b.dataset.s='';lwAsk()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lwf')&&!$('#qkb')){const b=$('#lwf');lwUn().forEach(y=>lwSkip.add('u:'+y.id));const k=b.dataset.k;if(k)lwSkip.add(k);b.dataset.s='';lwAsk()}});
   document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#lwf [data-lw]');if(!x)return;const b=$('#lwf'),k=b.dataset.k,a=x.dataset.lw,t0=iso(day0()),vi=ui.lang==='vi',id=k.slice(2);
     if(a==='later'){lwSkip.add(k);b.dataset.s='';lwAsk();return}
     const nv=b.querySelector('[data-lwd]').value;
