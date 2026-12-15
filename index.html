@@ -1201,7 +1201,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.40',VDATE='15.12.2026';
+  const VERSION='v1.3.41',VDATE='15.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2701,7 +2701,7 @@ setTimeout(go,1800)})();
     const pj=grp.map((g,i)=>pjSep(g[0]?(l.types[g[0]]||g[0]):(vi?'Chưa phân loại':'No type'),i===0)+`<div class="qpr">${g[1].map(p=>bt('project',p,p,f.project.value===p,'var(--pu)')).join('')}</div>`).join('');
     const GR=[['f',vi?'Mảng':'Field'],['t',vi?'Chủ đề':'Topic'],['o',vi?'Công cụ':'Tool'],['',vi?'Khác':'Other']],cur=new Set(tgParse(f.tags.value)),all=ordBy(allTags(),'tg');let first=true;
     const tg=GR.map(g=>{const a=all.filter(x=>tgGrp(x)===g[0]||(g[0]===''&&!GR.some(q=>q[0]===tgGrp(x))));if(!a.length)return '';const o=pjSep(g[1],first)+`<div class="qpr">${a.map(x=>bt('tag',x,x,cur.has(x),'var(--mut)',`data-tgc="${esc(x)}"`)).join('')}</div>`;first=false;return o}).join('');
-    const h=`<div class="qpr">${ty}</div>${pjSep(l.project,0,' data-qs')}${pj}<div class="qpr"><button type="button" class="ordb" data-qpn>+ ${l.project}</button></div>${tg?pjSep(l.tags,0,' data-qs')+tg:''}`;if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}}
+    const h=`${pjSep(l.type,0,' data-qs')}<div class="qpr">${ty}</div>${pjSep(l.project,0,' data-qs')}${pj}<div class="qpr"><button type="button" class="ordb" data-qpn>+ ${l.project}</button></div>${tg?pjSep(l.tags,0,' data-qs')+tg:''}`;if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}}
   /* deadline hint: median days from creation to deadline of finished tasks - by Type first, then by Project when it has enough; tasks moved more than 3 times and repeating tasks are ignored */
   function dlSug(ty,pj){const days=a=>a.map(t=>Math.round((Date.parse(t.deadline.slice(0,10))-Date.parse(t.created.slice(0,10)))/864e5)).filter(n=>n>=0&&n<=365).sort((x,y)=>x-y);
     const ok=t=>lk(t)==='D'&&t.deadline&&t.created&&!(t.moves>3)&&!(t.repeat&&t.repeat!=='Một lần');const pk=(a)=>{const d=days(a);return d.length>=5?{n:Math.max(1,d[Math.floor((d.length-1)/2)]),c:d.length}:null};
