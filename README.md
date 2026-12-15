@@ -305,3 +305,4 @@ v0.19 — Footer text, Done and Timeline form a dock pinned to the bottom of the
 - **v1.3.41** — Form Q: thêm gạch + nhãn "Type" phía trên hàng Type, để Type / Dự án / Tag mỗi khối có một gạch ngang (như Filter).
 - **v1.3.42** — Form Q chỉ còn ô tên việc + nút Thêm (ẩn Type / Project / Tag / hạn / gợi ý hạn bằng CSS trong `#qk`; code qpSync giữ nguyên để bật lại). Việc không gán thì vào đúng như cũ: nhãn cam "Chưa phân loại" ở K/Q/T.
 - **v1.3.42** — Form Q chỉ còn ô tên việc + nút Thêm (ẩn Type / Project / Tag / ngày / Gợi ý hạn bằng CSS trong `#qk`). Việc không gán Type/Project vào nhãn cam "Chưa phân loại" như cũ; gán sau ở K / thẻ sửa.
+- **v1.3.43** — Q: thêm thẻ xong hiện NGUYÊN bảng K (P1–P4, `viewBoard`) thay vì chỉ một cột; thẻ mới có viền nháy, Esc / × quay lại Q.

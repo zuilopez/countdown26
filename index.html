@@ -1005,7 +1005,7 @@ body[data-md="project"] #top,body[data-md="today"] #top,body[data-md="routine"] 
 :root[data-mode=light] #hub .pie:not(.on),:root[data-mode=light] #hub .bl:not(.on),:root[data-mode=light] #hub .pr:not(.on){color:#16171c}
 body.hub #hub{display:block}body.hub.hubin #hub{opacity:1}
 /* v0.98 Quick: New Task form centred, 430px, all steps open */
-#qkb{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.38);backdrop-filter:blur(3px);animation:qkbin .25s ease}@keyframes qkbin{from{opacity:0}to{opacity:1}}.qkbx{position:relative;width:min(460px,94vw);max-height:86vh;overflow:auto;scrollbar-width:thin}.qkbx .lane{width:100%;background:var(--bg)!important;opacity:1!important}body:has(#qkb) #qk{visibility:hidden}.qkbc{position:sticky;top:0;float:right;z-index:3;margin:6px 6px 0 0;width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--tx);font:20px/26px var(--mono);cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--tx) 25%,transparent)}.qkbc:hover{color:var(--th)}.card.qnew{outline:2px solid var(--th);outline-offset:2px;animation:qnew 1s ease 2}@keyframes qnew{50%{box-shadow:0 0 18px var(--th)}}
+#qkb{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.38);backdrop-filter:blur(3px);animation:qkbin .25s ease}@keyframes qkbin{from{opacity:0}to{opacity:1}}.qkbx{position:relative;width:min(460px,94vw);max-height:86vh;overflow:auto;scrollbar-width:thin}.qkbx .lane{width:100%;background:var(--bg)!important;opacity:1!important}body:has(#qkb) #qk{visibility:hidden}.qkbx.full{width:min(1320px,96vw)}.qkbx.full .lane{width:auto}.qkbc{position:sticky;top:0;float:right;z-index:3;margin:6px 6px 0 0;width:28px;height:28px;border:0;border-radius:50%;background:var(--bg);color:var(--tx);font:20px/26px var(--mono);cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--tx) 25%,transparent)}.qkbc:hover{color:var(--th)}.card.qnew{outline:2px solid var(--th);outline-offset:2px;animation:qnew 1s ease 2}@keyframes qnew{50%{box-shadow:0 0 18px var(--th)}}
 #qk{position:fixed;left:50%;top:50%;width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:28;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:var(--th) transparent}
 body.qkon #qk{opacity:1;transform:translate(-50%,-50%)}
 .chip.warnc{background:color-mix(in srgb,var(--p2) 16%,transparent);color:var(--p2);border:0;cursor:pointer;font:inherit}.chip.warnc:hover{background:color-mix(in srgb,var(--p2) 28%,transparent)}
@@ -1201,7 +1201,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.42',VDATE='15.12.2026';
+  const VERSION='v1.3.43',VDATE='15.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
@@ -2831,7 +2831,7 @@ setTimeout(go,1800)})();
   /* v1.3.37: Quick - after a card is added, its P1-P4 board (the level it landed in) opens with the new card highlighted; Esc / x / backdrop closes it and returns to the form */
   function qkbClose(){const o=$('#qkb');if(!o)return false;o.remove();const i=$('#addf [name=title]');if(i)i.focus();return true}
   function qkBoard(t){qkbClose();const k=lk(t),vi=ui.lang==='vi',list=tasks.filter(x=>vis(x)&&lk(x)===k).sort(ordF(k)),o=document.createElement('div');o.id='qkb';
-    o.innerHTML=`<div class="qkbx" role="dialog" aria-label="${esc(L().lv[k][0])}"><button type="button" class="qkbc" data-qkbc aria-label="${vi?'Đóng':'Close'}" title="${vi?'Đóng (Esc)':'Close (Esc)'}">×</button>${lane(k,list,false).replace(' shut','')}</div>`;
+    o.innerHTML=`<div class="qkbx full" role="dialog" aria-label="Kanban"><button type="button" class="qkbc" data-qkbc aria-label="${vi?'Đóng':'Close'}" title="${vi?'Đóng (Esc)':'Close (Esc)'}">×</button>${viewBoard().replace(/ shut/g,'')}</div>`;
     document.body.appendChild(o);const c=o.querySelector(`[data-id="${t.id}"]`);if(c){c.classList.add('qnew');c.scrollIntoView({block:'center'})}}
   document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-kpx]')){adding=false;kpop=false;render();return}if(e.target.closest('[data-qkbc]')||e.target.id==='qkb')qkbClose()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kpop&&adding&&!$('#qkb')&&!(typeof TP!=='undefined'&&!TP.hidden)){e.preventDefault();e.stopImmediatePropagation();adding=false;kpop=false;render();return}if(e.key==='Escape'&&$('#qkb')){e.preventDefault();e.stopImmediatePropagation();qkbClose()}},true);
