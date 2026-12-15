@@ -308,3 +308,4 @@ v0.19 — Footer text, Done and Timeline form a dock pinned to the bottom of the
 - **v1.3.43** — Q: thêm thẻ xong hiện NGUYÊN bảng K (P1–P4, `viewBoard`) thay vì chỉ một cột; thẻ mới có viền nháy, Esc / × quay lại Q.
 - **v1.3.44** — Màu P4 đổi từ xám sang tím (`--p4`: tối #b69cf2, sáng #6f4dbf) theo ảnh Luiz chốt 15.12. P1–P3 giữ nguyên.
 - **v1.3.45** — Cảnh báo cuối chuyển ra GIỮA màn hình (web + điện thoại), nền dim + mờ. Dưới cảnh báo là thẻ Chưa phân loại (chưa có Type lẫn Project): chọn Type/Project như form Q rồi bấm Gán; Để sau / Esc bỏ qua tới khi tải lại. Hộp hiện khi có cảnh báo cuối HOẶC có thẻ chưa phân loại.
+- **v1.3.46** — Hộp Cảnh báo cuối / Chưa phân loại luôn có hiệu ứng mica (nền mờ trong suốt + blur theo `--mo/--mb/--ms`), không phụ thuộc chế độ.
