@@ -1011,7 +1011,7 @@ body.qkon #qk{opacity:1;transform:translate(-50%,-50%)}
 .chip.warnc{background:color-mix(in srgb,var(--p2) 16%,transparent);color:var(--p2);border:0;cursor:pointer;font:inherit}.chip.warnc:hover{background:color-mix(in srgb,var(--p2) 28%,transparent)}
 /* v1.3.38 Quick form: centred, Type/Project as Filter-style buttons */
 #qk form.add,#qk .stp,#qk .stp>div{text-align:center}#qk [name=title],#qk .anote{text-align:center}#qk .qpl{display:flex;flex-direction:column;align-items:center;gap:4px}#qk .qpr,#qk .qsg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px}#qk .qsg{margin-top:6px;grid-column:1/-1;justify-self:center;width:100%}#qk .rsz,#qk .rpt-row{justify-content:center}#qk form.add .stp.s1 .pjc{display:flex!important;flex-direction:column;align-items:center;gap:6px}#qk .atb,#qk .atb *{text-align:center;justify-content:center}#qk .acust{justify-content:center}
-.qpb{cursor:pointer;color:var(--mut);--sc:var(--th);text-align:center!important}.qpb:hover{color:var(--tx)}.qpb[aria-pressed=true]{color:var(--tx);background:color-mix(in srgb,var(--sc,var(--th)) 24%,transparent)}.qpb.pj{color:var(--sc)}.qpb.pj:hover{color:var(--tx)}#qk .tgs{display:none!important}#qk .anote,#qk .atb,#qk [name=tags],#qk [name=phase],#qk [name=phase_new],#qk .pick:has([name=lv]),#qk .stp.s4>div>:not(.btn){display:none!important}#qk .qpl .pjsep{width:100%}#qk .qpl .pjsep[data-qs]{margin-top:6px;opacity:.8}
+.qpb{cursor:pointer;color:var(--mut);--sc:var(--th);text-align:center!important}.qpb:hover{color:var(--tx)}.qpb[aria-pressed=true]{color:var(--tx);background:color-mix(in srgb,var(--sc,var(--th)) 24%,transparent)}.qpb.pj{color:var(--sc)}.qpb.pj:hover{color:var(--tx)}#qk .stp.s1,#qk .stp.s2,#qk .stp.s3,#qk .qsg{display:none!important}#qk .tgs{display:none!important}#qk .stp.s1,#qk .stp.s2,#qk .stp.s3,#qk .qsg{display:none!important}#qk .anote,#qk .atb,#qk [name=tags],#qk [name=phase],#qk [name=phase_new],#qk .pick:has([name=lv]),#qk .stp.s4>div>:not(.btn){display:none!important}#qk .qpl .pjsep{width:100%}#qk .qpl .pjsep[data-qs]{margin-top:6px;opacity:.8}
 .qkx{position:absolute;right:6px;top:4px;z-index:2;background:none;border:0;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}.qkx:hover{color:var(--tx)}
 #qk form.add{grid-template-columns:1fr;width:100%}#qk .stp{grid-template-rows:1fr;opacity:1}#qk .stp.s3:not(.on){grid-template-rows:0fr;opacity:0}
 #qk .stp.s1 .pjc{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#qk .pjc .pick{min-width:0}#qk .pjc>:not(.pick){grid-column:1/-1}#qk select{scrollbar-width:thin;scrollbar-color:var(--th) transparent}
@@ -1201,7 +1201,7 @@ setTimeout(go,1800)})();
 
 <script>
 (function(){
-  const VERSION='v1.3.41',VDATE='15.12.2026';
+  const VERSION='v1.3.42',VDATE='15.12.2026';
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})});
 
   /* Google sign-in (v0.34a): loading only waits for the sign-in check (no prompt); signed-out = empty columns + a hint in the corner; refresh token lives in an
